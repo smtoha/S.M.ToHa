@@ -11,7 +11,8 @@ import { GitHubRepo, GitHubProfile } from '../types/github';
 export const siteMetadata = {
   name: 'S.M. TOHA',
   shortName: 'S.M. Toha',
-  monogram: 'T.',
+  monogram: 'SMT',
+  logoUrl: '/assets/aistudio/image_b12b8459.png',
   eyebrow: 'CSE STUDENT  ·  DEVELOPER  ·  RESEARCHER',
   heroIntro:
     'I build modern web applications, AI solutions and IoT systems that solve real-world problems.',
@@ -331,7 +332,7 @@ export const researchItems: ResearchItem[] = [
 export const fallbackGitHubProfile: GitHubProfile = {
   login: 'toha129',
   name: 'S.M. Toha',
-  avatar_url: '/images/toha-portrait.webp',
+  avatar_url: '/images/toha-portrait.png',
   html_url: 'https://github.com/toha129',
   bio: 'CSE Student · Full-Stack Developer · AI & IoT Researcher',
   public_repos: 24,

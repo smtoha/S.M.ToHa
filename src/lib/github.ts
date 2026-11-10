@@ -2,24 +2,36 @@ import { GitHubActivityPayload } from '../types/github';
 import { fallbackGitHubProfile, fallbackGitHubRepos } from './site-data';
 import {
   rankRepositories,
+  sortRecentRepositories,
   calculateTotalStars,
   generateContributionMatrix,
+  computeMonthlySparkline,
 } from './project-ranking';
 
 export function buildFallbackGitHubPayload(): GitHubActivityPayload {
   const topRepositories = rankRepositories(fallbackGitHubRepos, 5);
+  const recentRepositories = sortRecentRepositories(fallbackGitHubRepos, 5);
   const totalStars = calculateTotalStars(fallbackGitHubRepos);
+  const contributionMatrix = generateContributionMatrix(129);
+  const monthlySparkline = computeMonthlySparkline(
+    contributionMatrix,
+    fallbackGitHubRepos.map((r) => r.updated_at)
+  );
+  const totalContributions = monthlySparkline.reduce((acc, m) => acc + m.count, 0);
+
   return {
     profile: fallbackGitHubProfile,
     totalStars,
-    totalContributions: 142,
+    totalContributions,
     displayStats: {
       repositoriesLabel: '20+',
       starsLabel: '50+',
       contributionsLabel: '100+',
     },
     topRepositories,
-    contributionMatrix: generateContributionMatrix(129),
+    recentRepositories,
+    contributionMatrix,
+    monthlySparkline,
     source: 'curated-fallback',
     fetchedAt: new Date().toISOString(),
   };

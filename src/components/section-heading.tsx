@@ -19,13 +19,16 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   return (
     <div className="flex items-center justify-between gap-4 mb-3.5">
       <div className="flex items-center gap-2">
-        <span className="text-[11px] font-bold tracking-wider text-[#B86B35] tabular-nums">
+        <span className="text-[11px] font-bold tracking-wider text-[#B86B35] dark:text-[#D89D70] tabular-nums">
           {number}
         </span>
-        <span className="text-[#D5C7B4] text-xs select-none" aria-hidden="true">
+        <span
+          className="text-[#D5C7B4] dark:text-[#443B34] text-xs select-none"
+          aria-hidden="true"
+        >
           |
         </span>
-        <h2 className="text-[18px] sm:text-[20px] font-extrabold tracking-tight text-[#171512]">
+        <h2 className="text-[18px] sm:text-[20px] font-extrabold tracking-tight text-[#171512] dark:text-[#F5EFE6]">
           {title}
         </h2>
       </div>
@@ -36,7 +39,7 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
             href={actionHref}
             target={actionHref.startsWith('http') ? '_blank' : undefined}
             rel={actionHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3B352E] hover:text-[#6E452F] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3B352E] dark:text-[#C8BEB3] hover:text-[#6E452F] dark:hover:text-[#D89D70] transition-colors whitespace-nowrap shrink-0"
           >
             <span>{actionLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -45,7 +48,7 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
           <button
             type="button"
             onClick={onActionClick}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3B352E] hover:text-[#6E452F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3B352E] dark:text-[#C8BEB3] hover:text-[#6E452F] dark:hover:text-[#D89D70] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>{actionLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" />

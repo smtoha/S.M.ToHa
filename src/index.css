@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --cream: #F5EFE6;
   --paper: #FBF7F0;
@@ -12,12 +14,29 @@
   --green: #438A60;
 }
 
+html.dark {
+  --cream: #12100E;
+  --paper: #1B1815;
+  --ink: #F5EFE6;
+  --espresso: #26211D;
+  --brown: #D89D70;
+  --copper: #D89D70;
+  --muted: #A89F94;
+  --line: rgba(245, 239, 230, 0.11);
+  --green: #4EA470;
+}
+
 @layer base {
   html {
     font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--cream);
     color: var(--ink);
     scroll-behavior: smooth;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  html[lang="bn"] {
+    font-family: 'Hind Siliguri', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -55,6 +74,16 @@
   );
 }
 
+html.dark .hero-surface {
+  background: radial-gradient(
+      circle at 56% 45%,
+      rgba(189, 135, 93, 0.12) 0%,
+      rgba(27, 24, 21, 0.92) 52%,
+      rgba(18, 16, 14, 1) 100%
+    ),
+    #12100E;
+}
+
 .hero-portrait-mask {
   -webkit-mask-image: linear-gradient(
     to right,
@@ -74,18 +103,506 @@
 
 .paper-card {
   background-color: var(--paper);
-  border: 1px solid rgba(69, 48, 34, 0.09);
+  border: 1px solid var(--line);
   box-shadow: 0 2px 12px -2px rgba(33, 27, 23, 0.04);
+  transition: background-color 200ms ease, border-color 200ms ease,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.paper-card-hover {
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+html.dark .paper-card {
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.45);
 }
 
 .paper-card-hover:hover {
   transform: translateY(-3px);
   box-shadow: 0 12px 24px -6px rgba(33, 27, 23, 0.09);
-  border-color: rgba(189, 135, 93, 0.32);
+  border-color: rgba(189, 135, 93, 0.36);
+}
+
+html.dark .paper-card-hover:hover {
+  box-shadow: 0 14px 28px -6px rgba(0, 0, 0, 0.65);
+  border-color: rgba(216, 157, 112, 0.45);
+}
+
+@keyframes gikpikMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes gikpikFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+.animate-gikpik-marquee {
+  display: flex;
+  width: max-content;
+  animation: gikpikMarquee 28s linear infinite;
+}
+
+.animate-gikpik-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-gikpik-float {
+  animation: gikpikFloat 4.2s ease-in-out infinite;
+}
+
+.gikpik-cut-glow {
+  position: relative;
+  overflow: hidden;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.gikpik-cut-glow:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px -10px rgba(132, 204, 22, 0.18),
+    0 8px 24px -8px rgba(189, 135, 93, 0.25);
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 250, 242, 0.55) 48%,
+    rgba(189, 135, 93, 0.18) 52%,
+    transparent 100%
+  );
+  animation: skeletonShimmer 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+html.dark .skeleton-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(216, 157, 112, 0.14) 48%,
+    rgba(245, 239, 230, 0.08) 52%,
+    transparent 100%
+  );
+}
+
+@keyframes footerCircuitDash {
+  0% {
+    stroke-dashoffset: 360;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes footerAuroraDrift {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -14px, 0) scale(1.08);
+  }
+}
+
+@keyframes footerAuroraDriftReverse {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 12px, 0) scale(1.06);
+  }
+}
+
+.animate-footer-circuit {
+  stroke-dasharray: 44 316;
+  animation: footerCircuitDash 7.5s linear infinite;
+}
+
+.animate-footer-circuit-slow {
+  stroke-dasharray: 64 380;
+  animation: footerCircuitDash 11s linear infinite reverse;
+}
+
+.animate-footer-aurora {
+  animation: footerAuroraDrift 10s ease-in-out infinite;
+}
+
+.animate-footer-aurora-reverse {
+  animation: footerAuroraDriftReverse 12s ease-in-out infinite;
+}
+
+@keyframes headerAuroraGlide {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0, 0) scaleX(1);
+  }
+  50% {
+    transform: translate3d(6%, 0, 0) scaleX(1.08);
+  }
+}
+
+@keyframes headerAuroraGlideReverse {
+  0%,
+  100% {
+    transform: translate3d(5%, 0, 0) scaleX(1);
+  }
+  50% {
+    transform: translate3d(-5%, 0, 0) scaleX(1.06);
+  }
+}
+
+@keyframes headerCircuitFlow {
+  0% {
+    stroke-dashoffset: 480;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-header-aurora {
+  animation: headerAuroraGlide 9s ease-in-out infinite;
+}
+
+.animate-header-aurora-reverse {
+  animation: headerAuroraGlideReverse 11s ease-in-out infinite;
+}
+
+.animate-header-circuit {
+  stroke-dasharray: 52 428;
+  animation: headerCircuitFlow 8s linear infinite;
+}
+
+.animate-header-circuit-reverse {
+  stroke-dasharray: 38 442;
+  animation: headerCircuitFlow 10.5s linear infinite reverse;
+}
+
+/* ==========================================================================
+   GiKPiK-Inspired Hero Stage: 3D Perspective Grid Floor, Swaying Aurora,
+   Live Mini-Demos (viz-web, viz-app, viz-flow) & Cut-Corner Sweep Buttons
+   ========================================================================== */
+@keyframes gkGridMove {
+  from {
+    transform: rotateX(64deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: rotateX(64deg) translate3d(0, 72px, 0);
+  }
+}
+
+@keyframes gkAuroraSway {
+  0% {
+    transform: skewX(-14deg) translate3d(-6%, 0, 0);
+  }
+  100% {
+    transform: skewX(-14deg) translate3d(8%, 0, 0);
+  }
+}
+
+@keyframes gkBob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+@keyframes gkVBuild {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  14%,
+  80% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+@keyframes gkPhRow {
+  0% {
+    transform: translate3d(0, 12px, 0);
+    opacity: 0;
+  }
+  16%,
+  84% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -5px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes gkPulseBtn {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.94);
+    opacity: 0.78;
+  }
+}
+
+@keyframes gkFlDone {
+  0%,
+  45% {
+    fill: rgba(0, 235, 138, 0.06);
+  }
+  60%,
+  100% {
+    fill: rgba(0, 235, 138, 0.34);
+  }
+}
+
+@keyframes gkFlChk {
+  0%,
+  48% {
+    stroke-dashoffset: 24;
+  }
+  62%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes gkBtnFlow {
+  to {
+    background-position: -260% 0;
+  }
+}
+
+.gk-grid-floor {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -4%;
+  height: 58%;
+  z-index: 0;
+  pointer-events: none;
+  perspective: 520px;
+  -webkit-mask-image: linear-gradient(to top, #000 8%, transparent 88%);
+  mask-image: linear-gradient(to top, #000 8%, transparent 88%);
+}
+
+.gk-grid-floor::before {
+  content: '';
+  position: absolute;
+  inset: calc(-40% - 72px) 0 0 0;
+  transform: rotateX(64deg);
+  transform-origin: 50% 100%;
+  will-change: transform;
+  background:
+    linear-gradient(rgba(189, 135, 93, 0.28) 1px, transparent 1px) 0 0 / 72px 72px,
+    linear-gradient(90deg, rgba(189, 135, 93, 0.28) 1px, transparent 1px) 0 0 / 72px 72px;
+  animation: gkGridMove 3.2s linear infinite;
+}
+
+html.dark .gk-grid-floor::before {
+  background:
+    linear-gradient(rgba(216, 157, 112, 0.24) 1px, transparent 1px) 0 0 / 72px 72px,
+    linear-gradient(90deg, rgba(189, 135, 93, 0.22) 1px, transparent 1px) 0 0 / 72px 72px;
+}
+
+.gk-aurora-curtain {
+  position: absolute;
+  top: -12%;
+  height: 132%;
+  opacity: 0.28;
+  transform: skewX(-14deg);
+  will-change: transform;
+  animation: gkAuroraSway 22s ease-in-out infinite alternate;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(189, 135, 93, 0.35) 50%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+}
+
+html.dark .gk-aurora-curtain {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(216, 157, 112, 0.24) 48%,
+    rgba(110, 69, 47, 0.28) 70%,
+    transparent 100%
+  );
+}
+
+.gk-float-card {
+  animation: gkBob 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.gk-float-card-delay-1 {
+  animation: gkBob 7.8s ease-in-out -2.4s infinite;
+  will-change: transform;
+}
+
+.gk-float-card-delay-2 {
+  animation: gkBob 8.6s ease-in-out -4.6s infinite;
+  will-change: transform;
+}
+
+.gk-vbuild {
+  transform-origin: left;
+  animation: gkVBuild 5.8s ease-in-out infinite;
+}
+
+.gk-phrow {
+  animation: gkPhRow 4s ease-in-out infinite;
+}
+
+.gk-pulsebtn {
+  animation: gkPulseBtn 2s ease-in-out infinite;
+}
+
+.gk-fl-done {
+  animation: gkFlDone 2.6s ease-in-out infinite;
+}
+
+.gk-fl-check {
+  stroke-dasharray: 24;
+  animation: gkFlChk 2.6s ease-in-out infinite;
+}
+
+.gk-cut-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+.gk-cut-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 70%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.72s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.gk-cut-btn:hover::before {
+  transform: translateX(130%);
+}
+
+.animate-gikpik-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: gikpikMarquee 32s linear infinite reverse;
+}
+
+/* ==========================================================================
+   GiKPiK-Inspired Interactive Project Deck (.xp-wrap) & Bento Showcase
+   ========================================================================== */
+@keyframes xpTimerFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes xpSchematicPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes xpDataFlow {
+  0% {
+    stroke-dashoffset: 240;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.xp-card-chamfer {
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+}
+
+.xp-plate-chamfer {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+.xp-accordion-item {
+  transition:
+    flex 0.72s cubic-bezier(0.22, 0.8, 0.2, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.45s ease;
+}
+
+.xp-timer-bar {
+  transform-origin: left center;
+  animation: xpTimerFill 6.5s linear forwards;
+}
+
+.xp-deck-wrap:hover .xp-timer-bar {
+  animation-play-state: paused;
+}
+
+.xp-data-stream {
+  stroke-dasharray: 18 120;
+  animation: xpDataFlow 4.2s linear infinite;
+}
+
+.xp-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xpSchematicPulse 2.8s ease-in-out infinite;
 }

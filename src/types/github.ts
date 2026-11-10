@@ -7,6 +7,7 @@ export interface GitHubRepo {
   stargazers_count: number;
   forks_count: number;
   updated_at: string;
+  pushed_at?: string;
   fork: boolean;
   archived: boolean;
   topics?: string[];
@@ -25,6 +26,11 @@ export interface GitHubProfile {
   following: number;
 }
 
+export interface MonthlyContributionPoint {
+  month: string;
+  count: number;
+}
+
 export interface GitHubActivityPayload {
   profile: GitHubProfile;
   totalStars: number;
@@ -35,7 +41,9 @@ export interface GitHubActivityPayload {
     contributionsLabel: string;
   };
   topRepositories: GitHubRepo[];
-  contributionMatrix: number[][]; // 12 months / 36 columns x 4 rows for compact visual grid
+  recentRepositories: GitHubRepo[];
+  contributionMatrix: number[][]; // 4 rows x 36 columns
+  monthlySparkline: MonthlyContributionPoint[];
   source: 'live' | 'curated-fallback';
   fetchedAt: string;
 }

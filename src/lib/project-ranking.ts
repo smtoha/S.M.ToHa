@@ -1,5 +1,20 @@
-import { GitHubRepo } from '../types/github';
+import { GitHubRepo, MonthlyContributionPoint } from '../types/github';
 import { Project } from '../types/project';
+
+const MONTH_NAMES = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 
 /**
  * Computes a transparent quality/relevance score for sorting public GitHub repositories.
@@ -28,6 +43,21 @@ export function rankRepositories(repos: GitHubRepo[], limit = 5): GitHubRepo[] {
       const diff = scoreRepository(b) - scoreRepository(a);
       if (diff !== 0) return diff;
       return (b.stargazers_count || 0) - (a.stargazers_count || 0);
+    })
+    .slice(0, Math.max(1, limit));
+}
+
+/**
+ * Sorts non-archived repositories by most recent update/push timestamp descending.
+ */
+export function sortRecentRepositories(repos: GitHubRepo[], limit = 5): GitHubRepo[] {
+  if (!Array.isArray(repos)) return [];
+  return [...repos]
+    .filter((r) => !r.archived)
+    .sort((a, b) => {
+      const timeA = Date.parse(a.pushed_at || a.updated_at || '') || 0;
+      const timeB = Date.parse(b.pushed_at || b.updated_at || '') || 0;
+      return timeB - timeA;
     })
     .slice(0, Math.max(1, limit));
 }
@@ -107,4 +137,87 @@ export function generateContributionMatrix(seed = 129): number[][] {
     matrix.push(row);
   }
   return matrix;
+}
+
+/**
+ * Aggregates a 4x36 contribution matrix (and optional GitHub event dates)
+ * into 12 monthly contribution counts for sparkline visualization.
+ */
+export function computeMonthlySparkline(
+  matrix: number[][],
+  eventDates: string[] = []
+): MonthlyContributionPoint[] {
+  const buckets = new Array(12).fill(0);
+
+  if (Array.isArray(matrix) && matrix.length > 0) {
+    const cols = matrix[0].length || 36;
+    const colsPerMonth = Math.max(1, Math.floor(cols / 12));
+    for (let m = 0; m < 12; m++) {
+      let sum = 0;
+      const startCol = m * colsPerMonth;
+      const endCol = Math.min(cols, startCol + colsPerMonth);
+      for (let r = 0; r < matrix.length; r++) {
+        for (let c = startCol; c < endCol; c++) {
+          sum += matrix[r]?.[c] ?? 0;
+        }
+      }
+      buckets[m] = sum;
+    }
+  }
+
+  for (const iso of eventDates) {
+    const d = new Date(iso);
+    if (!Number.isNaN(d.getTime())) {
+      buckets[d.getUTCMonth()] += 2;
+    }
+  }
+
+  return MONTH_NAMES.map((month, idx) => ({
+    month,
+    count: buckets[idx],
+  }));
+}
+
+/**
+ * Computes SVG polyline coordinates and area path for a sparkline chart.
+ */
+export function generateSparklineSvgPoints(
+  points: MonthlyContributionPoint[],
+  width = 280,
+  height = 52,
+  padding = 4
+): {
+  linePoints: string;
+  areaPath: string;
+  coordinates: { x: number; y: number; month: string; count: number }[];
+} {
+  if (!Array.isArray(points) || points.length === 0) {
+    return { linePoints: '', areaPath: '', coordinates: [] };
+  }
+
+  const counts = points.map((p) => p.count);
+  const minVal = Math.min(...counts);
+  const maxVal = Math.max(...counts);
+  const range = Math.max(1, maxVal - minVal);
+  const innerWidth = Math.max(1, width - padding * 2);
+  const innerHeight = Math.max(1, height - padding * 2);
+
+  const coordinates = points.map((pt, index) => {
+    const x =
+      points.length === 1
+        ? width / 2
+        : Number((padding + (index / (points.length - 1)) * innerWidth).toFixed(1));
+    const normalized = (pt.count - minVal) / range;
+    const y = Number((padding + innerHeight - normalized * innerHeight).toFixed(1));
+    return { x, y, month: pt.month, count: pt.count };
+  });
+
+  const linePoints = coordinates.map((c) => `${c.x},${c.y}`).join(' ');
+  const first = coordinates[0];
+  const last = coordinates[coordinates.length - 1];
+  const areaPath = `M ${first.x},${height} L ${coordinates
+    .map((c) => `${c.x},${c.y}`)
+    .join(' L ')} L ${last.x},${height} Z`;
+
+  return { linePoints, areaPath, coordinates };
 }

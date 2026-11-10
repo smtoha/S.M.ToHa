@@ -2,9 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   rankRepositories,
+  sortRecentRepositories,
   calculateTotalStars,
   filterProjects,
   generateContributionMatrix,
+  computeMonthlySparkline,
+  generateSparklineSvgPoints,
 } from './project-ranking';
 import { validateContactInput } from './validators';
 import { projects, fallbackGitHubRepos } from './site-data';
@@ -59,6 +62,28 @@ test('rankRepositories prioritizes non-fork, non-archived repos by score and sta
   assert.equal(ranked[1].name, 'ForkedRepo');
 });
 
+test('sortRecentRepositories orders repositories by most recent updated_at timestamp', () => {
+  const recent = sortRecentRepositories(fallbackGitHubRepos, 3);
+  assert.equal(recent.length, 3);
+  assert.equal(recent[0].name, 'Tender-Package-Builder');
+  assert.equal(recent[1].name, 'TradingSpark');
+  assert.equal(recent[2].name, 'ShopixxoBD');
+});
+
+test('computeMonthlySparkline and generateSparklineSvgPoints build 12 monthly points and valid SVG coordinates', () => {
+  const matrix = generateContributionMatrix(129);
+  const sparkline = computeMonthlySparkline(matrix, ['2026-10-15T12:00:00Z']);
+  assert.equal(sparkline.length, 12);
+  assert.equal(sparkline[0].month, 'Jan');
+  assert.equal(sparkline[11].month, 'Dec');
+  assert.ok(sparkline.every((pt) => pt.count > 0));
+
+  const svg = generateSparklineSvgPoints(sparkline, 240, 48);
+  assert.equal(svg.coordinates.length, 12);
+  assert.ok(svg.linePoints.includes(','));
+  assert.ok(svg.areaPath.startsWith('M '));
+});
+
 test('filterProjects returns 4 featured projects by default and all 6 when showAll is true', () => {
   const initial = filterProjects(projects, { showAll: false });
   assert.equal(initial.length, 4);
@@ -107,3 +132,113 @@ test('validateContactInput rejects invalid inputs and sanitizes valid submission
   assert.equal(validResult.sanitized?.email, 'sarah@example.com');
   assert.equal(validResult.sanitized?.subject, 'IoT Consultation');
 });
+
+test('assistant guide includes both GiKPiK.tech and BuildIoT BD (https://buildiotbd.com/) company briefs and responses', async () => {
+  const { GIKPIK_PROJECT_BRIEFS, buildCuratedGuideFallback } = await import('./assistant-guide');
+  assert.ok(GIKPIK_PROJECT_BRIEFS['buildiot-hardware']);
+  assert.ok(GIKPIK_PROJECT_BRIEFS['buildiot-hardware'].message.en.includes('https://buildiotbd.com/'));
+
+  const enReply = buildCuratedGuideFallback('Tell me about your companies GiKPiK and BuildIoT', 'en');
+  assert.ok(enReply.includes('GiKPiK.tech'));
+  assert.ok(enReply.includes('BuildIoT BD'));
+  assert.ok(enReply.includes('https://buildiotbd.com/'));
+
+  const bnReply = buildCuratedGuideFallback('আপনার কোম্পানি গিকপিক ও বিল্ডআইওটি সম্পর্কে বলুন', 'bn');
+  assert.ok(bnReply.includes('GiKPiK.tech'));
+  assert.ok(bnReply.includes('BuildIoT BD'));
+  assert.ok(bnReply.includes('https://buildiotbd.com/'));
+});
+
+test('assistant guide dynamically detects case-study, filter, quote, and navigation actions and generates page-aware prompts', async () => {
+  const {
+    detectDeterministicAgentActions,
+    getDynamicQuickPrompts,
+    buildCuratedGuideFallback,
+  } = await import('./assistant-guide');
+
+  const caseStudyActions = detectDeterministicAgentActions(
+    'Open TradingSpark case study & architecture'
+  );
+  assert.equal(caseStudyActions.length, 1);
+  assert.equal(caseStudyActions[0].type, 'open_case_study');
+  if (caseStudyActions[0].type === 'open_case_study') {
+    assert.equal(caseStudyActions[0].projectId, 'tradingspark');
+  }
+
+  const hardwareQuoteActions = detectDeterministicAgentActions(
+    'Pre-fill BuildIoT BD hardware supply inquiry'
+  );
+  assert.equal(hardwareQuoteActions.length, 1);
+  assert.equal(hardwareQuoteActions[0].type, 'prefill_gikpik_brief');
+  if (hardwareQuoteActions[0].type === 'prefill_gikpik_brief') {
+    assert.equal(hardwareQuoteActions[0].packageId, 'buildiot-hardware');
+  }
+
+  const projectsPrompts = getDynamicQuickPrompts('projects', 'en');
+  const researchPrompts = getDynamicQuickPrompts('research', 'en');
+  assert.notDeepEqual(projectsPrompts, researchPrompts);
+  assert.ok(projectsPrompts.some((p) => p.includes('TradingSpark')));
+  assert.ok(researchPrompts.some((p) => p.includes('NILM')));
+
+  const githubReply = buildCuratedGuideFallback('How many GitHub stars and repos does he have?', 'en', {
+    githubStats: {
+      publicRepos: 31,
+      followers: 64,
+      totalStars: 412,
+      topRepos: [{ name: 'ShopixxoBD', stars: 120, language: 'TypeScript' }],
+    },
+  });
+  assert.ok(githubReply.includes('412★'));
+  assert.ok(githubReply.includes('31+'));
+});
+
+test('buildChronologicalTimeline orders projects chronologically (asc & desc) with milestones and progress ratios', async () => {
+  const { buildChronologicalTimeline } = await import('./project-timeline');
+
+  const ascTimeline = buildChronologicalTimeline(projects, 'asc');
+  assert.equal(ascTimeline.length, 6);
+  assert.equal(ascTimeline[0].project.id, 'synapse');
+  assert.equal(ascTimeline[0].year, '2023');
+  assert.equal(ascTimeline[0].stepNumber, '01');
+  assert.equal(ascTimeline[0].progressRatio, 0);
+
+  assert.equal(ascTimeline[5].project.id, 'shopixxobd');
+  assert.equal(ascTimeline[5].year, '2026');
+  assert.equal(ascTimeline[5].stepNumber, '06');
+  assert.equal(ascTimeline[5].progressRatio, 1);
+
+  const descTimeline = buildChronologicalTimeline(projects, 'desc');
+  assert.equal(descTimeline.length, 6);
+  assert.equal(descTimeline[0].project.id, 'shopixxobd');
+  assert.equal(descTimeline[5].project.id, 'synapse');
+});
+
+test('computeTimelineSvgGeometry calculates valid SVG cubic Bezier paths, partial paths, and alternating nodes', async () => {
+  const { computeTimelineSvgGeometry } = await import('./project-timeline');
+
+  const emptyGeo = computeTimelineSvgGeometry(0);
+  assert.equal(emptyGeo.nodes.length, 0);
+  assert.equal(emptyGeo.fullPathD, '');
+
+  const geo = computeTimelineSvgGeometry(6, {
+    width: 1000,
+    rowHeight: 320,
+    topPadding: 110,
+    bottomPadding: 110,
+    amplitude: 56,
+  });
+
+  assert.equal(geo.nodes.length, 6);
+  assert.equal(geo.partialPathsByIndex.length, 6);
+  assert.equal(geo.nodes[0].anchorSide, 'left');
+  assert.equal(geo.nodes[1].anchorSide, 'right');
+  assert.ok(geo.nodes[0].x < geo.centerX);
+  assert.ok(geo.nodes[1].x > geo.centerX);
+  assert.ok(geo.fullPathD.startsWith('M 500'));
+  assert.ok(geo.fullPathD.includes(' C '));
+  assert.equal(geo.partialPathsByIndex[5], geo.fullPathD);
+  assert.ok(geo.partialPathsByIndex[0].length < geo.partialPathsByIndex[5].length);
+});
+
+
+

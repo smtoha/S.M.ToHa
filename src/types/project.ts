@@ -1,5 +1,21 @@
 export type ProjectBadgeType = 'cart' | 'spark' | 'doc' | 'iot' | 'code' | 'brain';
 
+export type ProjectArchitectureNode = {
+  id: string;
+  stage: string;
+  title: string;
+  protocol: string;
+  metric: string;
+  description: string;
+};
+
+export type ProjectBenchmark = {
+  metric: string;
+  baseline: string;
+  engineered: string;
+  delta: string;
+};
+
 export type Project = {
   id: string;
   name: string;
@@ -16,6 +32,14 @@ export type Project = {
   stars: number;
   language: string;
   status: 'Public Repository' | 'Case Study';
+  metricValue?: string;
+  metricLabel?: string;
+  archTag?: string;
+  latencyOrStat?: string;
+  challenge?: string;
+  tradeoffs?: string[];
+  benchmarks?: ProjectBenchmark[];
+  architectureNodes?: ProjectArchitectureNode[];
 };
 
 export type ExperienceItem = {
