@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ProjectStat } from './live-stars';
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Project } from '../types/project';
 import { projects } from '../lib/site-data';
+import { getProjectCaseStudy } from '../lib/case-study-data';
 import { useLanguage } from '../context/language-context';
 
 export interface ProjectVisualMeta {
@@ -30,111 +32,81 @@ export interface ProjectVisualMeta {
 }
 
 export const PROJECT_VISUAL_META: Record<string, ProjectVisualMeta> = {
-  shopixxobd: {
-    indexNum: '01',
-    accent: '#B86B35',
-    accentDark: '#D89D70',
-    accentBg: 'rgba(184, 107, 53, 0.12)',
-    accentBorder: 'rgba(184, 107, 53, 0.34)',
-    metricValue: '99.9%',
-    metricLabel: 'Edge Cache Hit',
-    metricLabelBn: 'এজ ক্যাশ হিট',
-    archTag: 'Multi-Vendor SSR · Edge Commerce',
-    archTagBn: 'মাল্টি-ভেন্ডর এসএসআর · এজ কমার্স',
-    latencyOrStat: 'TTFB < 38ms',
-  },
-  tradingspark: {
-    indexNum: '02',
-    accent: '#438A60',
-    accentDark: '#58B37C',
-    accentBg: 'rgba(67, 138, 96, 0.12)',
-    accentBorder: 'rgba(67, 138, 96, 0.34)',
-    metricValue: '< 12ms',
-    metricLabel: 'Backtest Tick Engine',
-    metricLabelBn: 'ব্যাকটেস্ট টিক ইঞ্জিন',
-    archTag: 'Vectorized Alpha · Signal Pipeline',
-    archTagBn: 'ভেক্টরাইজড আলফা · সিগন্যাল পাইপলাইন',
-    latencyOrStat: '10k Candles/s',
-  },
-  'tender-package-builder': {
-    indexNum: '03',
-    accent: '#8C5233',
-    accentDark: '#CFA07A',
-    accentBg: 'rgba(140, 82, 51, 0.12)',
-    accentBorder: 'rgba(140, 82, 51, 0.34)',
-    metricValue: '10×',
-    metricLabel: 'Dossier Compilation',
-    metricLabelBn: 'ডসিয়ার কম্পাইলেশন',
-    archTag: 'Bilingual AST · PDF Automation',
-    archTagBn: 'দ্বিভাষিক এএসটি · পিডিএফ অটোমেশন',
-    latencyOrStat: 'Zero-Error BoQ',
-  },
   'iot-energy-monitor': {
     indexNum: '04',
     accent: '#C27838',
     accentDark: '#E2A86B',
     accentBg: 'rgba(194, 120, 56, 0.12)',
     accentBorder: 'rgba(194, 120, 56, 0.34)',
-    metricValue: '50 Hz',
+    metricValue: 'ESP32',
     metricLabel: 'MQTT Telemetry Stream',
     metricLabelBn: 'এমকিউটিটি টেলিমেট্রি স্ট্রিম',
     archTag: 'ESP32 Firmware · Real-Time Grid',
     archTagBn: 'ইএসপি৩২ ফার্মওয়্যার · রিয়েল-টাইম গ্রিড',
-    latencyOrStat: 'RMS ±0.4%',
-  },
-  'banglish-compiler': {
-    indexNum: '05',
-    accent: '#6E452F',
-    accentDark: '#D89D70',
-    accentBg: 'rgba(110, 69, 47, 0.12)',
-    accentBorder: 'rgba(110, 69, 47, 0.34)',
-    metricValue: '0-Dep',
-    metricLabel: 'Recursive-Descent AST',
-    metricLabelBn: 'রিকার্সিভ-ডিসেন্ট এএসটি',
-    archTag: 'Custom Lexer · JS Bytecode Emitter',
-    archTagBn: 'কাস্টম লেক্সার · জেএস ট্রান্সপাইলার',
-    latencyOrStat: 'O(n) Parse',
-  },
-  synapse: {
-    indexNum: '06',
-    accent: '#A65E3A',
-    accentDark: '#E5B087',
-    accentBg: 'rgba(166, 94, 58, 0.12)',
-    accentBorder: 'rgba(166, 94, 58, 0.34)',
-    metricValue: 'FSRS-4',
-    metricLabel: 'Active Recall Graph',
-    metricLabelBn: 'অ্যাক্টিভ রিকল গ্রাফ',
-    archTag: 'Bidirectional Wiki · Local-First Sync',
-    archTagBn: 'দ্বিমুখী উইকি · লোকাল-ফার্স্ট সিঙ্ক',
-    latencyOrStat: 'Sub-5ms Search',
+    latencyOrStat: 'Case study',
   },
 };
 
+const FALLBACK_ACCENTS: Array<
+  Pick<ProjectVisualMeta, 'accent' | 'accentDark' | 'accentBg' | 'accentBorder'>
+> = [
+  { accent: '#B86B35', accentDark: '#D89D70', accentBg: 'rgba(184, 107, 53, 0.12)', accentBorder: 'rgba(184, 107, 53, 0.34)' },
+  { accent: '#3E8A60', accentDark: '#63B587', accentBg: 'rgba(62, 138, 96, 0.12)', accentBorder: 'rgba(62, 138, 96, 0.34)' },
+  { accent: '#5072A7', accentDark: '#86A5D6', accentBg: 'rgba(80, 114, 167, 0.12)', accentBorder: 'rgba(80, 114, 167, 0.34)' },
+  { accent: '#8A5A83', accentDark: '#C290BB', accentBg: 'rgba(138, 90, 131, 0.12)', accentBorder: 'rgba(138, 90, 131, 0.34)' },
+  { accent: '#2F8C8C', accentDark: '#62BDBD', accentBg: 'rgba(47, 140, 140, 0.12)', accentBorder: 'rgba(47, 140, 140, 0.34)' },
+  { accent: '#B8892B', accentDark: '#E0B65C', accentBg: 'rgba(184, 137, 43, 0.12)', accentBorder: 'rgba(184, 137, 43, 0.34)' },
+];
+
+/** Stable accent per project id so a card and its schematic always share a colour. */
+function pickFallbackAccent(projectId: string) {
+  let hash = 0;
+  for (let i = 0; i < projectId.length; i++) {
+    hash = (hash * 31 + projectId.charCodeAt(i)) >>> 0;
+  }
+  return FALLBACK_ACCENTS[hash % FALLBACK_ACCENTS.length];
+}
+
 export function getProjectVisualMeta(projectId: string, fallbackIndex = 0): ProjectVisualMeta {
   const projectItem = projects.find((p) => p.id === projectId);
+  // Projects without bespoke artwork describe themselves from their own record:
+  // no placeholder metrics are shown.
   const base = PROJECT_VISUAL_META[projectId] || {
     indexNum: String(fallbackIndex + 1).padStart(2, '0'),
-    accent: '#B86B35',
-    accentDark: '#D89D70',
-    accentBg: 'rgba(184, 107, 53, 0.12)',
-    accentBorder: 'rgba(184, 107, 53, 0.34)',
-    metricValue: '100%',
-    metricLabel: 'Production Grade',
-    metricLabelBn: 'প্রোডাকশন গ্রেড',
-    archTag: 'Full-Stack Architecture',
-    archTagBn: 'ফুল-স্ট্যাক আর্কিটেকচার',
-    latencyOrStat: 'LIVE',
+    ...pickFallbackAccent(projectId),
+    metricValue: projectItem?.language || 'Code',
+    metricLabel: 'Primary language',
+    metricLabelBn: 'প্রধান ভাষা',
+    archTag: projectItem?.tags.slice(0, 3).join(' · ') || 'Software project',
+    archTagBn: projectItem?.tags.slice(0, 3).join(' · ') || 'সফটওয়্যার প্রজেক্ট',
+    latencyOrStat:
+      projectItem?.status === 'Case Study'
+        ? 'Case study'
+        : projectItem?.status === 'Team Project'
+          ? 'Team project'
+          : 'Open source',
   };
 
   if (!projectItem) return base;
 
   return {
     ...base,
+    // Numbering always follows the current order of the list
+    indexNum: String(fallbackIndex + 1).padStart(2, '0'),
     metricValue: projectItem.metricValue || base.metricValue,
     metricLabel: projectItem.metricLabel || base.metricLabel,
+    // A label set on the project applies in both languages
+    metricLabelBn: projectItem.metricLabel || base.metricLabelBn,
     archTag: projectItem.archTag || base.archTag,
+    archTagBn: projectItem.archTag || base.archTagBn,
     latencyOrStat: projectItem.latencyOrStat || base.latencyOrStat,
   };
+}
+
+/** Shortens a label so it fits inside a schematic node box. */
+function fitPlateLabel(text: string, max: number): string {
+  const clean = String(text || '').split(/[·,]/)[0].trim();
+  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 }
 
 /**
@@ -148,6 +120,10 @@ export const ProjectArchitecturePlate: React.FC<{
 }> = ({ projectId, accent, className = '' }) => {
   const meta = getProjectVisualMeta(projectId);
   const strokeColor = accent || meta.accent;
+  const plateProject = projects.find((p) => p.id === projectId);
+  const plateNodes = plateProject
+    ? getProjectCaseStudy(plateProject).architectureNodes.slice(0, 4)
+    : [];
 
   return (
     <div
@@ -189,385 +165,6 @@ export const ProjectArchitecturePlate: React.FC<{
         fill="none"
         aria-hidden="true"
       >
-        {projectId === 'shopixxobd' && (
-          <g stroke={strokeColor} strokeWidth="1.4">
-            <rect
-              x="20"
-              y="18"
-              width="142"
-              height="106"
-              rx="6"
-              fill="rgba(189, 135, 93, 0.07)"
-              strokeOpacity="0.65"
-            />
-            <line x1="20" y1="34" x2="162" y2="34" strokeOpacity="0.35" />
-            <circle cx="30" cy="26" r="2.2" fill={strokeColor} />
-            <circle cx="38" cy="26" r="2.2" fill={strokeColor} fillOpacity="0.45" />
-            <circle cx="46" cy="26" r="2.2" fill={strokeColor} fillOpacity="0.25" />
-            <rect
-              x="30"
-              y="44"
-              width="56"
-              height="32"
-              rx="3"
-              fill={strokeColor}
-              fillOpacity="0.16"
-              strokeOpacity="0.75"
-            />
-            <rect
-              x="94"
-              y="44"
-              width="56"
-              height="32"
-              rx="3"
-              fill="rgba(189, 135, 93, 0.06)"
-              strokeOpacity="0.45"
-            />
-            <rect
-              x="30"
-              y="84"
-              width="120"
-              height="28"
-              rx="3"
-              fill="rgba(189, 135, 93, 0.05)"
-              strokeOpacity="0.5"
-            />
-            <path d="M162 60 C 195 60, 200 40, 232 40" strokeOpacity="0.4" />
-            <path
-              d="M162 60 C 195 60, 200 40, 232 40"
-              className="xp-data-stream"
-              strokeWidth="2"
-            />
-            <path d="M162 96 C 195 96, 200 116, 232 116" strokeOpacity="0.4" />
-            <path
-              d="M162 96 C 195 96, 200 116, 232 116"
-              className="xp-data-stream"
-              strokeWidth="2"
-            />
-            <rect
-              x="232"
-              y="22"
-              width="106"
-              height="38"
-              rx="6"
-              fill={strokeColor}
-              fillOpacity="0.14"
-            />
-            <text
-              x="244"
-              y="39"
-              fill="currentColor"
-              fontSize="9.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              EDGE SSR CACHE
-            </text>
-            <text
-              x="244"
-              y="51"
-              fill={strokeColor}
-              fontSize="8.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              HIT RATIO 99.9%
-            </text>
-            <rect
-              x="232"
-              y="96"
-              width="106"
-              height="38"
-              rx="6"
-              fill="rgba(189, 135, 93, 0.07)"
-              strokeOpacity="0.65"
-            />
-            <text
-              x="244"
-              y="113"
-              fill="currentColor"
-              fontSize="9.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              VENDOR LEDGER
-            </text>
-            <text
-              x="244"
-              y="125"
-              fill="currentColor"
-              fillOpacity="0.65"
-              fontSize="8.5"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              ACID TX · STRIPE
-            </text>
-            <circle cx="162" cy="60" r="4" fill={strokeColor} className="xp-node-pulse" />
-            <circle cx="162" cy="96" r="4" fill={strokeColor} className="xp-node-pulse" />
-            <text
-              x="20"
-              y="150"
-              fill="currentColor"
-              fillOpacity="0.65"
-              fontSize="9"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              NEXT.JS + POSTGRESQL + REDIS EDGE CLUSTER
-            </text>
-          </g>
-        )}
-
-        {projectId === 'tradingspark' && (
-          <g stroke={strokeColor} strokeWidth="1.4">
-            <rect
-              x="20"
-              y="16"
-              width="320"
-              height="114"
-              rx="6"
-              fill="rgba(189, 135, 93, 0.06)"
-              strokeOpacity="0.4"
-            />
-            <line
-              x1="20"
-              y1="54"
-              x2="340"
-              y2="54"
-              strokeOpacity="0.2"
-              strokeDasharray="3 3"
-            />
-            <line
-              x1="20"
-              y1="92"
-              x2="340"
-              y2="92"
-              strokeOpacity="0.2"
-              strokeDasharray="3 3"
-            />
-            {[
-              { x: 42, top: 76, bot: 108, bTop: 84, bH: 16, bull: false },
-              { x: 68, top: 64, bot: 102, bTop: 72, bH: 20, bull: true },
-              { x: 94, top: 52, bot: 88, bTop: 58, bH: 22, bull: true },
-              { x: 120, top: 58, bot: 96, bTop: 66, bH: 18, bull: false },
-              { x: 146, top: 44, bot: 82, bTop: 50, bH: 22, bull: true },
-              { x: 172, top: 36, bot: 74, bTop: 42, bH: 20, bull: true },
-              { x: 198, top: 48, bot: 84, bTop: 54, bH: 16, bull: false },
-              { x: 224, top: 30, bot: 68, bTop: 36, bH: 22, bull: true },
-              { x: 250, top: 24, bot: 58, bTop: 28, bH: 20, bull: true },
-            ].map((c, i) => (
-              <g key={i}>
-                <line x1={c.x} y1={c.top} x2={c.x} y2={c.bot} strokeOpacity="0.65" />
-                <rect
-                  x={c.x - 5}
-                  y={c.bTop}
-                  width="10"
-                  height={c.bH}
-                  rx="1.5"
-                  fill={c.bull ? strokeColor : '#BD875D'}
-                  fillOpacity={c.bull ? 0.55 : 0.25}
-                />
-              </g>
-            ))}
-            <path
-              d="M 32 96 Q 82 78, 128 68 T 218 44 T 324 28"
-              fill="none"
-              stroke={strokeColor}
-              strokeWidth="2.2"
-              className="xp-data-stream"
-            />
-            <circle cx="224" cy="42" r="5.5" fill={strokeColor} className="xp-node-pulse" />
-            <rect
-              x="264"
-              y="66"
-              width="66"
-              height="48"
-              rx="5"
-              fill="rgba(189, 135, 93, 0.12)"
-              strokeOpacity="0.7"
-            />
-            <text
-              x="272"
-              y="82"
-              fill={strokeColor}
-              fontSize="9"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              SHARPE 2.41
-            </text>
-            <text
-              x="272"
-              y="95"
-              fill="currentColor"
-              fontSize="8"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              WIN: 68.4%
-            </text>
-            <text
-              x="272"
-              y="107"
-              fill="currentColor"
-              fillOpacity="0.7"
-              fontSize="7.5"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              DD: -4.1%
-            </text>
-            <text
-              x="20"
-              y="150"
-              fill="currentColor"
-              fillOpacity="0.65"
-              fontSize="9"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              PYTHON FASTAPI · PANDAS VECTOR BACKTEST ENGINE
-            </text>
-          </g>
-        )}
-
-        {projectId === 'tender-package-builder' && (
-          <g stroke={strokeColor} strokeWidth="1.4">
-            <rect
-              x="22"
-              y="24"
-              width="88"
-              height="34"
-              rx="5"
-              fill="rgba(189, 135, 93, 0.08)"
-              strokeOpacity="0.6"
-            />
-            <text
-              x="32"
-              y="40"
-              fill="currentColor"
-              fontSize="8.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              EN / BN SCHEMA
-            </text>
-            <text
-              x="32"
-              y="51"
-              fill="currentColor"
-              fillOpacity="0.65"
-              fontSize="7.5"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              UTF-8 + Bijoy/Uni
-            </text>
-
-            <rect
-              x="22"
-              y="76"
-              width="88"
-              height="34"
-              rx="5"
-              fill="rgba(189, 135, 93, 0.08)"
-              strokeOpacity="0.6"
-            />
-            <text
-              x="32"
-              y="92"
-              fill="currentColor"
-              fontSize="8.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              BOQ VALIDATOR
-            </text>
-            <text
-              x="32"
-              y="103"
-              fill={strokeColor}
-              fontSize="7.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              100% Rule Match
-            </text>
-
-            <path d="M110 41 C 140 41, 140 67, 168 67" strokeOpacity="0.5" />
-            <path d="M110 93 C 140 93, 140 67, 168 67" strokeOpacity="0.5" />
-            <path
-              d="M110 41 C 140 41, 140 67, 232 67"
-              className="xp-data-stream"
-              strokeWidth="2"
-            />
-
-            <circle cx="178" cy="67" r="18" fill={strokeColor} fillOpacity="0.16" />
-            <circle cx="178" cy="67" r="5" fill={strokeColor} className="xp-node-pulse" />
-
-            <rect
-              x="238"
-              y="26"
-              width="96"
-              height="96"
-              rx="6"
-              fill="rgba(189, 135, 93, 0.06)"
-              strokeOpacity="0.4"
-            />
-            <rect
-              x="230"
-              y="20"
-              width="96"
-              height="96"
-              rx="6"
-              fill="rgba(189, 135, 93, 0.12)"
-              strokeOpacity="0.85"
-            />
-            <line x1="244" y1="38" x2="296" y2="38" strokeWidth="2" />
-            <line x1="244" y1="50" x2="310" y2="50" strokeOpacity="0.45" />
-            <line x1="244" y1="60" x2="304" y2="60" strokeOpacity="0.45" />
-            <rect
-              x="244"
-              y="72"
-              width="66"
-              height="28"
-              rx="3"
-              fill={strokeColor}
-              fillOpacity="0.18"
-            />
-            <text
-              x="252"
-              y="90"
-              fill={strokeColor}
-              fontSize="8.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              PDF SEALED ✓
-            </text>
-            <text
-              x="22"
-              y="150"
-              fill="currentColor"
-              fillOpacity="0.65"
-              fontSize="9"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              BILINGUAL DOSSIER COMPILER · AUTOMATED COMPLIANCE
-            </text>
-          </g>
-        )}
 
         {projectId === 'iot-energy-monitor' && (
           <g stroke={strokeColor} strokeWidth="1.4">
@@ -649,151 +246,77 @@ export const ProjectArchitecturePlate: React.FC<{
           </g>
         )}
 
-        {projectId === 'banglish-compiler' && (
+        {/* Generic pipeline schematic drawn from the project's own architecture stages */}
+        {projectId !== 'iot-energy-monitor' && plateNodes.length > 0 && (
           <g stroke={strokeColor} strokeWidth="1.4">
-            <rect
-              x="18"
-              y="24"
-              width="96"
-              height="88"
-              rx="6"
-              fill="rgba(189, 135, 93, 0.07)"
-              strokeOpacity="0.6"
-            />
+            {plateNodes.map((node, idx) => {
+              const x = 14 + idx * 86;
+              const isLast = idx === plateNodes.length - 1;
+              return (
+                <g key={node.id}>
+                  <rect
+                    x={x}
+                    y="36"
+                    width="74"
+                    height="70"
+                    rx="6"
+                    fill={idx % 2 === 0 ? 'rgba(189, 135, 93, 0.08)' : strokeColor}
+                    fillOpacity={idx % 2 === 0 ? 1 : 0.14}
+                    strokeOpacity="0.55"
+                  />
+                  <text
+                    x={x + 8}
+                    y="52"
+                    fill={strokeColor}
+                    fontSize="8.5"
+                    fontFamily="monospace"
+                    fontWeight="bold"
+                    stroke="none"
+                  >
+                    {String(idx + 1).padStart(2, '0')}
+                  </text>
+                  <text
+                    x={x + 37}
+                    y="74"
+                    textAnchor="middle"
+                    fill="currentColor"
+                    fontSize="8.5"
+                    fontFamily="monospace"
+                    fontWeight="bold"
+                    stroke="none"
+                  >
+                    {fitPlateLabel(node.protocol, 13)}
+                  </text>
+                  <text
+                    x={x + 37}
+                    y="90"
+                    textAnchor="middle"
+                    fill="currentColor"
+                    fillOpacity="0.6"
+                    fontSize="7.5"
+                    fontFamily="monospace"
+                    stroke="none"
+                  >
+                    {fitPlateLabel(node.metric, 14)}
+                  </text>
+                  {!isLast && (
+                    <>
+                      <line
+                        x1={x + 74}
+                        y1="71"
+                        x2={x + 86}
+                        y2="71"
+                        className="xp-data-stream"
+                        strokeWidth="1.8"
+                      />
+                      <circle cx={x + 80} cy="71" r="1.8" fill={strokeColor} stroke="none" className="xp-node-pulse" />
+                    </>
+                  )}
+                </g>
+              );
+            })}
             <text
-              x="28"
-              y="42"
-              fill={strokeColor}
-              fontSize="8.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              dhoro x = 42;
-            </text>
-            <text
-              x="28"
-              y="56"
-              fill="currentColor"
-              fontSize="8"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              jodi (x &gt; 10) &#123;
-            </text>
-            <text
-              x="34"
-              y="70"
-              fill="currentColor"
-              fillOpacity="0.7"
-              fontSize="8"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              dekhao(x);
-            </text>
-            <text
-              x="28"
-              y="84"
-              fill="currentColor"
-              fontSize="8"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              &#125;
-            </text>
-            <text
-              x="28"
-              y="102"
-              fill={strokeColor}
-              fontSize="7.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              [LEXER TOKENS]
-            </text>
-
-            <line
-              x1="114"
-              y1="68"
-              x2="152"
-              y2="68"
-              className="xp-data-stream"
-              strokeWidth="1.8"
-            />
-            <circle cx="192" cy="34" r="12" fill={strokeColor} fillOpacity="0.18" />
-            <text
-              x="183"
-              y="37"
-              fill="currentColor"
-              fontSize="7.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              AST
-            </text>
-            <line x1="192" y1="46" x2="162" y2="82" strokeOpacity="0.65" />
-            <line x1="192" y1="46" x2="222" y2="82" strokeOpacity="0.65" />
-            <circle cx="162" cy="92" r="10" fill="rgba(189, 135, 93, 0.1)" />
-            <circle cx="222" cy="92" r="10" fill={strokeColor} fillOpacity="0.18" />
-            <circle cx="192" cy="34" r="3.5" fill={strokeColor} className="xp-node-pulse" />
-
-            <rect
-              x="256"
-              y="24"
-              width="86"
-              height="88"
-              rx="6"
-              fill="rgba(189, 135, 93, 0.07)"
-              strokeOpacity="0.6"
-            />
-            <text
-              x="266"
-              y="44"
-              fill="currentColor"
-              fillOpacity="0.65"
-              fontSize="8"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              // JS Target
-            </text>
-            <text
-              x="266"
-              y="60"
-              fill="currentColor"
-              fontSize="8.5"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              let x = 42;
-            </text>
-            <text
-              x="266"
-              y="76"
-              fill={strokeColor}
-              fontSize="8.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              console.log(x)
-            </text>
-            <text
-              x="266"
-              y="100"
-              fill="#438A60"
-              fontSize="7.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              0 ERRORS · 1.2ms
-            </text>
-            <text
-              x="18"
+              x="14"
               y="150"
               fill="currentColor"
               fillOpacity="0.65"
@@ -801,63 +324,7 @@ export const ProjectArchitecturePlate: React.FC<{
               fontFamily="monospace"
               stroke="none"
             >
-              TOKENIZER → RECURSIVE-DESCENT PARSER → JS TRANSPILER
-            </text>
-          </g>
-        )}
-
-        {projectId === 'synapse' && (
-          <g stroke={strokeColor} strokeWidth="1.4">
-            <line x1="68" y1="46" x2="144" y2="36" strokeOpacity="0.4" />
-            <line x1="68" y1="46" x2="112" y2="98" strokeOpacity="0.4" />
-            <line
-              x1="144"
-              y1="36"
-              x2="212"
-              y2="68"
-              className="xp-data-stream"
-              strokeWidth="1.8"
-            />
-            <line x1="112" y1="98" x2="212" y2="68" strokeOpacity="0.45" />
-            <line
-              x1="212"
-              y1="68"
-              x2="294"
-              y2="42"
-              className="xp-data-stream"
-              strokeWidth="1.8"
-            />
-            <line x1="212" y1="68" x2="288" y2="104" strokeOpacity="0.45" />
-
-            <circle cx="68" cy="46" r="9" fill="rgba(189, 135, 93, 0.12)" />
-            <circle cx="144" cy="36" r="11" fill={strokeColor} fillOpacity="0.18" />
-            <circle cx="112" cy="98" r="8" fill="rgba(189, 135, 93, 0.12)" />
-            <circle cx="212" cy="68" r="15" fill={strokeColor} fillOpacity="0.22" />
-            <circle cx="212" cy="68" r="5" fill={strokeColor} className="xp-node-pulse" />
-            <circle cx="294" cy="42" r="11" fill={strokeColor} fillOpacity="0.16" />
-            <circle cx="288" cy="104" r="9" fill="rgba(189, 135, 93, 0.12)" />
-
-            <text
-              x="192"
-              y="102"
-              fill="currentColor"
-              fontSize="8.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              stroke="none"
-            >
-              FSRS-4 CORE
-            </text>
-            <text
-              x="20"
-              y="150"
-              fill="currentColor"
-              fillOpacity="0.65"
-              fontSize="9"
-              fontFamily="monospace"
-              stroke="none"
-            >
-              BIDIRECTIONAL GRAPH · SPACED REPETITION MEMORY ENGINE
+              {meta.archTag.toUpperCase().slice(0, 62)}
             </text>
           </g>
         )}
@@ -1039,8 +506,7 @@ export const InteractiveProjectDeck: React.FC<InteractiveProjectDeckProps> = ({
                       {project.category}
                     </span>
                     <span className="inline-flex items-center gap-0.5 tabular-nums font-bold">
-                      <Star className="w-3 h-3 text-[#B86B35] dark:text-[#D89D70] fill-[#B86B35] dark:fill-[#D89D70]" />
-                      {project.stars}
+                      <ProjectStat project={project} iconClassName="w-3 h-3 text-[#B86B35] dark:text-[#D89D70] fill-[#B86B35] dark:fill-[#D89D70]" />
                     </span>
                   </div>
                 </button>
@@ -1066,8 +532,7 @@ export const InteractiveProjectDeck: React.FC<InteractiveProjectDeckProps> = ({
                         {project.language}
                       </span>
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EFE7DA] dark:bg-[#2A241E] border border-[#E2D8C8] dark:border-[#38302A] text-[#171512] dark:text-[#F5EFE6] text-xs font-bold tabular-nums">
-                        <Star className="w-3.5 h-3.5 text-[#B86B35] dark:text-[#D89D70] fill-[#B86B35] dark:fill-[#D89D70]" />
-                        {project.stars} {t.projectsSection.starsSuffix}
+                        <ProjectStat project={project} iconClassName="w-3.5 h-3.5 text-[#B86B35] dark:text-[#D89D70] fill-[#B86B35] dark:fill-[#D89D70]" suffix={t.projectsSection.starsSuffix} />
                       </span>
                     </div>
                   </div>
@@ -1225,6 +690,7 @@ export const InteractiveProjectDeck: React.FC<InteractiveProjectDeckProps> = ({
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </button>
 
+                      {project.repoUrl && (
                       <a
                         href={project.repoUrl}
                         target="_blank"
@@ -1235,6 +701,7 @@ export const InteractiveProjectDeck: React.FC<InteractiveProjectDeckProps> = ({
                         <span>{t.projectsSection.modalViewSource}</span>
                         <ExternalLink className="w-3 h-3 opacity-75" />
                       </a>
+                      )}
                     </div>
 
                     <div className="text-[10.5px] font-mono text-[#6E452F] dark:text-[#D89D70] hidden sm:flex items-center gap-1.5 font-semibold">

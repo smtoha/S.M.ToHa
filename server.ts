@@ -2,19 +2,15 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
-import {
-  fallbackGitHubProfile,
-  fallbackGitHubRepos,
-} from './src/lib/site-data';
-import {
-  rankRepositories,
-  sortRecentRepositories,
-  calculateTotalStars,
-  generateContributionMatrix,
-  computeMonthlySparkline,
-} from './src/lib/project-ranking';
+import crypto from 'crypto';
+import { siteMetadata } from './src/lib/site-data';
 import { validateContactInput } from './src/lib/validators';
-import { GitHubActivityPayload, GitHubProfile, GitHubRepo } from './src/types/github';
+import { GitHubActivityPayload, GitHubCommitsPayload } from './src/types/github';
+import {
+  createGitHubService,
+  buildUnavailableActivityPayload,
+  isValidGitHubUsername,
+} from './src/lib/github-service';
 import {
   PortfolioAnalyticsState,
   TelemetryEventType,
@@ -61,13 +57,47 @@ function getGeminiClient(): GoogleGenAI | null {
   });
 }
 
-interface CachedGitHubEntry {
-  payload: GitHubActivityPayload;
+interface CachedEntry<T> {
+  payload: T;
   expiresAt: number;
 }
 
-const githubCache = new Map<string, CachedGitHubEntry>();
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const githubCache = new Map<string, CachedEntry<GitHubActivityPayload>>();
+const githubCommitsCache = new Map<string, CachedEntry<GitHubCommitsPayload>>();
+
+/**
+ * GitHub settings come from the server environment only:
+ *  - GITHUB_USERNAME: account shown on the site (defaults to the CMS value).
+ *  - GITHUB_TOKEN: optional. Enables the real contribution calendar, a 60-second commit
+ *    feed, and (for the token owner) private repositories in the admin import panel.
+ *  - ADMIN_TOKEN: optional secret that the admin panel must send to list/import private repos.
+ */
+function getDefaultGitHubUsername(): string {
+  const fromEnv = (process.env.GITHUB_USERNAME || '').trim();
+  return isValidGitHubUsername(fromEnv) ? fromEnv : siteMetadata.githubUsername;
+}
+
+function getGitHubService() {
+  return createGitHubService({
+    token: process.env.GITHUB_TOKEN,
+    apiRoot: process.env.GITHUB_API_URL,
+  });
+}
+
+function resolveGitHubUsername(raw: unknown): string {
+  const candidate = String(raw || '').trim();
+  return isValidGitHubUsername(candidate) ? candidate : getDefaultGitHubUsername();
+}
+
+/** Constant-time check of the x-admin-token header against ADMIN_TOKEN. */
+function hasValidAdminToken(req: express.Request): boolean {
+  const expected = (process.env.ADMIN_TOKEN || '').trim();
+  if (!expected) return false;
+  const provided = String(req.headers['x-admin-token'] || '').trim();
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 export interface StoredInquiry {
   id: string;
@@ -185,34 +215,6 @@ let storedPwaCacheState: StoredPwaCacheState = (() => {
   };
 })();
 
-function createCuratedPayload(): GitHubActivityPayload {
-  const ranked = rankRepositories(fallbackGitHubRepos, 5);
-  const recent = sortRecentRepositories(fallbackGitHubRepos, 5);
-  const contributionMatrix = generateContributionMatrix(129);
-  const monthlySparkline = computeMonthlySparkline(
-    contributionMatrix,
-    fallbackGitHubRepos.map((r) => r.updated_at)
-  );
-  const totalContributions = monthlySparkline.reduce((acc, m) => acc + m.count, 0);
-
-  return {
-    profile: fallbackGitHubProfile,
-    totalStars: calculateTotalStars(fallbackGitHubRepos),
-    totalContributions,
-    displayStats: {
-      repositoriesLabel: '20+',
-      starsLabel: '50+',
-      contributionsLabel: '100+',
-    },
-    topRepositories: ranked,
-    recentRepositories: recent,
-    contributionMatrix,
-    monthlySparkline,
-    source: 'curated-fallback',
-    fetchedAt: new Date().toISOString(),
-  };
-}
-
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '5mb' }));
@@ -221,113 +223,122 @@ async function startServer() {
   fs.mkdirSync(uploadsStaticDir, { recursive: true });
   app.use('/uploads', express.static(uploadsStaticDir));
 
-  // API: GitHub profile + repositories + public events for sparkline & recent repos
+  // API: GitHub profile, repositories and the real contribution calendar
   app.get('/api/github', async (req, res) => {
-    const username = String(req.query.username || 'toha129').trim() || 'toha129';
+    const username = resolveGitHubUsername(req.query.username);
     const forceRefresh = req.query.refresh === '1';
     const now = Date.now();
-    const cached = githubCache.get(username);
+    const cacheKey = username.toLowerCase();
+    const cached = githubCache.get(cacheKey);
     if (!forceRefresh && cached && cached.expiresAt > now) {
       res.json(cached.payload);
       return;
     }
 
-    const headers: Record<string, string> = {
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'SM-Toha-Portfolio-App',
-    };
-    if (process.env.GITHUB_TOKEN) {
-      headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    const service = getGitHubService();
+    const ttlMs = (service.hasToken ? 5 : 10) * 60 * 1000;
+    let payload: GitHubActivityPayload;
+    try {
+      payload = await service.getActivity(username);
+    } catch {
+      payload = buildUnavailableActivityPayload(username);
     }
 
+    // If GitHub is unreachable or rate-limited, keep serving the last real data we had
+    if (payload.source === 'unavailable' && cached && cached.payload.source === 'live') {
+      githubCache.set(cacheKey, { payload: cached.payload, expiresAt: now + 60 * 1000 });
+      res.json(cached.payload);
+      return;
+    }
+
+    githubCache.set(cacheKey, {
+      payload,
+      expiresAt: now + (payload.source === 'live' ? ttlMs : 60 * 1000),
+    });
+    res.json(payload);
+  });
+
+  // API: Latest commits (each with a direct github.com link) for the live commit feed
+  app.get('/api/github/commits', async (req, res) => {
+    const username = resolveGitHubUsername(req.query.username);
+    const now = Date.now();
+    const cacheKey = username.toLowerCase();
+    const cached = githubCommitsCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      res.json(cached.payload);
+      return;
+    }
+
+    const service = getGitHubService();
+    let payload: GitHubCommitsPayload;
     try {
-      const [userRes, reposRes, eventsRes] = await Promise.all([
-        fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
-          headers,
-          signal: AbortSignal.timeout(4500),
-        }),
-        fetch(
-          `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated`,
-          {
-            headers,
-            signal: AbortSignal.timeout(4500),
-          }
-        ),
-        fetch(
-          `https://api.github.com/users/${encodeURIComponent(username)}/events/public?per_page=100`,
-          {
-            headers,
-            signal: AbortSignal.timeout(4500),
-          }
-        ).catch(() => null),
-      ]);
-
-      if (!userRes.ok || !reposRes.ok) {
-        const fallback = createCuratedPayload();
-        githubCache.set(username, { payload: fallback, expiresAt: now + CACHE_TTL_MS });
-        res.json(fallback);
-        return;
-      }
-
-      const rawUser = (await userRes.json()) as Partial<GitHubProfile>;
-      const rawRepos = (await reposRes.json()) as GitHubRepo[];
-      const rawEvents =
-        eventsRes && eventsRes.ok
-          ? ((await eventsRes.json()) as Array<{ created_at?: string }>)
-          : [];
-
-      if (!Array.isArray(rawRepos) || rawRepos.length === 0) {
-        const fallback = createCuratedPayload();
-        githubCache.set(username, { payload: fallback, expiresAt: now + CACHE_TTL_MS });
-        res.json(fallback);
-        return;
-      }
-
-      const ranked = rankRepositories(rawRepos, 5);
-      const recent = sortRecentRepositories(rawRepos, 5);
-      const totalStars = calculateTotalStars(rawRepos);
-      const repoCount = rawUser.public_repos ?? rawRepos.length;
-
-      const contributionMatrix = generateContributionMatrix(129);
-      const eventDates = [
-        ...rawEvents.map((e) => e.created_at || '').filter(Boolean),
-        ...rawRepos.map((r) => r.pushed_at || r.updated_at || '').filter(Boolean),
-      ];
-      const monthlySparkline = computeMonthlySparkline(contributionMatrix, eventDates);
-      const totalContributions = monthlySparkline.reduce((acc, m) => acc + m.count, 0);
-
-      const payload: GitHubActivityPayload = {
-        profile: {
-          login: rawUser.login || username,
-          name: rawUser.name || 'S.M. Toha',
-          avatar_url: rawUser.avatar_url || fallbackGitHubProfile.avatar_url,
-          html_url: rawUser.html_url || `https://github.com/${username}`,
-          bio: rawUser.bio || fallbackGitHubProfile.bio,
-          public_repos: repoCount,
-          followers: rawUser.followers ?? 42,
-          following: rawUser.following ?? 18,
-        },
-        totalStars,
-        totalContributions,
-        displayStats: {
-          repositoriesLabel: repoCount >= 20 ? `${repoCount}+` : `${repoCount}`,
-          starsLabel: totalStars >= 50 ? `${totalStars}+` : `${totalStars}`,
-          contributionsLabel: totalContributions >= 100 ? '100+' : `${totalContributions}`,
-        },
-        topRepositories: ranked.length > 0 ? ranked : fallbackGitHubRepos,
-        recentRepositories: recent.length > 0 ? recent : fallbackGitHubRepos,
-        contributionMatrix,
-        monthlySparkline,
-        source: 'live',
-        fetchedAt: new Date().toISOString(),
-      };
-
-      githubCache.set(username, { payload, expiresAt: now + CACHE_TTL_MS });
-      res.json(payload);
+      payload = await service.getRecentCommits(username, 12);
     } catch {
-      const fallback = createCuratedPayload();
-      githubCache.set(username, { payload: fallback, expiresAt: now + CACHE_TTL_MS });
-      res.json(fallback);
+      payload = {
+        username,
+        commits: [],
+        source: 'unavailable',
+        fetchedAt: new Date().toISOString(),
+        refreshIntervalSec: 600,
+      };
+    }
+
+    if (payload.source === 'unavailable' && cached && cached.payload.source === 'live') {
+      githubCommitsCache.set(cacheKey, { payload: cached.payload, expiresAt: now + 60 * 1000 });
+      res.json(cached.payload);
+      return;
+    }
+
+    githubCommitsCache.set(cacheKey, {
+      payload,
+      expiresAt: now + (payload.source === 'live' ? payload.refreshIntervalSec * 1000 : 60 * 1000),
+    });
+    res.json(payload);
+  });
+
+  // API (admin): repositories available to import. Private ones need ADMIN_TOKEN + GITHUB_TOKEN.
+  app.get('/api/github/repos', async (req, res) => {
+    const username = resolveGitHubUsername(req.query.username);
+    const includePrivate = hasValidAdminToken(req);
+    try {
+      const payload = await getGitHubService().listRepos(username, includePrivate);
+      res.status(payload.source === 'live' ? 200 : 502).json({
+        ...payload,
+        privateUnlocked: includePrivate,
+        serverHasToken: Boolean(process.env.GITHUB_TOKEN),
+      });
+    } catch {
+      res.status(502).json({
+        username,
+        repos: [],
+        includesPrivate: false,
+        source: 'unavailable',
+        error: 'GitHub request failed.',
+      });
+    }
+  });
+
+  // API (admin): build a portfolio project from one repository's real data
+  app.get('/api/github/import', async (req, res) => {
+    const username = resolveGitHubUsername(req.query.username);
+    const repoInput = String(req.query.repo || '').trim();
+    if (!repoInput || repoInput.length > 200) {
+      res.status(400).json({ ok: false, error: 'Missing ?repo=owner/name' });
+      return;
+    }
+    try {
+      const result = await getGitHubService().importRepo(
+        repoInput,
+        username,
+        hasValidAdminToken(req)
+      );
+      if (result.ok === false) {
+        res.status(result.status).json({ ok: false, error: result.error });
+        return;
+      }
+      res.json({ ok: true, project: result.project });
+    } catch {
+      res.status(502).json({ ok: false, error: 'GitHub request failed.' });
     }
   });
 
@@ -670,8 +681,14 @@ async function startServer() {
   });
 
   app.get('/api/socials', (_req, res) => {
-    const cachedGithub = githubCache.get('toha129');
-    const ghFollowers = cachedGithub?.payload?.profile?.followers || 142;
+    const meta = {
+      ...siteMetadata,
+      ...((storedSiteConfig as Record<string, any> | null)?.siteMetadata || {}),
+    };
+    const cachedGithub = githubCache.get(String(meta.githubUsername || '').toLowerCase());
+    // Only GitHub exposes a follower count we can verify; other platforms show no number.
+    const ghFollowers =
+      cachedGithub?.payload?.source === 'live' ? cachedGithub.payload.profile.followers : null;
 
     res.json({
       ok: true,
@@ -679,23 +696,23 @@ async function startServer() {
         {
           id: 'github',
           label: 'GitHub',
-          url: 'https://github.com/toha129',
-          followers: ghFollowers,
-          formattedFollowers: String(ghFollowers),
+          url: meta.githubUrl,
+          followers: ghFollowers ?? 0,
+          formattedFollowers: ghFollowers === null ? '' : String(ghFollowers),
         },
         {
           id: 'linkedin',
           label: 'LinkedIn',
-          url: 'https://www.linkedin.com/in/sm-toha',
-          followers: 580,
-          formattedFollowers: '580+',
+          url: meta.linkedinUrl,
+          followers: 0,
+          formattedFollowers: '',
         },
         {
           id: 'twitter',
           label: 'Twitter',
-          url: 'https://x.com/toha129',
-          followers: 215,
-          formattedFollowers: '215',
+          url: meta.twitterUrl,
+          followers: 0,
+          formattedFollowers: '',
         },
       ],
     });
@@ -732,7 +749,7 @@ async function startServer() {
             publicRepos: ghPayload.profile?.public_repos,
             followers: ghPayload.profile?.followers,
             totalStars: ghPayload.totalStars,
-            topRepos: (ghPayload.topRepositories || []).slice(0, 5).map((r: GitHubRepo) => ({
+            topRepos: (ghPayload.topRepositories || []).slice(0, 5).map((r) => ({
               name: r.name,
               stars: r.stargazers_count,
               language: r.language,

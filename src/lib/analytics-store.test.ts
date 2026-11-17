@@ -76,12 +76,12 @@ test('verifyAdminPasscode validates passcode cleanly', () => {
   assert.equal(verifyAdminPasscode('', '2026'), false);
 });
 
-test('getProjectCaseStudy provides 4 interactive architecture nodes and quantitative benchmarks for every project', () => {
+test('getProjectCaseStudy provides 4 architecture nodes for every project and never invents benchmarks', () => {
   for (const proj of projects) {
     const cs = getProjectCaseStudy(proj);
     assert.ok(cs.challenge.length > 20);
     assert.ok(cs.tradeoffs.length >= 2);
-    assert.ok(cs.benchmarks.length >= 3);
+    assert.deepEqual(cs.benchmarks, proj.benchmarks || []);
     assert.equal(cs.architectureNodes.length, 4);
   }
 });

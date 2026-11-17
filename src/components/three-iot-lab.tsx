@@ -760,7 +760,7 @@ export const ThreeIotLab: React.FC = () => {
     // 9. Satellite Telemetry Pods (3 Composite Multi-Part Groups around the main board)
     const satelliteCoords = [
       { x: -2.25, z: -1.35, label: 'Smart Agri Soil & Humidity Sensor Pod' },
-      { x: 2.25, z: -1.35, label: 'TradingSpark Edge AI Co-Processor Node' },
+      { x: 2.25, z: -1.35, label: 'Edge AI Co-Processor Node' },
       { x: 0, z: 2.15, label: 'Wireless Presence CSI Transceiver Unit' },
     ];
 

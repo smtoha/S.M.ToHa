@@ -1,21 +1,6 @@
 import { GitHubRepo, MonthlyContributionPoint } from '../types/github';
 import { Project } from '../types/project';
 
-const MONTH_NAMES = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
 /**
  * Computes a transparent quality/relevance score for sorting public GitHub repositories.
  * Prefers non-fork, non-archived repositories with descriptions, stars, and forks.
@@ -107,75 +92,6 @@ export function filterProjects(
     }
     return true;
   });
-}
-
-/**
- * Generates a deterministic 4-row x 36-column contribution matrix for the
- * GitHub Activity card matching the visual rhythm of the reference layout.
- * Values are intensity levels 0..4.
- */
-export function generateContributionMatrix(seed = 129): number[][] {
-  const rows = 4;
-  const cols = 36;
-  const matrix: number[][] = [];
-  let s = seed;
-  const nextRand = () => {
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    return s / 4294967296;
-  };
-
-  for (let r = 0; r < rows; r++) {
-    const row: number[] = [];
-    for (let c = 0; c < cols; c++) {
-      const v = nextRand();
-      if (v < 0.12) row.push(0);
-      else if (v < 0.35) row.push(1);
-      else if (v < 0.68) row.push(2);
-      else if (v < 0.88) row.push(3);
-      else row.push(4);
-    }
-    matrix.push(row);
-  }
-  return matrix;
-}
-
-/**
- * Aggregates a 4x36 contribution matrix (and optional GitHub event dates)
- * into 12 monthly contribution counts for sparkline visualization.
- */
-export function computeMonthlySparkline(
-  matrix: number[][],
-  eventDates: string[] = []
-): MonthlyContributionPoint[] {
-  const buckets = new Array(12).fill(0);
-
-  if (Array.isArray(matrix) && matrix.length > 0) {
-    const cols = matrix[0].length || 36;
-    const colsPerMonth = Math.max(1, Math.floor(cols / 12));
-    for (let m = 0; m < 12; m++) {
-      let sum = 0;
-      const startCol = m * colsPerMonth;
-      const endCol = Math.min(cols, startCol + colsPerMonth);
-      for (let r = 0; r < matrix.length; r++) {
-        for (let c = startCol; c < endCol; c++) {
-          sum += matrix[r]?.[c] ?? 0;
-        }
-      }
-      buckets[m] = sum;
-    }
-  }
-
-  for (const iso of eventDates) {
-    const d = new Date(iso);
-    if (!Number.isNaN(d.getTime())) {
-      buckets[d.getUTCMonth()] += 2;
-    }
-  }
-
-  return MONTH_NAMES.map((month, idx) => ({
-    month,
-    count: buckets[idx],
-  }));
 }
 
 /**

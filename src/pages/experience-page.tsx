@@ -6,6 +6,7 @@ import {
   Download,
   GraduationCap,
   FlaskConical,
+  Landmark,
 } from 'lucide-react';
 import { experienceItems, siteMetadata } from '../lib/site-data';
 import { useLanguage } from '../context/language-context';
@@ -67,6 +68,7 @@ export const ExperiencePage: React.FC<ExperiencePageProps> = ({ onNavigate }) =>
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFE7DA] dark:bg-[#2A231D] text-[#6E452F] dark:text-[#D89D70] text-xs font-bold tabular-nums">
                     {item.type === 'education' && <GraduationCap className="w-3.5 h-3.5" />}
                     {item.type === 'freelance' && <Briefcase className="w-3.5 h-3.5" />}
+                    {item.type === 'leadership' && <Landmark className="w-3.5 h-3.5" />}
                     {item.type === 'research' && <FlaskConical className="w-3.5 h-3.5" />}
                     <span>{localized?.period || item.period}</span>
                   </div>

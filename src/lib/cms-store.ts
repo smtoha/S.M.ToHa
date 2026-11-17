@@ -24,7 +24,14 @@ import {
   DEFAULT_CLIENT_TESTIMONIALS,
 } from './conversion-hub';
 
-export const CMS_STORAGE_KEY = 'sm-toha-admin-cms-v1';
+export const CMS_STORAGE_KEY = 'sm-toha-admin-cms-v2';
+
+/**
+ * Bump this when the built-in content changes in a way saved snapshots must not override
+ * (v2: demo projects replaced by real GitHub-backed projects). Older saved snapshots keep
+ * only their passcode, testimonials and sprint packages.
+ */
+export const CMS_DATA_VERSION = 2;
 
 export type SiteMetadataModel = typeof siteMetadata;
 
@@ -40,6 +47,7 @@ export interface SiteCmsSnapshot {
   testimonials?: ClientTestimonialItem[];
   translations: Record<LanguageCode, Translations>;
   adminPasscode?: string;
+  dataVersion?: number;
   updatedAt: string;
 }
 
@@ -53,61 +61,15 @@ export function captureDefaultCmsSnapshot(
   initialTranslations: Record<LanguageCode, Translations>
 ): SiteCmsSnapshot {
   if (!defaultSnapshotCache) {
-    // Enrich initial projects with default visual showcase telemetry & case-study data so Admin Panel shows them pre-filled
-    const defaultVisuals: Record<
-      string,
-      { metricValue: string; metricLabel: string; archTag: string; latencyOrStat: string }
-    > = {
-      shopixxobd: {
-        metricValue: '99.9%',
-        metricLabel: 'Edge Cache Hit',
-        archTag: 'Multi-Vendor SSR · Edge Commerce',
-        latencyOrStat: 'TTFB < 38ms',
-      },
-      tradingspark: {
-        metricValue: '< 12ms',
-        metricLabel: 'Backtest Tick Engine',
-        archTag: 'Vectorized Alpha · Signal Pipeline',
-        latencyOrStat: '10k Candles/s',
-      },
-      'tender-package-builder': {
-        metricValue: '10×',
-        metricLabel: 'Dossier Compilation',
-        archTag: 'Bilingual AST · PDF Automation',
-        latencyOrStat: 'Zero-Error BoQ',
-      },
-      'iot-energy-monitor': {
-        metricValue: '50 Hz',
-        metricLabel: 'MQTT Telemetry Stream',
-        archTag: 'ESP32 Firmware · Real-Time Grid',
-        latencyOrStat: 'RMS ±0.4%',
-      },
-      'banglish-compiler': {
-        metricValue: '0-Dep',
-        metricLabel: 'Recursive-Descent AST',
-        archTag: 'Custom Lexer · JS Bytecode Emitter',
-        latencyOrStat: 'O(n) Parse',
-      },
-      synapse: {
-        metricValue: 'FSRS-4',
-        metricLabel: 'Active Recall Graph',
-        archTag: 'Bidirectional Wiki · Local-First Sync',
-        latencyOrStat: 'Sub-5ms Search',
-      },
-    };
-
+    // Fill in case-study fields (challenge, architecture) so the Admin Panel shows them pre-filled
     const enrichedProjects = deepClone(projects).map((p) => {
-      const mergedBase = {
-        ...defaultVisuals[p.id],
-        ...p,
-      };
-      const cs = getProjectCaseStudy(mergedBase);
+      const cs = getProjectCaseStudy(p);
       return {
-        ...mergedBase,
-        challenge: mergedBase.challenge || cs.challenge,
-        tradeoffs: mergedBase.tradeoffs || cs.tradeoffs,
-        benchmarks: mergedBase.benchmarks || cs.benchmarks,
-        architectureNodes: mergedBase.architectureNodes || cs.architectureNodes,
+        ...p,
+        challenge: p.challenge || cs.challenge,
+        tradeoffs: p.tradeoffs || cs.tradeoffs,
+        benchmarks: p.benchmarks || cs.benchmarks,
+        architectureNodes: p.architectureNodes || cs.architectureNodes,
       };
     });
 
@@ -123,8 +85,11 @@ export function captureDefaultCmsSnapshot(
       testimonials: deepClone(DEFAULT_CLIENT_TESTIMONIALS),
       translations: deepClone(initialTranslations),
       adminPasscode: '2026',
+      dataVersion: CMS_DATA_VERSION,
       updatedAt: new Date().toISOString(),
     };
+    // Give every default project/experience item its translation entries up front
+    defaultSnapshotCache = normalizeCmsSnapshot(defaultSnapshotCache, defaultSnapshotCache);
   }
   return deepClone(defaultSnapshotCache);
 }
@@ -134,9 +99,20 @@ export function captureDefaultCmsSnapshot(
  * and ensures every newly added project/experience/service/research item has an entry in both EN and BN.
  */
 export function normalizeCmsSnapshot(
-  rawSnapshot: Partial<SiteCmsSnapshot>,
+  incomingSnapshot: Partial<SiteCmsSnapshot>,
   fallback: SiteCmsSnapshot
 ): SiteCmsSnapshot {
+  // Snapshots saved before the current data version still carry the old demo content.
+  // Keep only the owner's settings from them and take everything else from the defaults.
+  const isStale = (incomingSnapshot.dataVersion || 1) < CMS_DATA_VERSION;
+  const rawSnapshot: Partial<SiteCmsSnapshot> = isStale
+    ? {
+        adminPasscode: incomingSnapshot.adminPasscode,
+        testimonials: incomingSnapshot.testimonials,
+        sprintPackages: incomingSnapshot.sprintPackages,
+      }
+    : incomingSnapshot;
+
   const next: SiteCmsSnapshot = {
     siteMetadata: {
       ...deepClone(fallback.siteMetadata),
@@ -193,6 +169,7 @@ export function normalizeCmsSnapshot(
       typeof rawSnapshot.adminPasscode === 'string' && rawSnapshot.adminPasscode.trim().length > 0
         ? rawSnapshot.adminPasscode.trim()
         : fallback.adminPasscode || '2026',
+    dataVersion: CMS_DATA_VERSION,
     updatedAt: rawSnapshot.updatedAt || new Date().toISOString(),
   };
 

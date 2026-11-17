@@ -34,7 +34,11 @@ export interface PortraitParticlePoint {
   b?: number;
 }
 
-export const INTRO_TOTAL_DURATION_MS = 5200;
+/** Total intro length. The last 800ms is the curtain reveal into the site. */
+export const INTRO_TOTAL_DURATION_MS = 5600;
+
+/** Session flag: the full intro plays once per browser session. */
+export const INTRO_SEEN_SESSION_KEY = 'sm-toha-intro-seen';
 
 export const INTRO_STAGES: IntroStageSpec[] = [
   {

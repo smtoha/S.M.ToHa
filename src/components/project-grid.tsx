@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ProjectStat } from './live-stars';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
@@ -33,9 +34,10 @@ export const ProjectGrid: React.FC = () => {
 
   const categories = ['All', 'Web', 'AI', 'IoT', 'Systems'];
 
+  // The home page leads with the featured projects; a category filter shows everything in it
   const filteredProjects =
     selectedCategory === 'All'
-      ? projects
+      ? projects.filter((p) => p.featured)
       : projects.filter((p) => p.category === selectedCategory);
 
   const handleImageError = (projectId: string) => {
@@ -289,8 +291,7 @@ export const ProjectGrid: React.FC = () => {
                     {/* Floating Top-Right Stars Badge */}
                     <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
                       <span className="px-2.5 py-0.5 rounded-full bg-[#FBF7F0]/90 dark:bg-[#1B1815]/90 border border-[#DFD5C7] dark:border-[#342C25] text-[#171512] dark:text-[#F5EFE6] text-[10.5px] font-mono font-bold inline-flex items-center gap-1 tabular-nums">
-                        <Star className="w-3 h-3 text-[#B86B35] dark:text-[#D89D70] fill-[#B86B35] dark:fill-[#D89D70]" />
-                        {project.stars}
+                        <ProjectStat project={project} iconClassName="w-3 h-3 text-[#B86B35] dark:text-[#D89D70] fill-[#B86B35] dark:fill-[#D89D70]" />
                       </span>
                     </div>
                   </div>
@@ -337,6 +338,7 @@ export const ProjectGrid: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
+                    {project.repoUrl && (
                     <a
                       href={project.repoUrl}
                       target="_blank"
@@ -346,6 +348,7 @@ export const ProjectGrid: React.FC = () => {
                     >
                       <Github className="w-3.5 h-3.5" />
                     </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => setSelectedProject(project)}

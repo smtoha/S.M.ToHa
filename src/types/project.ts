@@ -22,7 +22,10 @@ export type Project = {
   description: string;
   longDescription: string;
   highlights: string[];
+  /** Public source link. Empty for private repositories shown as case studies. */
   repoUrl: string;
+  /** "owner/name" of the GitHub repository this project was imported from, if any. */
+  githubRepo?: string;
   demoUrl?: string;
   image: string;
   tags: string[];
@@ -31,7 +34,7 @@ export type Project = {
   featured: boolean;
   stars: number;
   language: string;
-  status: 'Public Repository' | 'Case Study';
+  status: 'Public Repository' | 'Case Study' | 'Team Project';
   metricValue?: string;
   metricLabel?: string;
   archTag?: string;
@@ -48,7 +51,7 @@ export type ExperienceItem = {
   role: string;
   organization?: string;
   description: string;
-  type: 'education' | 'freelance' | 'research';
+  type: 'education' | 'freelance' | 'research' | 'leadership';
 };
 
 export type ServiceItem = {
