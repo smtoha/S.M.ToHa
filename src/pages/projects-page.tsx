@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ProjectStat } from '../components/live-stars';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -266,7 +267,13 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       {/* GiKPiK-Inspired Interactive Expanding Architecture Deck */}
       {showInteractiveDeck && filteredProjects.length > 0 && (
         <InteractiveProjectDeck
-          items={filteredProjects}
+          // The deck needs room for the open card, so long lists show the featured projects
+          // here; every project is still listed in the timeline and cards below.
+          items={
+            filteredProjects.length > 8
+              ? filteredProjects.filter((p) => p.featured)
+              : filteredProjects
+          }
           onSelectProject={(project) => setSelectedProject(project)}
           failedImages={failedImages}
           onImageError={handleImageError}
@@ -481,10 +488,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                         {project.language}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full bg-[#FBF7F0]/95 dark:bg-[#1B1815]/95 border border-[#DFD5C7] dark:border-[#342C25] text-[#171512] dark:text-[#F5EFE6] text-xs font-bold inline-flex items-center gap-1 tabular-nums">
-                        <Star className="w-3 h-3 text-[#B86B35] dark:text-[#D89D70] fill-[#B86B35] dark:fill-[#D89D70]" />
-                        <span>
-                          {project.stars} {t.projectsSection.starsSuffix}
-                        </span>
+                        <ProjectStat project={project} iconClassName="w-3 h-3 text-[#B86B35] dark:text-[#D89D70] fill-[#B86B35] dark:fill-[#D89D70]" suffix={t.projectsSection.starsSuffix} />
                       </span>
                     </div>
                   </div>
@@ -584,6 +588,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                       </span>
                     </button>
 
+                    {project.repoUrl && (
                     <a
                       href={project.repoUrl}
                       target="_blank"
@@ -594,6 +599,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                       <span>{t.projectsSection.modalViewSource}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
+                    )}
                   </div>
                 </div>
               </article>

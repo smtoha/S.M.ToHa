@@ -54,6 +54,7 @@ import {
   AdminLivePreviewPane,
 } from '../components/admin-studio-extras';
 import { AdminConversionEditor } from '../components/admin-conversion-editor';
+import { AdminGitHubImport } from '../components/admin-github-import';
 import { AdminPwaStatusCard } from '../components/pwa-install-banner';
 import { ResumeStudioSection } from '../components/resume-studio-section';
 
@@ -105,8 +106,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   );
   const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('autostart') === '1') return true;
     try {
       return window.sessionStorage.getItem(ADMIN_UNLOCK_SESSION_KEY) === '1';
     } catch {
@@ -1220,6 +1219,38 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
              ===================================================================== */}
           {activeTab === 'projects' && (
             <div className="space-y-6">
+              {/* Pick repositories from GitHub, review the cards, then confirm to publish */}
+              <AdminGitHubImport
+                defaultUsername={cmsSnapshot.siteMetadata.githubUsername}
+                projects={cmsSnapshot.projects}
+                onImport={(imported) => {
+                  updateCms((draft) => {
+                    draft.projects.unshift(...imported);
+                    return draft;
+                  });
+                  if (imported[0]) setSelectedProjectId(imported[0].id);
+                }}
+                onResync={(projectId, fresh) => {
+                  updateCms((draft) => {
+                    const target = draft.projects.find((p) => p.id === projectId);
+                    if (target) {
+                      // Refresh only the facts GitHub owns; keep any copy edited in the studio
+                      target.stars = fresh.stars;
+                      target.language = fresh.language;
+                      target.githubRepo = fresh.githubRepo;
+                      target.status = fresh.status;
+                      target.repoUrl = fresh.repoUrl;
+                      if (!target.demoUrl && fresh.demoUrl) target.demoUrl = fresh.demoUrl;
+                    }
+                    return draft;
+                  });
+                }}
+                onShowToast={showToast}
+                inputClass={inputClass}
+                labelClass={labelClass}
+                cardClass={cardClass}
+              />
+
               {/* Project Selector Bar & Add New Project */}
               <div className={cardClass}>
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -1247,20 +1278,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                           'End-to-end deployment and testing pipeline',
                           'Clean user interface with responsive telemetry',
                         ],
-                        repoUrl: 'https://github.com/toha129',
-                        demoUrl: 'https://github.com/toha129',
-                        image: '/images/projects/shopixxo.webp',
+                        repoUrl: cmsSnapshot.siteMetadata.githubUrl,
+                        image: '/images/projects/portfolio-platform.svg',
                         tags: ['React', 'TypeScript', 'Node.js'],
                         category: 'Web',
                         badgeType: 'code',
                         featured: true,
-                        stars: 50,
+                        stars: 0,
                         language: 'TypeScript',
                         status: 'Public Repository',
-                        metricValue: '99.9%',
-                        metricLabel: 'System Uptime',
-                        archTag: 'Full-Stack · Modular Architecture',
-                        latencyOrStat: 'LIVE',
+                        metricValue: 'TypeScript',
+                        metricLabel: 'Primary language',
+                        archTag: 'React · TypeScript · Node.js',
+                        latencyOrStat: 'In progress',
                       };
                       updateCms((draft) => {
                         draft.projects.unshift(newProj);
@@ -1615,6 +1645,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                       >
                         <option value="Public Repository">Public Repository</option>
                         <option value="Case Study">Case Study</option>
+                        <option value="Team Project">Team Project</option>
                       </select>
                     </div>
                   </div>
@@ -2038,6 +2069,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                               }
                               className={inputClass}
                             >
+                              <option value="leadership">Leadership / Company Role</option>
                               <option value="education">Education</option>
                               <option value="freelance">Freelance / Work</option>
                               <option value="research">Research</option>

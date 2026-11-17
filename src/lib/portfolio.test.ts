@@ -5,17 +5,24 @@ import {
   sortRecentRepositories,
   calculateTotalStars,
   filterProjects,
-  generateContributionMatrix,
-  computeMonthlySparkline,
   generateSparklineSvgPoints,
 } from './project-ranking';
+import { monthlyCountsFromDaily } from './github-live';
 import { validateContactInput } from './validators';
-import { projects, fallbackGitHubRepos } from './site-data';
+import { projects } from './site-data';
 import { GitHubRepo } from '../types/github';
 
+// Fixture repositories for ranking/sorting tests (not shown anywhere on the site)
+const sampleRepos: GitHubRepo[] = [
+  { name: 'alpha', html_url: 'https://github.com/example/alpha', description: 'Alpha service for testing', language: 'TypeScript', stargazers_count: 12, forks_count: 2, updated_at: '2026-09-18T12:00:00Z', fork: false, archived: false },
+  { name: 'beta', html_url: 'https://github.com/example/beta', description: 'Beta tooling for testing', language: 'Python', stargazers_count: 9, forks_count: 1, updated_at: '2026-10-02T15:30:00Z', fork: false, archived: false },
+  { name: 'gamma', html_url: 'https://github.com/example/gamma', description: 'Gamma library for testing', language: 'TypeScript', stargazers_count: 7, forks_count: 1, updated_at: '2026-10-11T09:15:00Z', fork: false, archived: false },
+  { name: 'delta', html_url: 'https://github.com/example/delta', description: 'Delta experiment for testing', language: 'C', stargazers_count: 4, forks_count: 0, updated_at: '2026-08-24T18:20:00Z', fork: false, archived: false },
+];
+
 test('calculateTotalStars sums stargazers accurately across repositories', () => {
-  const total = calculateTotalStars(fallbackGitHubRepos);
-  assert.equal(total, 120 + 95 + 72 + 48 + 36);
+  const total = calculateTotalStars(sampleRepos);
+  assert.equal(total, 12 + 9 + 7 + 4);
   assert.equal(calculateTotalStars([]), 0);
 });
 
@@ -63,20 +70,24 @@ test('rankRepositories prioritizes non-fork, non-archived repos by score and sta
 });
 
 test('sortRecentRepositories orders repositories by most recent updated_at timestamp', () => {
-  const recent = sortRecentRepositories(fallbackGitHubRepos, 3);
+  const recent = sortRecentRepositories(sampleRepos, 3);
   assert.equal(recent.length, 3);
-  assert.equal(recent[0].name, 'Tender-Package-Builder');
-  assert.equal(recent[1].name, 'TradingSpark');
-  assert.equal(recent[2].name, 'ShopixxoBD');
+  assert.equal(recent[0].name, 'gamma');
+  assert.equal(recent[1].name, 'beta');
+  assert.equal(recent[2].name, 'alpha');
 });
 
-test('computeMonthlySparkline and generateSparklineSvgPoints build 12 monthly points and valid SVG coordinates', () => {
-  const matrix = generateContributionMatrix(129);
-  const sparkline = computeMonthlySparkline(matrix, ['2026-10-15T12:00:00Z']);
+test('monthlyCountsFromDaily and generateSparklineSvgPoints build 12 real monthly points and valid SVG coordinates', () => {
+  const sparkline = monthlyCountsFromDaily(
+    { '2026-10-15': 3, '2026-10-16': 2, '2026-11-01': 4, '2025-01-01': 9 },
+    new Date('2026-11-17T00:00:00Z')
+  );
   assert.equal(sparkline.length, 12);
-  assert.equal(sparkline[0].month, 'Jan');
-  assert.equal(sparkline[11].month, 'Dec');
-  assert.ok(sparkline.every((pt) => pt.count > 0));
+  assert.equal(sparkline[11].month, 'Nov');
+  assert.equal(sparkline[11].count, 4);
+  assert.equal(sparkline[10].count, 5);
+  // Days outside the 12-month window are not counted
+  assert.equal(sparkline.reduce((sum, pt) => sum + pt.count, 0), 9);
 
   const svg = generateSparklineSvgPoints(sparkline, 240, 48);
   assert.equal(svg.coordinates.length, 12);
@@ -84,33 +95,35 @@ test('computeMonthlySparkline and generateSparklineSvgPoints build 12 monthly po
   assert.ok(svg.areaPath.startsWith('M '));
 });
 
-test('filterProjects returns 4 featured projects by default and all 6 when showAll is true', () => {
+test('filterProjects returns the featured projects by default and everything when showAll is true', () => {
   const initial = filterProjects(projects, { showAll: false });
-  assert.equal(initial.length, 4);
-  assert.deepEqual(
-    initial.map((p) => p.name),
-    ['ShopixxoBD', 'TradingSpark', 'Tender Package Builder', 'IoT Energy Monitor']
-  );
+  assert.ok(initial.length >= 4);
+  assert.ok(initial.every((p) => p.featured));
+  assert.equal(initial[0].name, 'OrderFlow AI');
 
   const expanded = filterProjects(projects, { showAll: true });
-  assert.equal(expanded.length, 6);
+  assert.equal(expanded.length, projects.length);
+  assert.ok(expanded.length > initial.length);
 
-  const aiOnly = filterProjects(projects, { showAll: true, category: 'AI' });
-  assert.equal(aiOnly.length, 2);
+  const iotOnly = filterProjects(projects, { showAll: true, category: 'IoT' });
+  assert.deepEqual(iotOnly.map((p) => p.id).sort(), ['iot-energy-monitor', 'mira-robo']);
 
-  const searched = filterProjects(projects, { showAll: true, query: 'ESP32' });
+  const searched = filterProjects(projects, { showAll: true, query: 'Bison' });
   assert.equal(searched.length, 1);
-  assert.equal(searched[0].id, 'iot-energy-monitor');
+  assert.equal(searched[0].id, 'bongoscript');
 });
 
-test('generateContributionMatrix returns 4x36 deterministic grid with values 0..4', () => {
-  const grid = generateContributionMatrix(129);
-  assert.equal(grid.length, 4);
-  assert.equal(grid[0].length, 36);
-  for (const row of grid) {
-    for (const cell of row) {
-      assert.ok(cell >= 0 && cell <= 4);
-    }
+test('every project is backed by real data: no dead toha129 links and no invented star counts', () => {
+  for (const project of projects) {
+    assert.ok(!project.repoUrl.includes('toha129'), `${project.id} links to the old account`);
+    assert.equal(project.stars, 0, `${project.id} ships with a hard-coded star count`);
+    if (project.status !== 'Public Repository') continue;
+    assert.ok(project.repoUrl.startsWith('https://github.com/'), `${project.id} needs a repo link`);
+  }
+  const ids = projects.map((p) => p.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const removed of ['tradingspark', 'tender-package-builder', 'banglish-compiler']) {
+    assert.ok(!ids.includes(removed));
   }
 });
 
@@ -157,12 +170,12 @@ test('assistant guide dynamically detects case-study, filter, quote, and navigat
   } = await import('./assistant-guide');
 
   const caseStudyActions = detectDeterministicAgentActions(
-    'Open TradingSpark case study & architecture'
+    'Open OrderFlow AI case study & architecture'
   );
   assert.equal(caseStudyActions.length, 1);
   assert.equal(caseStudyActions[0].type, 'open_case_study');
   if (caseStudyActions[0].type === 'open_case_study') {
-    assert.equal(caseStudyActions[0].projectId, 'tradingspark');
+    assert.equal(caseStudyActions[0].projectId, 'orderflow-ai');
   }
 
   const hardwareQuoteActions = detectDeterministicAgentActions(
@@ -177,7 +190,7 @@ test('assistant guide dynamically detects case-study, filter, quote, and navigat
   const projectsPrompts = getDynamicQuickPrompts('projects', 'en');
   const researchPrompts = getDynamicQuickPrompts('research', 'en');
   assert.notDeepEqual(projectsPrompts, researchPrompts);
-  assert.ok(projectsPrompts.some((p) => p.includes('TradingSpark')));
+  assert.ok(projectsPrompts.some((p) => p.includes('OrderFlow AI')));
   assert.ok(researchPrompts.some((p) => p.includes('NILM')));
 
   const githubReply = buildCuratedGuideFallback('How many GitHub stars and repos does he have?', 'en', {
@@ -189,28 +202,39 @@ test('assistant guide dynamically detects case-study, filter, quote, and navigat
     },
   });
   assert.ok(githubReply.includes('412★'));
-  assert.ok(githubReply.includes('31+'));
+  assert.ok(githubReply.includes('**31** public repositories'));
+
+  // Without live stats the assistant quotes no numbers at all
+  const noStatsReply = buildCuratedGuideFallback('How many GitHub stars and repos does he have?', 'en');
+  assert.ok(noStatsReply.includes('github.com/smtoha'));
+  assert.ok(!/\d+★/.test(noStatsReply));
 });
 
 test('buildChronologicalTimeline orders projects chronologically (asc & desc) with milestones and progress ratios', async () => {
   const { buildChronologicalTimeline } = await import('./project-timeline');
 
   const ascTimeline = buildChronologicalTimeline(projects, 'asc');
-  assert.equal(ascTimeline.length, 6);
-  assert.equal(ascTimeline[0].project.id, 'synapse');
-  assert.equal(ascTimeline[0].year, '2023');
+  const last = projects.length - 1;
+  assert.equal(ascTimeline.length, projects.length);
+  // Undated work sorts first; dated projects follow their real repository start dates
+  assert.equal(ascTimeline[0].project.id, 'iot-energy-monitor');
+  assert.equal(ascTimeline[0].year, 'Earlier');
+  assert.equal(ascTimeline[0].commitCount, 0);
   assert.equal(ascTimeline[0].stepNumber, '01');
   assert.equal(ascTimeline[0].progressRatio, 0);
 
-  assert.equal(ascTimeline[5].project.id, 'shopixxobd');
-  assert.equal(ascTimeline[5].year, '2026');
-  assert.equal(ascTimeline[5].stepNumber, '06');
-  assert.equal(ascTimeline[5].progressRatio, 1);
+  assert.equal(ascTimeline[last].project.id, 'mira-robo');
+  assert.equal(ascTimeline[last].year, '2026');
+  assert.equal(ascTimeline[last].progressRatio, 1);
+
+  const bongo = ascTimeline.find((m) => m.project.id === 'bongoscript');
+  assert.equal(bongo?.commitCount, 11);
+  assert.equal(bongo?.periodEn, 'Q2 2026');
 
   const descTimeline = buildChronologicalTimeline(projects, 'desc');
-  assert.equal(descTimeline.length, 6);
-  assert.equal(descTimeline[0].project.id, 'shopixxobd');
-  assert.equal(descTimeline[5].project.id, 'synapse');
+  assert.equal(descTimeline.length, projects.length);
+  assert.equal(descTimeline[0].project.id, 'mira-robo');
+  assert.equal(descTimeline[last].project.id, 'iot-energy-monitor');
 });
 
 test('computeTimelineSvgGeometry calculates valid SVG cubic Bezier paths, partial paths, and alternating nodes', async () => {

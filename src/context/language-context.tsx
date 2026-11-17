@@ -229,7 +229,7 @@ export const translations: Record<LanguageCode, Translations> = {
       availableMobile: 'Available for opportunities — Get in touch',
     },
     hero: {
-      eyebrow: 'CSE STUDENT  ·  DEVELOPER  ·  RESEARCHER',
+      eyebrow: 'CFO, GIKPIK  ·  FULL-STACK DEVELOPER  ·  RESEARCHER',
       intro:
         'I build modern web applications, AI solutions and IoT systems that solve real-world problems.',
       viewWork: 'View My Work',
@@ -261,42 +261,6 @@ export const translations: Record<LanguageCode, Translations> = {
       modalViewSource: 'View Source on GitHub',
       starsSuffix: 'stars',
       items: {
-        shopixxobd: {
-          description:
-            'Multi-vendor e-commerce platform for Bangladesh with delivery system.',
-          longDescription:
-            'A full-stack multi-vendor marketplace tailored for merchants and buyers in Bangladesh. Features dedicated vendor onboarding, real-time order dispatch tracking, inventory management, and localized payment & delivery workflows.',
-          highlights: [
-            'Multi-vendor storefront isolation with unified cart and checkout',
-            'Courier & delivery zone calculation across Bangladesh districts',
-            'Role-based dashboards for merchants, logistics staff, and administrators',
-          ],
-          statusLabel: 'Public Repository',
-        },
-        tradingspark: {
-          description:
-            'AI-powered trading strategy generation and backtesting system.',
-          longDescription:
-            'An algorithmic strategy laboratory that translates natural-language market hypotheses into executable backtesting pipelines, evaluating drawdown, Sharpe ratio, and multi-timeframe signal accuracy.',
-          highlights: [
-            'Automated strategy synthesis and historical candlestick simulation',
-            'Interactive equity curve, drawdown, and win-rate telemetry charts',
-            'FastAPI backend executing vectorized Python backtest workloads',
-          ],
-          statusLabel: 'Public Repository',
-        },
-        'tender-package-builder': {
-          description:
-            'AI tool to create professional tender PDF packages (Bengali + English).',
-          longDescription:
-            'A specialized document automation platform that parses procurement requirements and compiles compliant, print-ready tender submission packages in both Bengali and English.',
-          highlights: [
-            'Bilingual Unicode PDF rendering engine supporting Bengali & English typography',
-            'AI-assisted schedule of rates, compliance matrices, and cover letter drafting',
-            'Instant multi-document bundling with automated page numbering and annexures',
-          ],
-          statusLabel: 'Public Repository',
-        },
         'iot-energy-monitor': {
           description:
             'Smart energy monitoring system using ESP32 and real-time analytics.',
@@ -306,30 +270,6 @@ export const translations: Record<LanguageCode, Translations> = {
             'Low-latency MQTT/WebSocket telemetry from ESP32 current & voltage sensors',
             'Live wattage, voltage, power factor, and kWh tariff estimation dashboard',
             'Foundation dataset collector for Non-Intrusive Load Monitoring (NILM) research',
-          ],
-          statusLabel: 'Public Repository',
-        },
-        'banglish-compiler': {
-          description:
-            'Custom lexical analyzer, parser, and interpreter for phonetic Banglish syntax.',
-          longDescription:
-            'An educational compiler design and language processing project that lets developers write structured programs using phonetic Bengali-in-English (Banglish) keywords and compiles them into executable bytecode/JS.',
-          highlights: [
-            'Custom tokenizer, recursive-descent AST parser, and semantic error reporter',
-            'Friendly Bengali-inspired syntax keywords for introductory programming education',
-            'Interactive browser-based playground with AST inspection',
-          ],
-          statusLabel: 'Public Repository',
-        },
-        synapse: {
-          description:
-            'Student productivity, spaced-repetition study planner, and academic workspace.',
-          longDescription:
-            'A unified study and research companion built for university students to organize coursework, generate active-recall flashcards, and track semester milestones.',
-          highlights: [
-            'Course-wise note organization with markdown and citation tagging',
-            'Automated study session scheduling and progress analytics',
-            'Collaborative project task boards for university lab groups',
           ],
           statusLabel: 'Public Repository',
         },
@@ -526,7 +466,7 @@ export const translations: Record<LanguageCode, Translations> = {
         eyebrow: '01  ·  PORTFOLIO ARCHIVE & CASE STUDIES',
         title: 'Projects & System Architectures',
         subtitle:
-          'In-depth breakdown of full-stack web platforms, AI backtesting pipelines, bilingual document engines, and ESP32 IoT systems.',
+          'Web platforms, AI-assisted tools, a compiler and IoT builds: what each one does, how it is put together, and where the source is public.',
         searchPlaceholder: 'Search projects by name, stack (e.g. Next.js, ESP32, Python)...',
         showingCountPrefix: 'Showing',
         noProjectsFound: 'No projects match your current filter criteria.',
@@ -545,7 +485,7 @@ export const translations: Record<LanguageCode, Translations> = {
           'cse-student': [
             'Core coursework in Data Structures & Algorithms, Compiler Design, Operating Systems, Database Management Systems, and Microprocessors.',
             'Leading undergraduate research on Non-Intrusive Load Monitoring (NILM) and smart agricultural telemetry.',
-            'Building open-source developer tools including the Banglish phonetic compiler and Synapse academic workspace.',
+            'Building projects such as BongoScript, a Bangla-keyword programming language, and the Synapse study portal.',
           ],
           'freelance-dev': [
             'Architected multi-vendor e-commerce platforms with district-wise courier logistics and role-based merchant dashboards.',
@@ -554,8 +494,8 @@ export const translations: Record<LanguageCode, Translations> = {
           ],
           'research-projects': [
             'Designed ESP32 current and voltage sensing hardware nodes streaming real-time MQTT/WebSocket telemetry.',
-            'Developed vectorized Python & FastAPI algorithmic trading backtesting pipelines with equity and drawdown analytics.',
-            'Engineered custom lexical analyzers and recursive-descent AST parsers for educational programming tools.',
+            'Contributed to Mira Robo, a voice-controlled ESP32-S3 desk robot built for a university robotics competition.',
+            'Built BongoScript, a Bangla-keyword language that compiles to C through a Flex lexer and Bison parser.',
           ],
         },
         workflowSteps: [
@@ -660,42 +600,6 @@ export const translations: Record<LanguageCode, Translations> = {
       modalViewSource: 'গিটহাবে সোর্স কোড দেখুন',
       starsSuffix: 'স্টার',
       items: {
-        shopixxobd: {
-          description:
-            'ডেলিভারি সিস্টেমসহ বাংলাদেশের জন্য মাল্টি-ভেন্ডর ই-কমার্স প্ল্যাটফর্ম।',
-          longDescription:
-            'বাংলাদেশের বিক্রেতা ও ক্রেতাদের জন্য তৈরি পূর্ণাঙ্গ মাল্টি-ভেন্ডর মার্কেটপ্লেস। এতে রয়েছে ভেন্ডর অনবোর্ডিং, রিয়েল-টাইম অর্ডার ট্র্যাকিং, ইনভেন্টরি ম্যানেজমেন্ট এবং ডেলিভারি সিস্টেম।',
-          highlights: [
-            'সমন্বিত কার্ট ও চেকআউটসহ আলাদা মাল্টি-ভেন্ডর স্টোরফ্রন্ট',
-            'বাংলাদেশের জেলাভিত্তিক কুরিয়ার ও ডেলিভারি জোন হিসাব',
-            'মার্চেন্ট, লজিস্টিকস এবং অ্যাডমিনদের জন্য রোল-ভিত্তিক ড্যাশবোর্ড',
-          ],
-          statusLabel: 'পাবলিক রিপোজিটরি',
-        },
-        tradingspark: {
-          description:
-            'এআই-চালিত ট্রেডিং স্ট্র্যাটেজি তৈরি এবং ব্যাকটেস্টিং সিস্টেম।',
-          longDescription:
-            'একটি অ্যালগরিদমিক স্ট্র্যাটেজি ল্যাবরেটরি যা বাজারের ধারণাকে স্বয়ংক্রিয় ব্যাকটেস্টিং পাইপলাইনে রূপান্তর করে এবং ড্রডাউন ও শার্প রেশিও বিশ্লেষণ করে।',
-          highlights: [
-            'স্বয়ংক্রিয় স্ট্র্যাটেজি তৈরি ও ঐতিহাসিক ক্যান্ডেলস্টিক সিমুলেশন',
-            'ইন্টারেক্টিভ ইক্যুইটি কার্ভ, ড্রডাউন এবং উইন-রেট চার্ট',
-            'FastAPI ব্যাকএন্ডের মাধ্যমে দ্রুতগতির পাইথন ব্যাকটেস্ট প্রসেসিং',
-          ],
-          statusLabel: 'পাবলিক রিপোজিটরি',
-        },
-        'tender-package-builder': {
-          description:
-            'পেশাদার টেন্ডার পিডিএফ প্যাকেজ (বাংলা + ইংরেজি) তৈরির এআই টুল।',
-          longDescription:
-            'একটি বিশেষায়িত ডকুমেন্ট অটোমেশন প্ল্যাটফর্ম যা ক্রয় সংক্রান্ত শর্তাবলী বিশ্লেষণ করে বাংলা ও ইংরেজি উভয় ভাষায় প্রিন্ট-রেডি টেন্ডার প্যাকেজ তৈরি করে।',
-          highlights: [
-            'বাংলা ও ইংরেজি ইউনিকোড টাইপোগ্রাফি সমর্থিত দ্বিভাষিক পিডিএফ ইঞ্জিন',
-            'এআই-সহায়তায় দরপত্রের তালিকা, কমপ্লায়েন্স ম্যাট্রিক্স ও কভার লেটার তৈরি',
-            'স্বয়ংক্রিয় পৃষ্ঠা নম্বরসহ তাৎক্ষণিক মাল্টি-ডকুমেন্ট বান্ডলিং',
-          ],
-          statusLabel: 'পাবলিক রিপোজিটরি',
-        },
         'iot-energy-monitor': {
           description:
             'ESP32 এবং রিয়েল-টাইম অ্যানালিটিক্স ব্যবহার করে স্মার্ট এনার্জি মনিটরিং সিস্টেম।',
@@ -705,30 +609,6 @@ export const translations: Record<LanguageCode, Translations> = {
             'ESP32 সেন্সর থেকে লো-লেটেন্সি MQTT/WebSocket টেলিমেট্রি',
             'লাইভ ওয়াটেজ, ভোল্টেজ, পাওয়ার ফ্যাক্টর এবং ইউনিট ট্যারিফ ড্যাশবোর্ড',
             'NILM গবেষণার জন্য ডেটাসেট সংগ্রহের ভিত্তি সিস্টেম',
-          ],
-          statusLabel: 'পাবলিক রিপোজিটরি',
-        },
-        'banglish-compiler': {
-          description:
-            'ফোনেটিক বাংলিশ সিনট্যাক্সের জন্য কাস্টম লেক্সিক্যাল অ্যানালাইজার, পার্সার ও ইন্টারপ্রেটার।',
-          longDescription:
-            'একটি শিক্ষামূলক কম্পাইলার ডিজাইন প্রজেক্ট যা প্রোগ্রামারদের বাংলিশ কীওয়ার্ড ব্যবহার করে কোড লিখতে এবং তা এক্সিকিউটেবল কোডে রূপান্তর করতে সাহায্য করে।',
-          highlights: [
-            'কাস্টম টোকেনাইজার, রিকার্সিভ-ডিসেন্ট AST পার্সার এবং এরর রিপোর্টার',
-            'সহজে প্রোগ্রামিং শেখার জন্য বাংলা-অনুপ্রাণিত কীওয়ার্ড সিনট্যাক্স',
-            'AST পরিদর্শনের সুবিধাসহ ইন্টারেক্টিভ ব্রাউজার প্লেগ্রাউন্ড',
-          ],
-          statusLabel: 'পাবলিক রিপোজিটরি',
-        },
-        synapse: {
-          description:
-            'শিক্ষার্থীদের প্রোডাক্টিভিটি, স্পেসড-রিপিটিশন স্টাডি প্ল্যানার ও একাডেমিক ওয়ার্কস্পেস।',
-          longDescription:
-            'বিশ্ববিদ্যালয়ের শিক্ষার্থীদের কোর্সওয়ার্ক গুছিয়ে রাখা, ফ্ল্যাশকার্ড তৈরি এবং সেমিস্টারের লক্ষ্যমাত্রা ট্র্যাক করার সমন্বিত স্টাডি ও রিসার্চ কম্প্যানিয়ন।',
-          highlights: [
-            'মার্কডাউন ও সাইটেশন ট্যাগিংসহ কোর্সভিত্তিক নোট ব্যবস্থাপনা',
-            'স্বয়ংক্রিয় স্টাডি সেশন শিডিউলিং এবং অগ্রগতি অ্যানালিটিক্স',
-            'বিশ্ববিদ্যালয়ের ল্যাব গ্রুপের জন্য যৌথ প্রজেক্ট টাস্ক বোর্ড',
           ],
           statusLabel: 'পাবলিক রিপোজিটরি',
         },
@@ -747,6 +627,13 @@ export const translations: Record<LanguageCode, Translations> = {
       viewAll: 'সব দেখুন',
       showCore: 'মূল (১২টি) দেখুন',
       experienceItems: {
+        'gikpik-cfo': {
+          period: 'বর্তমান',
+          role: 'চিফ ফিনান্সিয়াল অফিসার (CFO)',
+          organization: 'GiKPiK',
+          description:
+            'GiKPiK-এ ক্লায়েন্ট প্রজেক্টের বাজেট, প্রাইসিং ও আর্থিক পরিকল্পনার নেতৃত্ব দিচ্ছি, পাশাপাশি ওয়েব ও UI ডেভেলপমেন্টে সরাসরি কাজ করছি।',
+        },
         'cse-student': {
           period: '২০২৩ – বর্তমান',
           role: 'সিএসই শিক্ষার্থী',
@@ -944,7 +831,7 @@ export const translations: Record<LanguageCode, Translations> = {
           'cse-student': [
             'ডেটা স্ট্রাকচার ও অ্যালগরিদম, কম্পাইলার ডিজাইন, অপারেটিং সিস্টেম, ডেটাবেস এবং মাইক্রোপ্রসেসর বিষয়ে নিবিড় অধ্যয়ন।',
             'নন-ইনট্রুসিভ লোড মনিটরিং (NILM) এবং স্মার্ট কৃষি টেলিমেট্রি নিয়ে স্নাতক পর্যায়ের গবেষণা।',
-            'বাংলিশ ফোনেটিক কম্পাইলার এবং Synapse একাডেমিক ওয়ার্কস্পেসসহ ওপেন-সোর্স টুলস তৈরি।',
+            'BongoScript বাংলা প্রোগ্রামিং ভাষা এবং Synapse স্টাডি পোর্টালের মতো প্রজেক্ট তৈরি।',
           ],
           'freelance-dev': [
             'জেলাভিত্তিক ডেলিভারি লজিস্টিকস এবং মার্চেন্ট ড্যাশবোর্ডসহ মাল্টি-ভেন্ডর ই-কমার্স প্ল্যাটফর্ম তৈরি।',
@@ -953,8 +840,8 @@ export const translations: Record<LanguageCode, Translations> = {
           ],
           'research-projects': [
             'ESP32 কারেন্ট ও ভোল্টেজ সেন্সর নোড ডিজাইন যা রিয়েল-টাইম MQTT/WebSocket টেলিমেট্রি প্রদান করে।',
-            'Python ও FastAPI দিয়ে অ্যালগরিদমিক ট্রেডিং ব্যাকটেস্টিং এবং ড্রডাউন অ্যানালিটিক্স ইঞ্জিন তৈরি।',
-            'শিক্ষামূলক প্রোগ্রামিংয়ের জন্য কাস্টম লেক্সিক্যাল অ্যানালাইজার এবং AST পার্সার তৈরি।',
+            'Mira Robo-তে অবদান: বিশ্ববিদ্যালয় রোবটিক্স প্রতিযোগিতার জন্য তৈরি ভয়েস-নিয়ন্ত্রিত ESP32-S3 ডেস্ক রোবট।',
+            'BongoScript তৈরি: বাংলা কিওয়ার্ডের প্রোগ্রামিং ভাষা, যা Flex লেক্সার ও Bison পার্সার দিয়ে C-তে কম্পাইল হয়।',
           ],
         },
         workflowSteps: [

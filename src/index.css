@@ -606,3 +606,31 @@ html.dark .gk-aurora-curtain {
   transform-origin: center;
   animation: xpSchematicPulse 2.8s ease-in-out infinite;
 }
+
+/* Opening intro: perspective floor grid behind the PORTFOLIO lockup */
+.intro-floor-grid {
+  background-image:
+    linear-gradient(rgba(216, 157, 112, 0.26) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(216, 157, 112, 0.26) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(520px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 78%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 78%);
+  animation: introFloorDrift 6s linear infinite;
+}
+
+@keyframes introFloorDrift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 0 64px, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-floor-grid {
+    animation: none;
+  }
+}

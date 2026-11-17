@@ -15,22 +15,22 @@ const DEFAULT_SOCIAL_METRICS: SocialPlatformMetric[] = [
     id: 'github',
     label: 'GitHub',
     url: siteMetadata.githubUrl,
-    followers: 142,
-    formattedFollowers: '142',
+    followers: 0,
+    formattedFollowers: '',
   },
   {
     id: 'linkedin',
     label: 'LinkedIn',
     url: siteMetadata.linkedinUrl,
-    followers: 580,
-    formattedFollowers: '580+',
+    followers: 0,
+    formattedFollowers: '',
   },
   {
     id: 'twitter',
     label: 'Twitter',
     url: siteMetadata.twitterUrl,
-    followers: 215,
-    formattedFollowers: '215',
+    followers: 0,
+    formattedFollowers: '',
   },
 ];
 
@@ -53,7 +53,7 @@ export const SocialBar: React.FC<SocialBarProps> = ({ variant = 'footer' }) => {
         }
       })
       .catch(() => {
-        // Keep default mock API data on network fallback
+        // Keep the plain links (no follower counts) when the API is unreachable
       });
     return () => {
       active = false;
@@ -92,12 +92,16 @@ export const SocialBar: React.FC<SocialBarProps> = ({ variant = 'footer' }) => {
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${item.label} (${item.formattedFollowers} followers)`}
+            aria-label={
+              item.formattedFollowers
+                ? `${item.label} (${item.formattedFollowers} followers)`
+                : `${item.label} profile`
+            }
             className="inline-flex items-center gap-1.5 hover:text-[#171512] dark:hover:text-[#F5EFE6] transition-colors whitespace-nowrap"
           >
             {renderIcon(item.id)}
             <span className="font-semibold tabular-nums">
-              {item.formattedFollowers}
+              {item.formattedFollowers || item.label}
             </span>
           </a>
         ))}
@@ -116,17 +120,25 @@ export const SocialBar: React.FC<SocialBarProps> = ({ variant = 'footer' }) => {
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${item.label} profile — ${item.formattedFollowers} followers`}
+          aria-label={
+            item.formattedFollowers
+              ? `${item.label} profile — ${item.formattedFollowers} followers`
+              : `${item.label} profile`
+          }
           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1F1B18] border border-[#2E2721] hover:border-[#BD875D]/60 hover:text-white transition-colors text-[11px]"
         >
           <span className="text-[#BD875D]">{renderIcon(item.id)}</span>
           <span className="font-medium text-[#E5DCD0]">{item.label}</span>
-          <span className="text-[#6E655C]" aria-hidden="true">
-            ·
-          </span>
-          <span className="font-bold text-white tabular-nums">
-            {item.formattedFollowers}
-          </span>
+          {item.formattedFollowers && (
+            <>
+              <span className="text-[#6E655C]" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-bold text-white tabular-nums">
+                {item.formattedFollowers}
+              </span>
+            </>
+          )}
         </a>
       ))}
 

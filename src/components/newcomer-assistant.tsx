@@ -108,26 +108,26 @@ const PAGE_BOT_REACTIONS: Record<
   projects: {
     en: {
       status: 'Browsing Projects Archive',
-      tip: 'I can filter tags or highlight any project for you! Try highlighting TradingSpark:',
-      ctaLabel: 'Highlight TradingSpark',
+      tip: 'I can filter tags or highlight any project for you! Try highlighting OrderFlow AI:',
+      ctaLabel: 'Highlight OrderFlow AI',
       action: {
         type: 'filter_projects',
         category: 'All',
         tag: null,
-        searchQuery: 'TradingSpark',
-        label: 'Highlighted "TradingSpark"',
+        searchQuery: 'OrderFlow AI',
+        label: 'Highlighted "OrderFlow AI"',
       },
     },
     bn: {
       status: 'প্রজেক্ট আর্কাইভ দেখছেন',
-      tip: 'আমি আপনার জন্য যেকোনো প্রজেক্ট বা ট্যাগ ফিল্টার করতে পারি! TradingSpark দেখুন:',
-      ctaLabel: 'TradingSpark হাইলাইট করুন',
+      tip: 'আমি আপনার জন্য যেকোনো প্রজেক্ট বা ট্যাগ ফিল্টার করতে পারি! OrderFlow AI দেখুন:',
+      ctaLabel: 'OrderFlow AI হাইলাইট করুন',
       action: {
         type: 'filter_projects',
         category: 'All',
         tag: null,
-        searchQuery: 'TradingSpark',
-        label: 'TradingSpark হাইলাইট করা হয়েছে',
+        searchQuery: 'OrderFlow AI',
+        label: 'OrderFlow AI হাইলাইট করা হয়েছে',
       },
     },
   },
@@ -186,8 +186,8 @@ const QUICK_PROMPTS: Record<'en' | 'bn', Array<{ label: string; prompt: string }
       prompt: 'Show me S.M. Toha’s ESP32 IoT projects and filter them on the page.',
     },
     {
-      label: 'Highlight TradingSpark',
-      prompt: 'Search and highlight TradingSpark on the projects page and explain how it works.',
+      label: 'Highlight OrderFlow AI',
+      prompt: 'Search and highlight OrderFlow AI on the projects page and explain how it works.',
     },
     {
       label: "I'm hiring a developer",
@@ -204,8 +204,8 @@ const QUICK_PROMPTS: Record<'en' | 'bn', Array<{ label: string; prompt: string }
       prompt: 'আমাকে ESP32 IoT প্রজেক্টগুলো পেজে ফিল্টার করে দেখান।',
     },
     {
-      label: 'TradingSpark হাইলাইট করুন',
-      prompt: 'TradingSpark প্রজেক্টটি খুঁজে হাইলাইট করুন এবং বিস্তারিত বলুন।',
+      label: 'OrderFlow AI হাইলাইট করুন',
+      prompt: 'OrderFlow AI প্রজেক্টটি খুঁজে হাইলাইট করুন এবং বিস্তারিত বলুন।',
     },
     {
       label: 'ডেভেলপার নিয়োগ / কাজ',

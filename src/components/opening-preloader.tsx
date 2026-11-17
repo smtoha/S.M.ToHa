@@ -5,6 +5,8 @@ import { useLanguage } from '../context/language-context';
 import { siteMetadata } from '../lib/site-data';
 import {
   IntroStageId,
+  INTRO_STAGES,
+  INTRO_SEEN_SESSION_KEY,
   INTRO_TOTAL_DURATION_MS,
   resolveIntroStageAtTime,
   computeCascadeLetterTransforms,
@@ -245,8 +247,23 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
     if (params.get('autostart') === '1' || window.location.pathname.startsWith('/admin')) {
       return false;
     }
+    // The full intro plays once per browser session; reloads go straight to the site.
+    // (The Replay button and the replay event still work at any time.)
+    try {
+      if (window.sessionStorage.getItem(INTRO_SEEN_SESSION_KEY) === '1') return false;
+    } catch {
+      // Session storage unavailable: just play the intro
+    }
     return true;
   });
+
+  const markIntroSeen = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(INTRO_SEEN_SESSION_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const [elapsedMs, setElapsedMs] = useState<number>(() => {
     if (typeof window === 'undefined') return 0;
@@ -318,6 +335,7 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
     if (prefersReducedMotion && params.get('intro') !== '1') {
       setElapsedMs(4000);
       const quickTimer = window.setTimeout(() => {
+        markIntroSeen();
         setIsVisible(false);
         onComplete?.();
       }, 350);
@@ -334,6 +352,7 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
       if (elapsed < INTRO_TOTAL_DURATION_MS) {
         rafId = window.requestAnimationFrame(tick);
       } else {
+        markIntroSeen();
         setIsVisible(false);
         onComplete?.();
       }
@@ -341,7 +360,7 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isVisible, prefersReducedMotion, onComplete, runNonce]);
+  }, [isVisible, prefersReducedMotion, onComplete, runNonce, markIntroSeen]);
 
   // Render the starfield burst & S.M. Toha point-cloud portrait on the HTML5 canvas
   useEffect(() => {
@@ -410,9 +429,10 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
   }, [isVisible, elapsedMs, portraitSampleReady]);
 
   const handleSkip = useCallback(() => {
+    markIntroSeen();
     setIsVisible(false);
     onComplete?.();
-  }, [onComplete]);
+  }, [onComplete, markIntroSeen]);
 
   const handleReplay = useCallback(() => {
     setElapsedMs(0);
@@ -424,23 +444,24 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
   const showPortfolioLockup =
     stage === 'morph-portfolio' || stage === 'particle-portrait' || stage === 'revealing';
   const isPortraitStage = stage === 'particle-portrait' || stage === 'revealing' || elapsedMs >= 2950;
+  const isRevealing = stage === 'revealing';
+  const activeStageIndex = INTRO_STAGES.findIndex((spec) => spec.id === stage);
 
   return (
     <AnimatePresence>
       {isVisible && (
         <motion.div
           key={`site-opening-preloader-${runNonce}`}
-          initial={{ opacity: 1 }}
-          animate={
-            stage === 'revealing'
-              ? { opacity: 0, scale: 1.02 }
-              : { opacity: 1, scale: 1 }
-          }
+          initial={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+          animate={{
+            // Curtain reveal: the intro lifts away upward and the site appears beneath it
+            clipPath: isRevealing ? 'inset(0% 0% 100% 0%)' : 'inset(0% 0% 0% 0%)',
+          }}
           exit={{
             opacity: 0,
-            transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
+            transition: { duration: 0.2, ease: 'linear' },
           }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
           className="fixed inset-0 z-[90] flex flex-col justify-between bg-[#050505] text-white overflow-hidden select-none"
           aria-label="S.M. Toha Portfolio Intro Animation"
           role="status"
@@ -460,6 +481,26 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
             ref={canvasRef}
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 w-full h-full z-10"
+          />
+
+          {/* Perspective floor grid that fades in with the PORTFOLIO lockup */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: showPortfolioLockup ? 1 : 0 }}
+            transition={{ duration: 0.9, ease: 'easeOut' }}
+            className="intro-floor-grid pointer-events-none absolute inset-x-0 bottom-0 h-[42%] z-[5]"
+          />
+
+          {/* Copper light on the leading edge of the curtain as the intro lifts away */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0, bottom: '0%' }}
+            animate={
+              isRevealing ? { opacity: [0, 1, 1, 0], bottom: '100%' } : { opacity: 0, bottom: '0%' }
+            }
+            transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
+            className="pointer-events-none absolute inset-x-0 z-40 h-[3px] bg-gradient-to-r from-transparent via-[#D89D70] to-transparent shadow-[0_0_28px_6px_rgba(216,157,112,0.55)]"
           />
 
           {/* Top Navigation Bar Reveal (Matches 00:05 - 00:06 top bar in video) */}
@@ -616,9 +657,17 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
               >
                 {/* Monumental Metallic Chrome PORTFOLIO Wordmark */}
                 <div
-                  className="flex items-center justify-center leading-none"
+                  className="relative flex items-center justify-center leading-none overflow-hidden"
                   aria-label="PORTFOLIO"
                 >
+                  {/* Light sweep across the chrome letters */}
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ left: '-30%', opacity: 0 }}
+                    animate={{ left: '112%', opacity: [0, 1, 1, 0] }}
+                    transition={{ duration: 0.95, delay: 0.45, ease: [0.4, 0, 0.2, 1] }}
+                    className="pointer-events-none absolute inset-y-0 w-[18%] -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent blur-[2px] z-10"
+                  />
                   {portfolioLetters.map((char, idx) => (
                     <motion.span
                       key={`${char}-${idx}`}
@@ -646,7 +695,16 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
                   ))}
                 </div>
 
-                {/* Subtitle Bar directly beneath PORTFOLIO (Matches "React Native Developer" + "Contact" in 00:03 - 00:06) */}
+                {/* Copper rule that draws in under the wordmark */}
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ scaleX: 0, opacity: 0 }}
+                  animate={{ scaleX: 1, opacity: 1 }}
+                  transition={{ duration: 0.7, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                  className="w-full h-px mt-2 origin-left bg-gradient-to-r from-[#D89D70] via-[#D89D70]/50 to-transparent"
+                />
+
+                {/* Role line directly beneath PORTFOLIO */}
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -655,16 +713,18 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
                 >
                   <div className="text-xs sm:text-base md:text-lg tracking-tight">
                     <span className="font-extrabold text-white">
-                      {language === 'bn' ? 'ফুল-স্ট্যাক, এআই ও আইওটি' : 'Full-Stack, AI & IoT'}
+                      {language === 'bn' ? 'সিএফও, GiKPiK' : 'CFO, GiKPiK'}
                     </span>{' '}
                     <span className="font-normal text-[#A3A3A3]">
-                      {language === 'bn' ? 'ডেভেলপার ও গবেষক' : 'Developer'}
+                      {language === 'bn'
+                        ? '· ফুল-স্ট্যাক, এআই ও আইওটি ডেভেলপার'
+                        : '· Full-Stack, AI & IoT Developer'}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-[#D4D4D4]">
                     <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#D89D70]" />
-                    <span>Contact · GiKPiK.tech</span>
+                    <span>{language === 'bn' ? 'প্রজেক্টের জন্য উন্মুক্ত' : 'Available for projects'}</span>
                   </div>
                 </motion.div>
               </motion.div>
@@ -679,11 +739,24 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
             </div>
 
             <div className="w-48 sm:w-64 flex items-center gap-3">
-              <div className="flex-1 h-[2px] bg-white/12 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-white/60 via-white to-[#D89D70] transition-all duration-75"
-                  style={{ width: `${overallProgress}%` }}
-                />
+              <div className="relative flex-1">
+                <div className="h-[2px] bg-white/12 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-white/60 via-white to-[#D89D70] transition-all duration-75"
+                    style={{ width: `${overallProgress}%` }}
+                  />
+                </div>
+                {/* One marker per stage; reached stages light up */}
+                {INTRO_STAGES.map((spec, idx) => (
+                  <span
+                    key={spec.id}
+                    aria-hidden="true"
+                    className={`absolute top-1/2 w-[5px] h-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-300 ${
+                      idx <= activeStageIndex ? 'bg-[#D89D70]' : 'bg-white/25'
+                    }`}
+                    style={{ left: `${(spec.startMs / INTRO_TOTAL_DURATION_MS) * 100}%` }}
+                  />
+                ))}
               </div>
               <span className="font-mono text-[10px] text-[#D4D4D4] tabular-nums w-8 text-right">
                 {overallProgress}%

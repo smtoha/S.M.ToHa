@@ -176,10 +176,10 @@ export function getDynamicQuickPrompts(
     switch (pageKey) {
       case 'projects':
         return [
-          'TradingSpark কেস স্টাডি ও আর্কিটেকচার দেখাও',
+          'OrderFlow AI কেস স্টাডি ও আর্কিটেকচার দেখাও',
           'ESP32 ও IoT প্রজেক্টগুলো ফিল্টার করো',
           'ShopixxoBD ই-কমার্স কীভাবে কাজ করে?',
-          'Banglish-Compiler-এর AST পার্সার ব্যাখ্যা করো',
+          'BongoScript কম্পাইলার পাইপলাইন ব্যাখ্যা করো',
         ];
       case 'about':
         return [
@@ -214,7 +214,7 @@ export function getDynamicQuickPrompts(
           '৩০ সেকেন্ডের ইন্টারেক্টিভ ট্যুর দিন',
           'GiKPiK.tech ও BuildIoT BD কোম্পানি সম্পর্কে বলো',
           'AI এবং ESP32 IoT প্রজেক্টগুলো দেখান',
-          'TradingSpark কেস স্টাডি খোলো',
+          'OrderFlow AI কেস স্টাডি খোলো',
         ];
     }
   }
@@ -222,10 +222,10 @@ export function getDynamicQuickPrompts(
   switch (pageKey) {
     case 'projects':
       return [
-        'Open TradingSpark case study & architecture',
+        'Open OrderFlow AI case study & architecture',
         'Filter ESP32 & IoT projects on the page',
-        'How is ShopixxoBD engineered with Next.js?',
-        'Explain Banglish-Compiler AST pipeline',
+        'How is the ShopixxoBD storefront built?',
+        'Explain the BongoScript compiler pipeline',
       ];
     case 'about':
       return [
@@ -260,7 +260,7 @@ export function getDynamicQuickPrompts(
         'Give me a 30-second interactive tour',
         'Tell me about GiKPiK.tech & BuildIoT BD',
         'Show S.M. Toha’s AI & ESP32 IoT projects',
-        'Open TradingSpark case study & architecture',
+        'Open OrderFlow AI case study & architecture',
       ];
   }
 }
@@ -304,16 +304,16 @@ export const INTERACTIVE_TOUR_STEPS: TourStep[] = [
       bn: 'ই-কমার্স, ফিনটেক ও এআই প্রজেক্ট',
     },
     narration: {
-      en: 'Explore 6 production builds—including ShopixxoBD multi-vendor e-commerce, TradingSpark AI backtesting, and the bilingual Tender PDF Builder. Click any project to inspect its interactive system architecture!',
-      bn: 'এখানে ৬টি পূর্ণাঙ্গ প্রজেক্ট রয়েছে—ShopixxoBD ই-কমার্স, TradingSpark AI এবং Tender PDF Builder। যেকোনো প্রজেক্টে ক্লিক করে এর সিস্টেম আর্কিটেকচার ডায়াগ্রাম দেখুন!',
+      en: 'Explore the project archive, including OrderFlow AI, BongoScript and Synapse. Click any project to inspect its architecture and case study!',
+      bn: 'এখানে প্রজেক্ট আর্কাইভ রয়েছে—OrderFlow AI, BongoScript এবং Synapse সহ। যেকোনো প্রজেক্টে ক্লিক করে এর আর্কিটেকচার ও কেস স্টাডি দেখুন!',
     },
     highlightAction: {
-      label: { en: 'Open TradingSpark Case Study', bn: 'TradingSpark কেস স্টাডি খোলো' },
+      label: { en: 'Open OrderFlow AI Case Study', bn: 'OrderFlow AI কেস স্টাডি খোলো' },
       action: {
         type: 'open_case_study',
-        projectId: 'tradingspark',
-        projectName: 'TradingSpark',
-        label: 'Opened TradingSpark Case Study Drawer',
+        projectId: 'orderflow-ai',
+        projectName: 'OrderFlow AI',
+        label: 'Opened OrderFlow AI Case Study Drawer',
       },
     },
   },
@@ -435,14 +435,14 @@ export const PORTFOLIO_AGENT_TOOLS: FunctionDeclaration[] = [
   {
     name: 'open_project_case_study',
     description:
-      'Open the interactive Project Case-Study Deep-Dive Drawer (with interactive system architecture diagram, benchmarks, and technical specs) for a specific project: shopixxobd, tradingspark, tender-package-builder, iot-energy-monitor, banglish-compiler, or synapse.',
+      'Open the interactive Project Case-Study Deep-Dive Drawer (with the system architecture diagram and technical details) for a specific project from the portfolio catalog.',
     parameters: {
       type: Type.OBJECT,
       properties: {
         projectId: {
           type: Type.STRING,
           description:
-            'Project ID or name: shopixxobd, tradingspark, tender-package-builder, iot-energy-monitor, banglish-compiler, or synapse.',
+            'Project ID or name from the portfolio catalog, for example orderflow-ai, bongoscript, synapse or shopixxobd.',
         },
       },
       required: ['projectId'],
@@ -528,9 +528,11 @@ export function resolveProjectFromText(queryText: string, catalog = projects) {
       (p) =>
         q.includes(p.id.toLowerCase()) ||
         q.includes(p.name.toLowerCase()) ||
-        (p.id === 'tender-package-builder' && q.includes('tender')) ||
+        (p.id === 'orderflow-ai' && (q.includes('orderflow') || q.includes('order flow'))) ||
+        (p.id === 'homemeal-manager' && q.includes('meal')) ||
+        (p.id === 'mira-robo' && q.includes('mira')) ||
         (p.id === 'iot-energy-monitor' && (q.includes('energy monitor') || q.includes('smart meter'))) ||
-        (p.id === 'banglish-compiler' && (q.includes('banglish') || q.includes('compiler'))) ||
+        (p.id === 'bongoscript' && (q.includes('bongo') || q.includes('compiler'))) ||
         (p.id === 'shopixxobd' && q.includes('shopixxo'))
     ) || null
   );
@@ -572,9 +574,9 @@ export function buildPortfolioSystemInstruction(
 
   const liveGithubBlock = runtimeContext?.githubStats
     ? `\nLIVE GITHUB TELEMETRY:
-- Public Repositories: ${runtimeContext.githubStats.publicRepos ?? 24}
-- Followers: ${runtimeContext.githubStats.followers ?? 48}
-- Total Repository Stars: ${runtimeContext.githubStats.totalStars ?? 371}
+- Public Repositories: ${runtimeContext.githubStats.publicRepos ?? 'n/a'}
+- Followers: ${runtimeContext.githubStats.followers ?? 'n/a'}
+- Total Repository Stars: ${runtimeContext.githubStats.totalStars ?? 'n/a'}
 - Top Repositories: ${(runtimeContext.githubStats.topRepos || []).map((r) => `${r.name} (${r.stars}★, ${r.language || 'Code'})`).join(', ')}`
     : '';
 
@@ -622,7 +624,7 @@ ${researchSummary}
 
 AGENT BEHAVIOR GUIDELINES:
 1. Always answer the user's specific question directly, dynamically, and accurately using the facts above. Respond in ${language === 'bn' ? 'Bangla (বাংলা)' : 'English'} unless asked otherwise.
-2. When the user asks to see projects (e.g., "show ESP32 projects", "show AI projects") or inspect a specific project ("open TradingSpark case study", "explain ShopixxoBD architecture"), invoke \`filter_projects\` or \`open_project_case_study\` AND also provide a rich natural-language explanation in your text response!
+2. When the user asks to see projects (e.g., "show ESP32 projects", "show AI projects") or inspect a specific project ("open OrderFlow AI case study", "explain ShopixxoBD architecture"), invoke \`filter_projects\` or \`open_project_case_study\` AND also provide a rich natural-language explanation in your text response!
 3. When the user asks to change theme ("dark mode", "light mode"), change language ("switch to Bangla", "English"), open contact ("hire", "send message"), get a quote ("quote", "BuildIoT hardware"), or take a tour ("tour", "guide me through everything"), call the matching tool AND confirm it warmly in text.
 4. When the user asks about S.M. Toha's companies or ventures, highlight BOTH **GiKPiK.tech (গিকপিক)** (https://rakibulx33.github.io/gikpik/bn/) for custom software/AI automation AND **BuildIoT BD (বিল্ডআইওটি বিডি)** (https://buildiotbd.com/) for ESP32, Arduino, sensors, and IoT hardware in Bangladesh.
 5. Keep responses concise, structured with bold highlights and bullet points, and directly tailored to the user's prompt.`;
@@ -695,8 +697,22 @@ export function detectDeterministicAgentActions(userMessage: string): AgentActio
     });
   }
 
+  // A quote / supply request that names a company (e.g. "BuildIoT BD hardware supply") is
+  // about the venture, not the portfolio project of the same name.
+  const isBriefRequest =
+    q.includes('quote') ||
+    q.includes('estimate') ||
+    q.includes('project brief') ||
+    q.includes('start a software') ||
+    q.includes('start a project') ||
+    q.includes('hardware supply') ||
+    q.includes('order esp32') ||
+    q.includes('কোটেশন') ||
+    q.includes('প্রজেক্ট শুরু') ||
+    q.includes('হার্ডওয়্যার অর্ডার');
+
   // 4. Project Case Study / Filtering / Search detection
-  const matchedProject = resolveProjectFromText(q);
+  const matchedProject = isBriefRequest ? null : resolveProjectFromText(q);
   const allTags = Array.from(new Set(projects.flatMap((p) => p.tags)));
   const matchedTag = allTags.find((tag) => q.includes(tag.toLowerCase()));
 
@@ -778,18 +794,7 @@ export function detectDeterministicAgentActions(userMessage: string): AgentActio
   }
 
   // 5. GiKPiK / BuildIoT BD Project Brief / Quote detection
-  if (
-    q.includes('quote') ||
-    q.includes('estimate') ||
-    q.includes('project brief') ||
-    q.includes('start a software') ||
-    q.includes('start a project') ||
-    q.includes('hardware supply') ||
-    q.includes('order esp32') ||
-    q.includes('কোটেশন') ||
-    q.includes('প্রজেক্ট শুরু') ||
-    q.includes('হার্ডওয়্যার অর্ডার')
-  ) {
+  if (isBriefRequest) {
     const pkgId =
       q.includes('buildiot') ||
       q.includes('hardware') ||
@@ -895,10 +900,10 @@ export function detectSuggestedPages(userMessage: string, replyText: string): Su
   if (
     combined.includes('project') ||
     combined.includes('shopixxo') ||
-    combined.includes('tradingspark') ||
-    combined.includes('tender') ||
+    combined.includes('orderflow') ||
+    combined.includes('bongoscript') ||
     combined.includes('energy monitor') ||
-    combined.includes('banglish') ||
+    combined.includes('homemeal') ||
     combined.includes('synapse') ||
     combined.includes('প্রজেক্ট')
   ) {
@@ -1065,8 +1070,10 @@ export function buildCuratedGuideFallback(
   ) {
     const totalStars =
       ghStats?.totalStars ?? activeProjects.reduce((acc, p) => acc + (p.stars || 0), 0);
-    const pubRepos = ghStats?.publicRepos ?? 24;
-    const followers = ghStats?.followers ?? 48;
+    // Only quote numbers that came from GitHub; otherwise point to the profile instead
+    const hasLiveStats = typeof ghStats?.publicRepos === 'number';
+    const pubRepos = ghStats?.publicRepos ?? 0;
+    const followers = ghStats?.followers ?? 0;
     const topList =
       ghStats?.topRepos && ghStats.topRepos.length > 0
         ? ghStats.topRepos
@@ -1078,21 +1085,27 @@ export function buildCuratedGuideFallback(
             .map((p) => `**${p.name}** (${p.stars}★)`)
             .join(', ');
 
-    if (language === 'bn') {
-      return `এস.এম. তোহার লাইভ **GitHub (@toha129)** টেলিমেট্রি ও রিপোজিটরি তথ্য:
-
-• **পাবলিক রিপোজিটরি**: ${pubRepos}+ ওপেন-সোর্স ও প্রোডাকশন প্রজেক্ট
-• **মোট স্টার ও ফলোয়ার**: **${totalStars}★** স্টার এবং **${followers}+** গিটহাব ফলোয়ার
-• **শীর্ষ রিপোজিটরি**: ${topList}
-• **প্রোফাইল লিংক**: [github.com/toha129](${activeMeta.githubUrl})`;
+    if (!hasLiveStats) {
+      return language === 'bn'
+        ? `এস.এম. তোহার GitHub প্রোফাইল: [github.com/${activeMeta.githubUsername}](${activeMeta.githubUrl})। লাইভ পরিসংখ্যান এই মুহূর্তে লোড হয়নি; হোম পেজের GitHub প্যানেলে সর্বশেষ কমিট ও রিপোজিটরি দেখুন।`
+        : `S.M. Toha's GitHub profile is [github.com/${activeMeta.githubUsername}](${activeMeta.githubUrl}). Live numbers have not loaded yet; the GitHub panel on the home page shows the latest commits and repositories.`;
     }
 
-    return `Here is S.M. Toha's live **GitHub (@toha129)** engineering telemetry:
+    if (language === 'bn') {
+      return `এস.এম. তোহার লাইভ **GitHub (@${activeMeta.githubUsername})** টেলিমেট্রি ও রিপোজিটরি তথ্য:
 
-• **Public Repositories**: **${pubRepos}+** repositories spanning Full-Stack Web, AI pipelines, Compilers, and ESP32 firmware
-• **Total Stars & Community**: **${totalStars}★** total stars and **${followers}+** followers
+• **পাবলিক রিপোজিটরি**: ${pubRepos}টি পাবলিক রিপোজিটরি
+• **মোট স্টার ও ফলোয়ার**: **${totalStars}★** স্টার এবং **${followers}+** গিটহাব ফলোয়ার
+• **শীর্ষ রিপোজিটরি**: ${topList}
+• **প্রোফাইল লিংক**: [github.com/${activeMeta.githubUsername}](${activeMeta.githubUrl})`;
+    }
+
+    return `Here is S.M. Toha's live **GitHub (@${activeMeta.githubUsername})** engineering telemetry:
+
+• **Public Repositories**: **${pubRepos}** public repositories
+• **Total Stars & Community**: **${totalStars}★** total stars and **${followers}** followers
 • **Top Starred Repositories**: ${topList}
-• **GitHub Profile**: [github.com/toha129](${activeMeta.githubUrl})`;
+• **GitHub Profile**: [github.com/${activeMeta.githubUsername}](${activeMeta.githubUrl})`;
   }
 
   // 5. Specific Skill / Technology Tag Match (e.g. Python, React, Next.js, FastAPI, Docker, TypeScript, Laravel, etc.)
@@ -1111,7 +1124,7 @@ export function buildCuratedGuideFallback(
     const projectNames =
       relatedProjects.length > 0
         ? relatedProjects.map((p) => `**${p.name}** (${p.category})`).join(', ')
-        : '**ShopixxoBD**, **TradingSpark**, and **IoT Energy Monitor**';
+        : '**OrderFlow AI**, **BongoScript**, and **Synapse**';
 
     if (language === 'bn') {
       return `এস.এম. তোহার পোর্টফোলিওতে **${matchedSkill.name} (${matchedSkill.category})**-এর ব্যবহার:
@@ -1232,12 +1245,12 @@ ${groupedSkills.join('\n')}
       ? `স্বাগতম! আমি আপনার জন্য **৬-ধাপের ইন্টারেক্টিভ পোর্টফোলিও ট্যুর** চালু করেছি!
 
 • **১. হোম ও কোম্পানি**: **GiKPiK.tech** (সফটওয়্যার স্টুডিও) এবং **BuildIoT BD** (আইওটি হার্ডওয়্যার স্টোর)।
-• **২. প্রজেক্টসমূহ (/projects)**: ৬টি প্রোডাকশন প্রজেক্ট—**ShopixxoBD**, **TradingSpark**, **Tender Package Builder**, **IoT Energy Monitor**, **Banglish-Compiler**, ও **Synapse**।
+• **২. প্রজেক্টসমূহ (/projects)**: প্রোডাকশন প্রজেক্ট—**ShopixxoBD**, **OrderFlow AI**, **BongoScript**, **IoT Energy Monitor**, **HomeMeal Manager**, ও **Synapse**।
 • **৩. পরিচিতি ও গবেষণা (/about, /research)**: ১৮টি প্রযুক্তি, ৪-ধাপের ওয়ার্কফ্লো এবং NILM ও স্মার্ট কৃষি গবেষণা।`
       : `I've launched the **6-Step Interactive Auto-Pilot Tour** for you! Watch the tour controller bar at the top to step through every section:
 
 • **1. Ventures & Overview (/home)**: **GiKPiK.tech** (custom software & AI studio) and **BuildIoT BD** (https://buildiotbd.com/ — IoT hardware store).
-• **2. Projects Archive (/projects)**: 6 flagship builds including **ShopixxoBD**, **TradingSpark**, **Tender Package Builder**, and **IoT Energy Monitor**.
+• **2. Projects Archive (/projects)**: flagship builds including **ShopixxoBD**, **OrderFlow AI**, **BongoScript**, and **IoT Energy Monitor**.
 • **3. Skills, Experience & R&D (/about, /experience, /research)**: 18 technologies, 4-stage delivery workflow, and active **NILM & Smart Agriculture IoT** research.`;
   }
 
@@ -1262,14 +1275,14 @@ ${groupedSkills.join('\n')}
       return `এস.এম. তোহা বর্তমানে সফটওয়্যার ইঞ্জিনিয়ারিং রোল, গবেষণা সহযোগিতা, **GiKPiK.tech** সফটওয়্যার প্রজেক্ট এবং **BuildIoT BD** হার্ডওয়্যার সাপ্লাইয়ের জন্য প্রস্তুত আছেন:
 
 • **সরাসরি ইমেইল**: [${activeMeta.email}](mailto:${activeMeta.email})
-• **প্রোফাইল ও সিভি**: [GitHub (@toha129)](${activeMeta.githubUrl}) · [LinkedIn](${activeMeta.linkedinUrl}) · [CV ডাউনলোড করুন](${activeMeta.cvUrl})
+• **প্রোফাইল ও সিভি**: [GitHub (@${activeMeta.githubUsername})](${activeMeta.githubUrl}) · [LinkedIn](${activeMeta.linkedinUrl}) · [CV ডাউনলোড করুন](${activeMeta.cvUrl})
 • **কোম্পানি ওয়েবসাইট**: [GiKPiK.tech](https://rakibulx33.github.io/gikpik/bn/) (সফটওয়্যার) · [BuildIoT BD](https://buildiotbd.com/) (হার্ডওয়্যার)`;
     }
 
     return `S.M. Toha is **available for software engineering roles, research collaborations, custom software builds via GiKPiK.tech, and IoT hardware supply via BuildIoT BD**:
 
 • **Direct Email**: [${activeMeta.email}](mailto:${activeMeta.email})
-• **Profiles & Resume**: [GitHub (@toha129)](${activeMeta.githubUrl}) · [LinkedIn](${activeMeta.linkedinUrl}) · [Download CV](${activeMeta.cvUrl})
+• **Profiles & Resume**: [GitHub (@${activeMeta.githubUsername})](${activeMeta.githubUrl}) · [LinkedIn](${activeMeta.linkedinUrl}) · [Download CV](${activeMeta.cvUrl})
 • **Companies**: [GiKPiK.tech](https://rakibulx33.github.io/gikpik/bn/) (Web, SaaS & AI Automation) · [BuildIoT BD](https://buildiotbd.com/) (ESP32, Sensors & Lab Hardware)`;
   }
 
@@ -1295,14 +1308,14 @@ ${groupedSkills.join('\n')}
 
 ${projectBullets}
 
-যেকোনো প্রজেক্টের নাম বলুন (যেমন **"Open TradingSpark case study"** বা **"ShopixxoBD"**), আমি সাথে সাথে সেটির সিস্টেম আর্কিটেকচার ড্রয়ার খুলে দেব!`;
+যেকোনো প্রজেক্টের নাম বলুন (যেমন **"Open OrderFlow AI case study"** বা **"ShopixxoBD"**), আমি সাথে সাথে সেটির সিস্টেম আর্কিটেকচার ড্রয়ার খুলে দেব!`;
     }
 
     return `Here are S.M. Toha's **${activeProjects.length} production systems** across Web, AI, IoT, and Systems:
 
 ${projectBullets}
 
-Ask me to **open any project's case study** (e.g., *"Open TradingSpark case study"*) or filter by any tag!`;
+Ask me to **open any project's case study** (e.g., *"Open OrderFlow AI case study"*) or filter by any tag!`;
   }
 
   // 12. Dynamic Page-Contextual Response for open-ended queries (e.g. "summarize this page", "hello", "what can you do?")
@@ -1310,14 +1323,14 @@ Ask me to **open any project's case study** (e.g., *"Open TradingSpark case stud
   if (language === 'bn') {
     return `হ্যালো! আমি **TohaBot**—এস.এম. তোহার ডায়নামিক এআই এজেন্ট (বর্তমান পেজ: **/${activePage === 'home' ? '' : activePage}**)। আমি আপনার নির্দেশে পুরো ওয়েবসাইট নিয়ন্ত্রণ করতে পারি:
 
-• **প্রজেক্ট ও আর্কিটেকচার**: ৬টি প্রজেক্ট (**ShopixxoBD**, **TradingSpark**, **Tender Package Builder**, **IoT Energy Monitor**, **Banglish-Compiler**, **Synapse**) ফিল্টার বা কেস-স্টাডি ওপেন করতে পারি।
+• **প্রজেক্ট ও আর্কিটেকচার**: প্রজেক্ট (**ShopixxoBD**, **OrderFlow AI**, **BongoScript**, **IoT Energy Monitor**, **HomeMeal Manager**, **Synapse**) ফিল্টার বা কেস-স্টাডি ওপেন করতে পারি।
 • **কোম্পানি ও হার্ডওয়্যার**: **GiKPiK.tech** (সফটওয়্যার ও AI অটোমেশন) এবং **BuildIoT BD** (https://buildiotbd.com/ — ESP32 ও রোবোটিক্স হার্ডওয়্যার)-এর কোটেশন প্রস্তুত করতে পারি।
-• **লাইভ কন্ট্রোল**: আমাকে বলুন *"ESP32 প্রজেক্ট দেখাও"*, *"TradingSpark কেস স্টাডি খোলো"*, অথবা *"ডার্ক মোড চালু করো"*!`;
+• **লাইভ কন্ট্রোল**: আমাকে বলুন *"ESP32 প্রজেক্ট দেখাও"*, *"OrderFlow AI কেস স্টাডি খোলো"*, অথবা *"ডার্ক মোড চালু করো"*!`;
   }
 
   return `Hi! I'm **TohaBot**, S.M. Toha's dynamic AI Portfolio Agent (currently viewing **/${activePage === 'home' ? '' : activePage}**). Here is what I can do for you right now:
 
-• **Inspect Any Project & Architecture**: Ask about **ShopixxoBD**, **TradingSpark**, **Tender Package Builder**, **IoT Energy Monitor**, **Banglish-Compiler**, or **Synapse**, or say *"Open TradingSpark case study"* to launch its interactive system schematic.
+• **Inspect Any Project & Architecture**: Ask about **ShopixxoBD**, **OrderFlow AI**, **BongoScript**, **IoT Energy Monitor**, **HomeMeal Manager**, or **Synapse**, or say *"Open OrderFlow AI case study"* to launch its interactive system schematic.
 • **Explore S.M. Toha's Ventures**: Get instant project quotes for **GiKPiK.tech** (Web, SaaS & AI Automation) or source ESP32 & robotics hardware from **BuildIoT BD** ([buildiotbd.com](https://buildiotbd.com/)).
 • **Live Site Control**: Tell me to *"Filter ESP32 projects"*, *"Switch to dark mode"*, *"Switch to Bangla"*, or *"Start the 6-step tour"*!`;
 }

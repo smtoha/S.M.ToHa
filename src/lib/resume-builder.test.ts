@@ -41,7 +41,7 @@ test('resolveTailoredResumeContent reorders projects and skills based on focus a
   };
   const resolved = resolveTailoredResumeContent(iotState, siteMetadata, projects, researchItems);
   assert.equal(resolved.projects.length, 2);
-  assert.equal(resolved.projects[0]?.id, 'iot-energy-monitor');
+  assert.equal(resolved.projects[0]?.id, 'mira-robo');
   assert.equal(resolved.skillGroups[0]?.category, 'IoT & Edge');
 
   const customState = {

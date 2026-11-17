@@ -64,53 +64,53 @@ export function buildContextualQuestionsForOption(
       ? {
           headline: 'ShopixxoBD সম্পর্কে জানতে চান?',
           questions: [
-            'ShopixxoBD-এর মাল্টি-ভেন্ডর আর্কিটেকচার ও পেমেন্ট কীভাবে কাজ করে?',
-            'ShopixxoBD তৈরি করতে কী কী প্রযুক্তি ব্যবহার করা হয়েছে?',
+            'ShopixxoBD স্টোরফ্রন্টে কী কী পেজ ও ফিচার আছে?',
+            'ShopixxoBD তৈরি করতে কী কী প্রযুক্তি ব্যবহার করা হয়েছে?',
             'GiKPiK কি আমাদের জন্য এমন ই-কমার্স সাইট তৈরি করতে পারবে?',
           ],
         }
       : {
           headline: 'Exploring ShopixxoBD?',
           questions: [
-            'How does ShopixxoBD handle multi-vendor orders & Stripe?',
-            'What is the Next.js & MongoDB architecture behind ShopixxoBD?',
+            'What pages and features does the ShopixxoBD storefront have?',
+            'What stack is ShopixxoBD built with?',
             'Can GiKPiK build a custom e-commerce platform like this?',
           ],
         };
   }
 
-  if (q.includes('tradingspark') || q.includes('backtest')) {
+  if (q.includes('orderflow') || q.includes('order flow')) {
     return language === 'bn'
       ? {
-          headline: 'TradingSpark AI প্রজেক্ট দেখছেন?',
+          headline: 'OrderFlow AI দেখছেন?',
           questions: [
-            'TradingSpark কীভাবে ন্যাচারাল ল্যাঙ্গুয়েজ থেকে ব্যাকটেস্ট তৈরি করে?',
-            'এতে Python ও FastAPI কীভাবে কাজ করে?',
+            'OrderFlow AI কীভাবে Messenger ও WhatsApp-এর অর্ডার সামলায়?',
+            'এতে FastAPI, MongoDB ও Gemini কীভাবে কাজ করে?',
           ],
         }
       : {
-          headline: 'Exploring TradingSpark?',
+          headline: 'Exploring OrderFlow AI?',
           questions: [
-            'How does TradingSpark turn natural language into Python backtests?',
-            'What risk & Sharpe metrics does TradingSpark compute?',
+            'How does OrderFlow AI handle orders from Messenger and WhatsApp?',
+            'How do FastAPI, MongoDB and Gemini fit together in OrderFlow AI?',
           ],
         };
   }
 
-  if (q.includes('tender')) {
+  if (q.includes('homemeal') || q.includes('meal')) {
     return language === 'bn'
       ? {
-          headline: 'Tender Package Builder দেখছেন?',
+          headline: 'HomeMeal Manager দেখছেন?',
           questions: [
-            'এটি কীভাবে বাংলা ও ইংরেজি টেন্ডার পিডিএফ স্বয়ংক্রিয়ভাবে তৈরি করে?',
-            'OpenAI কীভাবে এতে ডকুমেন্ট অটোমেশন করে?',
+            'HomeMeal Manager কীভাবে মিলের খরচ ভাগ করে?',
+            'এটি কোন প্রযুক্তিতে তৈরি?',
           ],
         }
       : {
-          headline: 'Checking Tender Package Builder?',
+          headline: 'Checking HomeMeal Manager?',
           questions: [
-            'How does it generate compliant Bengali + English tender PDFs?',
-            'How does OpenAI automate procurement document formatting?',
+            'How does HomeMeal Manager split meal costs between members?',
+            'What is HomeMeal Manager built with?',
           ],
         };
   }
@@ -135,20 +135,20 @@ export function buildContextualQuestionsForOption(
         };
   }
 
-  if (q.includes('banglish') || q.includes('compiler') || q.includes('ast') || q.includes('parser')) {
+  if (q.includes('bongoscript') || q.includes('compiler') || q.includes('lexer') || q.includes('parser')) {
     return language === 'bn'
       ? {
-          headline: 'Banglish-Compiler নিয়ে জানতে চান?',
+          headline: 'BongoScript নিয়ে জানতে চান?',
           questions: [
-            'Banglish-Compiler-এর লেক্সার এবং AST পার্সার কীভাবে কাজ করে?',
-            'কেন এই কাস্টম কম্পাইলারটি তৈরি করা হয়েছিল?',
+            'BongoScript-এর লেক্সার ও পার্সার কীভাবে কাজ করে?',
+            'BongoScript-এ কোন কোন বাংলা কিওয়ার্ড আছে?',
           ],
         }
       : {
-          headline: 'Exploring Banglish-Compiler?',
+          headline: 'Exploring BongoScript?',
           questions: [
-            'How does the Banglish-Compiler lexical analyzer & AST parser work?',
-            'What language features does Banglish-Compiler support?',
+            'How do the BongoScript lexer and parser turn code into C?',
+            'Which Bangla keywords does BongoScript support?',
           ],
         };
   }
@@ -159,14 +159,32 @@ export function buildContextualQuestionsForOption(
           headline: 'Synapse প্রজেক্টটি দেখছেন?',
           questions: [
             'Synapse-এর মূল ফিচার এবং টেক স্ট্যাক কী?',
-            'এস.এম. তোহার অন্যান্য ওয়েব প্রজেক্টগুলো দেখাও',
+            'এস.এম. তোহার অন্যান্য ওয়েব প্রজেক্টগুলো দেখাও',
           ],
         }
       : {
           headline: 'Checking out Synapse?',
           questions: [
-            'What problem does Synapse solve and how is it built?',
-            'Show me other React & TypeScript projects by S.M. Toha',
+            'What does Synapse offer students and how is it built?',
+            'Show me other web projects by S.M. Toha',
+          ],
+        };
+  }
+
+  if (q.includes('mira')) {
+    return language === 'bn'
+      ? {
+          headline: 'Mira Robo দেখছেন?',
+          questions: [
+            'Mira Robo কীভাবে কথা শুনে উত্তর দেয়?',
+            'এই রোবটে কোন হার্ডওয়্যার ব্যবহার করা হয়েছে?',
+          ],
+        }
+      : {
+          headline: 'Curious about Mira Robo?',
+          questions: [
+            'How does Mira Robo listen and answer out loud?',
+            'What hardware does the Mira Robo desk robot use?',
           ],
         };
   }

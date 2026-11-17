@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ProjectStat } from './live-stars';
 import {
   ArrowLeft,
   ArrowRight,
@@ -186,8 +187,7 @@ export const ProjectCaseStudyDrawer: React.FC<ProjectCaseStudyDrawerProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E452F] dark:text-[#D89D70] font-mono">
               <span>{language === 'bn' ? meta.archTagBn : meta.archTag}</span>
               <span className="inline-flex items-center gap-1 font-bold tabular-nums">
-                <Star className="w-3.5 h-3.5 fill-current" />
-                {project.stars} {t.projectsSection.starsSuffix} · {meta.metricValue}{' '}
+                <ProjectStat project={project} iconClassName="w-3.5 h-3.5 fill-current" suffix={t.projectsSection.starsSuffix} /> · {meta.metricValue}{' '}
                 {language === 'bn' ? meta.metricLabelBn : meta.metricLabel}
               </span>
             </div>
@@ -444,7 +444,8 @@ export const ProjectCaseStudyDrawer: React.FC<ProjectCaseStudyDrawerProps> = ({
             </div>
           </div>
 
-          {/* 5. Quantitative Benchmarks Table (tabular-nums) */}
+          {/* 5. Quantitative Benchmarks Table: only shown when real measurements were entered */}
+          {caseStudy.benchmarks.length > 0 && (
           <div className="rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FBF7F0] dark:bg-[#1B1815] overflow-hidden">
             <div className="px-5 py-4 border-b border-[#E5DDD0] dark:border-[#2C2621] flex items-center justify-between">
               <div>
@@ -491,6 +492,7 @@ export const ProjectCaseStudyDrawer: React.FC<ProjectCaseStudyDrawerProps> = ({
               </table>
             </div>
           </div>
+          )}
         </div>
 
         {/* Sticky Footer Action Bar */}
@@ -514,6 +516,7 @@ export const ProjectCaseStudyDrawer: React.FC<ProjectCaseStudyDrawerProps> = ({
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             )}
+            {project.repoUrl && (
             <a
               href={project.repoUrl}
               target="_blank"
@@ -525,6 +528,7 @@ export const ProjectCaseStudyDrawer: React.FC<ProjectCaseStudyDrawerProps> = ({
               <span>{t.projectsSection.modalViewSource}</span>
               <ExternalLink className="w-3 h-3" />
             </a>
+            )}
           </div>
         </div>
       </div>

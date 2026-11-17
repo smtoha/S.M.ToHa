@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ProjectStat } from './live-stars';
 import {
   ArrowDownUp,
   Calendar,
@@ -203,8 +204,8 @@ export const ProjectTimelineView: React.FC<ProjectTimelineViewProps> = ({
               <GitBranch className="w-3.5 h-3.5" />
               <span>
                 {language === 'bn'
-                  ? 'ইঞ্জিনিয়ারিং ইভোলিউশন ট্রেইস · ২০২৩ — ২০২৬'
-                  : 'ENGINEERING EVOLUTION TRACE · 2023 — 2026'}
+                  ? 'প্রজেক্ট টাইমলাইন'
+                  : 'PROJECT TIMELINE · BY REPOSITORY START DATE'}
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-extrabold text-[#171512] dark:text-[#F5EFE6]">
@@ -243,11 +244,11 @@ export const ProjectTimelineView: React.FC<ProjectTimelineViewProps> = ({
               <span>
                 {sortDirection === 'asc'
                   ? language === 'bn'
-                    ? 'কালানুক্রমিক: ২০২৩ → ২০২৬'
-                    : 'Chronological: 2023 → 2026'
+                    ? 'পুরনো থেকে নতুন'
+                    : 'Oldest first'
                   : language === 'bn'
-                  ? 'সাম্প্রতিক প্রথম: ২০২৬ → ২০২৩'
-                  : 'Latest First: 2026 → 2023'}
+                  ? 'নতুন থেকে পুরনো'
+                  : 'Newest first'}
               </span>
             </button>
 
@@ -495,7 +496,8 @@ export const ProjectTimelineView: React.FC<ProjectTimelineViewProps> = ({
                       textAnchor="middle"
                       className="text-[9.5px] font-mono font-bold uppercase tracking-wider fill-[#5C554E] dark:fill-[#9E9488]"
                     >
-                      {milestone.project.category} · {milestone.commitCount}c
+                      {milestone.project.category}
+                      {milestone.commitCount > 0 ? ` · ${milestone.commitCount}c` : ''}
                     </text>
                   </g>
                 );
@@ -702,8 +704,9 @@ export const ProjectTimelineView: React.FC<ProjectTimelineViewProps> = ({
                           : milestone.phaseEn}
                       </span>
                       <span className="text-xs font-mono text-[#6E452F] dark:text-[#D89D70]">
-                        {milestone.versionTag} · {milestone.commitCount} commits ·{' '}
-                        {milestone.durationWeeks} weeks
+                        {milestone.versionTag}
+                        {milestone.commitCount > 0 && ` · ${milestone.commitCount} commits`}
+                        {milestone.durationWeeks > 0 && ` · ${milestone.durationWeeks} weeks`}
                       </span>
                     </div>
                   )}
@@ -772,8 +775,9 @@ export const ProjectTimelineView: React.FC<ProjectTimelineViewProps> = ({
                           : milestone.phaseEn}
                       </span>
                       <span className="text-xs font-mono text-[#6E452F] dark:text-[#D89D70]">
-                        {milestone.versionTag} · {milestone.commitCount} commits ·{' '}
-                        {milestone.durationWeeks} weeks
+                        {milestone.versionTag}
+                        {milestone.commitCount > 0 && ` · ${milestone.commitCount} commits`}
+                        {milestone.durationWeeks > 0 && ` · ${milestone.durationWeeks} weeks`}
                       </span>
                     </div>
                   )}
@@ -859,10 +863,7 @@ const TimelineMilestoneCardBody: React.FC<TimelineMilestoneCardBodyProps> = ({
             {project.language}
           </span>
           <span className="px-2 py-0.5 rounded-full bg-[#F4EEE5] dark:bg-[#25201B] border border-[#DFD5C7] dark:border-[#342C25] text-[11px] font-bold text-[#171512] dark:text-[#F5EFE6] inline-flex items-center gap-1 tabular-nums">
-            <Star className="w-3 h-3 text-[#B86B35] dark:text-[#D89D70] fill-[#B86B35] dark:fill-[#D89D70]" />
-            <span>
-              {project.stars} {starsSuffix}
-            </span>
+            <ProjectStat project={project} iconClassName="w-3 h-3 text-[#B86B35] dark:text-[#D89D70] fill-[#B86B35] dark:fill-[#D89D70]" suffix={starsSuffix} />
           </span>
         </div>
       </div>
@@ -968,6 +969,7 @@ const TimelineMilestoneCardBody: React.FC<TimelineMilestoneCardBodyProps> = ({
             </span>
           </button>
 
+          {project.repoUrl && (
           <a
             href={project.repoUrl}
             target="_blank"
@@ -979,6 +981,7 @@ const TimelineMilestoneCardBody: React.FC<TimelineMilestoneCardBodyProps> = ({
             <span>{viewSourceLabel}</span>
             <ExternalLink className="w-3 h-3" />
           </a>
+          )}
         </div>
       </div>
     </article>

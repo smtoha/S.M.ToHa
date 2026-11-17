@@ -27,66 +27,15 @@ export interface PortfolioAnalyticsState {
   updatedAt: string;
 }
 
+/** Analytics start empty and only ever count real visitor events. */
 export function createInitialAnalyticsState(): PortfolioAnalyticsState {
   return {
-    totalPageViews: 48,
-    pageViewsByRoute: {
-      home: 26,
-      projects: 11,
-      research: 5,
-      experience: 4,
-      about: 2,
-    },
-    projectViews: {
-      shopixxobd: 14,
-      tradingspark: 12,
-      'iot-energy-monitor': 11,
-      'tender-package-builder': 8,
-      'banglish-compiler': 7,
-      synapse: 6,
-    },
-    architectureNodeClicks: {
-      shopixxobd: 9,
-      tradingspark: 8,
-      'iot-energy-monitor': 10,
-      'tender-package-builder': 5,
-      'banglish-compiler': 6,
-      synapse: 5,
-    },
-    repoClicks: {
-      shopixxobd: 5,
-      tradingspark: 6,
-      'iot-energy-monitor': 4,
-      'tender-package-builder': 3,
-      'banglish-compiler': 4,
-      synapse: 3,
-    },
-    recentEvents: [
-      {
-        id: 'evt_seed_1',
-        type: 'case_study_open',
-        targetId: 'iot-energy-monitor',
-        label: 'IoT Based Energy Monitoring System',
-        detail: 'Opened Case Study Deep-Dive Drawer',
-        timestamp: new Date(Date.now() - 1000 * 60 * 18).toISOString(),
-      },
-      {
-        id: 'evt_seed_2',
-        type: 'arch_node_inspect',
-        targetId: 'tradingspark',
-        label: 'TradingSpark — Vectorized Indicator Engine',
-        detail: 'Inspected 02 · COMPUTATION node',
-        timestamp: new Date(Date.now() - 1000 * 60 * 42).toISOString(),
-      },
-      {
-        id: 'evt_seed_3',
-        type: 'case_study_open',
-        targetId: 'shopixxobd',
-        label: 'ShopixxoBD',
-        detail: 'Opened Case Study Deep-Dive Drawer',
-        timestamp: new Date(Date.now() - 1000 * 60 * 85).toISOString(),
-      },
-    ],
+    totalPageViews: 0,
+    pageViewsByRoute: {},
+    projectViews: {},
+    architectureNodeClicks: {},
+    repoClicks: {},
+    recentEvents: [],
     updatedAt: new Date().toISOString(),
   };
 }
