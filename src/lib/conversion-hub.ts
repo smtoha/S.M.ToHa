@@ -185,7 +185,7 @@ export const DEFAULT_SPRINT_PACKAGES: SprintPackageItem[] = [
     duration: '2 Weeks Fixed-Scope',
     priceUsd: '$1,200',
     priceBdt: '৳1,40,000',
-    roiHighlight: 'Saves 15–25 staff hrs/week',
+    roiHighlight: 'Interactive Scope Estimate',
     deliverables: [
       'Custom PDF / Tender / Invoice Automated Parser & Generator',
       'Domain-Tuned AI Assistant with Role-Based Admin Dashboard',
@@ -204,7 +204,7 @@ export const DEFAULT_SPRINT_PACKAGES: SprintPackageItem[] = [
     duration: '3 Weeks Fixed-Scope',
     priceUsd: '$1,850',
     priceBdt: '৳2,15,000',
-    roiHighlight: 'TTFB < 45ms · 99.9% Uptime',
+    roiHighlight: 'Full-Stack + Admin CMS',
     deliverables: [
       'Bilingual (EN/BN) High-Speed Frontend with Custom Design System',
       'Full Admin Control Center, RBAC, Analytics & Security Audit Log',
@@ -223,7 +223,7 @@ export const DEFAULT_SPRINT_PACKAGES: SprintPackageItem[] = [
     duration: '4 Weeks Fixed-Scope',
     priceUsd: '$2,400',
     priceBdt: '৳2,80,000',
-    roiHighlight: '50 Hz Telemetry · 64-District Hardware Dispatch',
+    roiHighlight: 'Hardware + Cloud Telemetry',
     deliverables: [
       'Assembled ESP32 / Sensor Prototype Kit Dispatched via BuildIoT BD',
       'Custom C++ / MicroPython Edge Firmware with OTA Update Support',

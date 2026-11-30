@@ -13,9 +13,9 @@ import {
   Search,
   Star,
 } from 'lucide-react';
-import { Project } from '../types/project';
-import { projects, siteMetadata } from '../lib/site-data';
-import { useLanguage } from '../context/language-context';
+import { Project, ProjectLifecycleStatus } from '../types/project';
+import { projects, roadmapItems, siteMetadata } from '../lib/site-data';
+import { useLanguage, useSiteCms } from '../context/language-context';
 import {
   InteractiveProjectDeck,
   ProjectArchitecturePlate,
@@ -79,7 +79,12 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
   agentFilterCommand,
 }) => {
   const { t, language } = useLanguage();
+  const { cmsSnapshot } = useSiteCms();
+  const activeProjects = cmsSnapshot.projects.length > 0 ? cmsSnapshot.projects : projects;
+  const activeRoadmapItems = cmsSnapshot.roadmapItems || roadmapItems;
+  const activeMeta = cmsSnapshot.siteMetadata || siteMetadata;
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedLifecycle, setSelectedLifecycle] = useState<'All' | ProjectLifecycleStatus>('All');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -89,7 +94,15 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
   const [viewMode, setViewMode] = useState<ProjectsViewMode>('all');
 
   const categories = ['All', 'Web', 'AI', 'IoT', 'Systems'];
-  const uniqueTags = Array.from(new Set(projects.flatMap((project) => project.tags)));
+  const lifecycleStatuses: Array<'All' | ProjectLifecycleStatus> = [
+    'All',
+    'Live',
+    'Completed',
+    'In Progress',
+    'Prototype',
+    'Research',
+  ];
+  const uniqueTags = Array.from(new Set(activeProjects.flatMap((project) => project.tags)));
 
   useEffect(() => {
     if (!agentFilterCommand) return;
@@ -106,7 +119,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       setViewMode(agentFilterCommand.viewMode);
     }
     if (agentFilterCommand.openCaseStudyId) {
-      const targetProj = projects.find(
+      const targetProj = activeProjects.find(
         (p) =>
           p.id.toLowerCase() === agentFilterCommand.openCaseStudyId!.toLowerCase() ||
           p.name.toLowerCase() === agentFilterCommand.openCaseStudyId!.toLowerCase()
@@ -115,7 +128,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
         setSelectedProject(targetProj);
       }
     }
-  }, [agentFilterCommand]);
+  }, [agentFilterCommand, activeProjects]);
 
   const handleTagToggle = (tag: string) => {
     setSelectedTag((prev) => (prev === tag ? null : tag));
@@ -125,18 +138,23 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
     setFailedImages((prev) => ({ ...prev, [projectId]: true }));
   };
 
-  const filteredProjects = projects.filter((project) => {
+  const filteredProjects = activeProjects.filter((project) => {
     const matchesCategory =
       selectedCategory === 'All' || project.category === selectedCategory;
+    const projectLifecycle = project.lifecycleStatus || (project.demoUrl ? 'Live' : 'Prototype');
+    const matchesLifecycle =
+      selectedLifecycle === 'All' || projectLifecycle === selectedLifecycle;
     const matchesTag = !selectedTag || project.tags.includes(selectedTag);
     const localized = t.projectsSection.items[project.id];
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return matchesCategory && matchesTag;
+    if (!q) return matchesCategory && matchesLifecycle && matchesTag;
 
     const searchableText = [
       project.name,
       project.description,
       project.longDescription,
+      project.role || '',
+      projectLifecycle,
       ...project.highlights,
       localized?.description || '',
       localized?.longDescription || '',
@@ -147,7 +165,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       .join(' ')
       .toLowerCase();
 
-    return matchesCategory && matchesTag && searchableText.includes(q);
+    return matchesCategory && matchesLifecycle && matchesTag && searchableText.includes(q);
   });
 
   return (
@@ -252,7 +270,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
           </button>
 
           <a
-            href={siteMetadata.githubReposUrl}
+            href={activeMeta.githubReposUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="gk-cut-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#191614] dark:bg-[#D89D70] text-[#FBF7F0] dark:text-[#171512] text-xs font-bold hover:bg-[#2E251F] dark:hover:bg-[#E5B087] transition-colors whitespace-nowrap"
@@ -314,6 +332,35 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
               className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#F4EEE5] dark:bg-[#25201B] border border-[#DFD5C7] dark:border-[#342C25] text-xs text-[#171512] dark:text-[#F5EFE6] focus:outline-none focus:border-[#6E452F] dark:focus:border-[#D89D70]"
             />
           </div>
+        </div>
+
+        {/* Lifecycle Status Filter Row */}
+        <div
+          role="group"
+          aria-label="Filter projects by lifecycle status"
+          className="pt-3 border-t border-[#E8E0D4] dark:border-[#2C2621] flex flex-wrap items-center gap-1.5"
+        >
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E452F] dark:text-[#D89D70] mr-1.5">
+            {language === 'bn' ? 'স্ট্যাটাস:' : 'Status:'}
+          </span>
+          {lifecycleStatuses.map((st) => {
+            const isActive = selectedLifecycle === st;
+            return (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setSelectedLifecycle(st)}
+                aria-pressed={isActive}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[#191614] dark:bg-[#D89D70] text-[#FBF7F0] dark:text-[#171512]'
+                    : 'bg-[#F4EEE5] dark:bg-[#25201B] border border-[#E2D9C8] dark:border-[#342C25] text-[#5A534A] dark:text-[#A89F94] hover:border-[#6E452F] dark:hover:border-[#D89D70]'
+                }`}
+              >
+                {st}
+              </button>
+            );
+          })}
         </div>
 
         {/* Unique Project Tag Pills Filter Row */}
@@ -504,13 +551,13 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                           <span>
                             {t.projectsSection.categories[project.category] ||
                               project.category}{' '}
-                            · {localized?.statusLabel || project.status}
+                            · {project.lifecycleStatus || localized?.statusLabel || project.status}
                           </span>
                         </div>
 
                         <span className="text-[10.5px] font-mono font-extrabold px-2.5 py-0.5 rounded-md border border-[#DFD5C7] dark:border-[#38302A] bg-[#F4EEE5] dark:bg-[#25201B] text-[#6E452F] dark:text-[#D89D70]">
-                          {meta.metricValue} ·{' '}
-                          {language === 'bn' ? meta.metricLabelBn : meta.metricLabel}
+                          {project.collaborationType || project.status}
+                          {project.developmentPeriod ? ` · ${project.developmentPeriod}` : ''}
                         </span>
                       </div>
 
@@ -588,6 +635,18 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                       </span>
                     </button>
 
+                    {project.demoUrl && (
+                      <a
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#438A60]/15 text-[#2E6B47] dark:text-[#6EE7B7] border border-[#438A60]/30 text-xs font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
+                      >
+                        <span>{language === 'bn' ? 'লাইভ সাইট' : 'Live Demo'}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+
                     {project.repoUrl && (
                     <a
                       href={project.repoUrl}
@@ -608,6 +667,67 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             </div>
           )}
         </>
+      )}
+
+      {/* Future Projects & Planned Roadmap (Strictly separated from Completed & Live builds) */}
+      {activeRoadmapItems.length > 0 && (
+        <section
+          aria-labelledby="roadmap-heading"
+          className="paper-card rounded-2xl p-6 space-y-4 border border-dashed border-[#D8CBB8] dark:border-[#3A312A]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8E0D4] dark:border-[#2C2621] pb-3.5">
+            <div>
+              <span className="text-[10.5px] font-mono font-bold uppercase tracking-widest text-[#B86B35] dark:text-[#D89D70]">
+                {language === 'bn' ? 'ভবিষ্যৎ পরিকল্পনা · রোডম্যাপ' : 'FUTURE PROJECTS & ROADMAP'}
+              </span>
+              <h2
+                id="roadmap-heading"
+                className="text-xl font-extrabold text-[#171512] dark:text-[#F5EFE6]"
+              >
+                {language === 'bn'
+                  ? 'পরিকল্পিত প্রজেক্ট (এখনো বাস্তবায়িত হয়নি)'
+                  : 'Planned Ideas (Not Yet Implemented)'}
+              </h2>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-[#EFE7DA] dark:bg-[#2A241E] text-[#6E452F] dark:text-[#D89D70] text-xs font-bold">
+              {activeRoadmapItems.length} {language === 'bn' ? 'টি পরিকল্পিত' : 'Planned'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {activeRoadmapItems.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-xl p-4 bg-[#F4EEE5]/70 dark:bg-[#221D19] border border-[#E2D8C8] dark:border-[#342C25] flex flex-col justify-between gap-3"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono font-bold uppercase">
+                    <span className="text-[#6E452F] dark:text-[#D89D70]">{item.category}</span>
+                    <span className="px-2 py-0.5 rounded bg-[#E6DDD0] dark:bg-[#2E2721] text-[#5A534A] dark:text-[#C8BEB3]">
+                      {item.status}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-extrabold text-[#171512] dark:text-[#F5EFE6]">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-[#5C554E] dark:text-[#B5ABA0] leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {item.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2 py-0.5 rounded bg-[#FBF7F0] dark:bg-[#1B1815] border border-[#E2D9C8] dark:border-[#342C25] text-[10px] font-mono text-[#5C554E] dark:text-[#A89F94]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       <ProjectCaseStudyDrawer

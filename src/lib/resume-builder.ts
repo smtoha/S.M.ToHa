@@ -143,9 +143,9 @@ export const FOCUS_PRESETS: Record<
   }
 > = {
   'all-round': {
-    headline: 'Full-Stack Software, AI & IoT Systems Developer',
+    headline: 'CFO at GiKPiK | CTO at BuildIoTBD | Full-Stack, AI & IoT Developer',
     summary:
-      'Computer Science & Engineering student at Daffodil International University and full-stack builder in Dhaka, Bangladesh. Builds production React/Next.js web applications, bilingual AI document automation, and ESP32-based IoT telemetry systems for businesses and research teams.',
+      'Computer Science & Engineering student at Daffodil International University (DIU). Serves as Chief Financial Officer (CFO) at GiKPiK and Chief Technology Officer (CTO) at BuildIoTBD, building full-stack web applications, AI workflows, and ESP32 IoT systems.',
     projectPriorityIds: [
       'orderflow-ai',
       'bongoscript',
@@ -262,28 +262,28 @@ export const BASE_SKILL_GROUPS: Record<string, string[]> = {
 
 export const DEFAULT_COMPANIES: ResumeCompanyVenture[] = [
   {
-    name: 'GiKPiK.tech',
-    role: 'Co-Founder & Lead Full-Stack Engineer',
-    period: '2024 – Present',
-    url: 'https://rakibulx33.github.io/gikpik/bn/',
+    name: 'GiKPiK',
+    role: 'Chief Financial Officer (CFO)',
+    period: 'Current',
+    url: 'https://gikpik.tech/',
     summary:
-      'Bilingual software studio delivering custom web platforms, workflow automation, and AI integrations for Bangladesh & global clients.',
+      'Software engineering studio taking local businesses online with websites, mobile apps, billing, orders, and automation.',
   },
   {
-    name: 'BuildIoT BD',
-    role: 'Embedded Systems & Hardware Lead',
-    period: '2024 – Present',
+    name: 'BuildIoTBD',
+    role: 'Chief Technology Officer (CTO)',
+    period: 'Current',
     url: 'https://buildiotbd.com/',
     summary:
-      'IoT hardware platform & engineering storefront providing ESP32 telemetry kits, smart sensor nodes, and embedded prototyping.',
+      'Electronics components, IoT boards, sensors, and modules e-commerce platform serving makers and engineering labs in Bangladesh.',
   },
   {
-    name: 'Smart Systems & NILM Research Lab',
-    role: 'Undergraduate Researcher (CSE)',
-    period: '2023 – Present',
+    name: 'Daffodil International University (DIU)',
+    role: 'B.Sc. in Computer Science & Engineering (Student)',
+    period: 'Current',
     url: 'https://daffodilvarsity.edu.bd',
     summary:
-      'Conducting applied research in Non-Intrusive Load Monitoring (NILM), smart agriculture telemetry, and device-free wireless sensing.',
+      'Undergraduate research and coursework in Non-Intrusive Load Monitoring (NILM), smart agricultural IoT, computer vision, and compilers.',
   },
 ];
 

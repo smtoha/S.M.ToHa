@@ -89,7 +89,7 @@ export const PORTFOLIO_OFFLINE_PAGES: Array<{
     id: 'projects',
     path: '/projects',
     title: 'Projects & Interactive Case Studies',
-    description: 'Full catalog of 20+ software, AI, compiler, and ESP32 IoT systems.',
+    description: 'Catalog of software, AI, compiler, and ESP32 IoT systems.',
   },
   {
     id: 'experience',

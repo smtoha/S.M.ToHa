@@ -203,7 +203,7 @@ export const ProjectCaseStudyDrawer: React.FC<ProjectCaseStudyDrawerProps> = ({
               {localized?.longDescription || project.longDescription}
             </p>
 
-            {/* Unboxed Technology Stack Metadata Row */}
+            {/* Unboxed Technology Stack & Role Metadata Row */}
             <div className="pt-1 flex flex-wrap items-center gap-2 text-xs font-mono text-[#5C554E] dark:text-[#A89F94]">
               <span className="font-bold text-[#171512] dark:text-[#F5EFE6]">Stack:</span>
               {project.tags.map((tag, idx) => (
@@ -213,6 +213,97 @@ export const ProjectCaseStudyDrawer: React.FC<ProjectCaseStudyDrawerProps> = ({
                 </React.Fragment>
               ))}
             </div>
+
+            {(project.lifecycleStatus ||
+              project.collaborationType ||
+              project.role ||
+              project.developmentPeriod ||
+              (project.teamMembers && project.teamMembers.length > 0)) && (
+              <div className="pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {project.lifecycleStatus && (
+                  <div className="p-3 rounded-xl bg-[#F4EEE5]/80 dark:bg-[#1E1A16] border border-[#E5DDD0] dark:border-[#2E2721]">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-[#B86B35] dark:text-[#D89D70]">
+                      {language === 'bn' ? 'প্রজেক্ট অবস্থা' : 'Status'}
+                    </div>
+                    <div className="text-xs font-extrabold text-[#171512] dark:text-[#F5EFE6] mt-0.5">
+                      {project.lifecycleStatus}
+                    </div>
+                  </div>
+                )}
+                {project.collaborationType && (
+                  <div className="p-3 rounded-xl bg-[#F4EEE5]/80 dark:bg-[#1E1A16] border border-[#E5DDD0] dark:border-[#2E2721]">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-[#B86B35] dark:text-[#D89D70]">
+                      {language === 'bn' ? 'ধরণ' : 'Scope'}
+                    </div>
+                    <div className="text-xs font-extrabold text-[#171512] dark:text-[#F5EFE6] mt-0.5">
+                      {project.collaborationType} Project
+                    </div>
+                  </div>
+                )}
+                {project.role && (
+                  <div className="p-3 rounded-xl bg-[#F4EEE5]/80 dark:bg-[#1E1A16] border border-[#E5DDD0] dark:border-[#2E2721]">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-[#B86B35] dark:text-[#D89D70]">
+                      {language === 'bn' ? 'আমার ভূমিকা' : 'My Role'}
+                    </div>
+                    <div className="text-xs font-extrabold text-[#171512] dark:text-[#F5EFE6] mt-0.5">
+                      {project.role}
+                    </div>
+                  </div>
+                )}
+                {project.developmentPeriod && (
+                  <div className="p-3 rounded-xl bg-[#F4EEE5]/80 dark:bg-[#1E1A16] border border-[#E5DDD0] dark:border-[#2E2721]">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-[#B86B35] dark:text-[#D89D70]">
+                      {language === 'bn' ? 'সময়কাল' : 'Period'}
+                    </div>
+                    <div className="text-xs font-extrabold text-[#171512] dark:text-[#F5EFE6] mt-0.5">
+                      {project.developmentPeriod}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {((project.contributions && project.contributions.length > 0) ||
+              (project.teamMembers && project.teamMembers.length > 0)) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                {project.contributions && project.contributions.length > 0 && (
+                  <div className="p-3.5 rounded-xl bg-[#F4EEE5]/60 dark:bg-[#1C1815] border border-[#E5DDD0] dark:border-[#2E2721]">
+                    <div className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-[#6E452F] dark:text-[#D89D70] mb-1.5">
+                      {language === 'bn' ? 'ব্যক্তিগত অবদান' : 'Individual Contributions'}
+                    </div>
+                    <ul className="space-y-1">
+                      {project.contributions.map((c) => (
+                        <li
+                          key={c}
+                          className="flex items-start gap-2 text-xs text-[#3E3933] dark:text-[#D6CCC0]"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#438A60] shrink-0 mt-0.5" />
+                          <span>{c}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {project.teamMembers && project.teamMembers.length > 0 && (
+                  <div className="p-3.5 rounded-xl bg-[#F4EEE5]/60 dark:bg-[#1C1815] border border-[#E5DDD0] dark:border-[#2E2721]">
+                    <div className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-[#6E452F] dark:text-[#D89D70] mb-1.5">
+                      {language === 'bn' ? 'টিম সদস্যবৃন্দ' : 'Team Members'}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.teamMembers.map((m) => (
+                        <span
+                          key={m.name}
+                          className="px-2.5 py-1 rounded-lg bg-[#FBF7F0] dark:bg-[#241F1B] border border-[#DFD5C7] dark:border-[#342C25] text-[11px] font-semibold text-[#171512] dark:text-[#F5EFE6]"
+                        >
+                          {m.name}
+                          {m.role ? ` · ${m.role}` : ''}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* 2. Dual Visual Split: Domain Blueprint Plate + Live Interface Preview */}

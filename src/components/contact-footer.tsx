@@ -351,7 +351,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
               </div>
               <div>
                 <div className="text-base sm:text-lg font-extrabold text-white leading-none tabular-nums">
-                  {siteMetadata.footerStats?.[0]?.value || '20+'}
+                  {siteMetadata.footerStats?.[0]?.value || '4'}
                 </div>
                 <div className="text-[10px] text-[#A8A096] mt-0.5 whitespace-nowrap">
                   {t.footer.projectsCompleted}
@@ -365,7 +365,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
               </div>
               <div>
                 <div className="text-base sm:text-lg font-extrabold text-white leading-none tabular-nums">
-                  {siteMetadata.footerStats?.[1]?.value || '5+'}
+                  {siteMetadata.footerStats?.[1]?.value || '18'}
                 </div>
                 <div className="text-[10px] text-[#A8A096] mt-0.5 whitespace-nowrap">
                   {t.footer.technologies}
@@ -379,7 +379,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
               </div>
               <div>
                 <div className="text-base sm:text-lg font-extrabold text-white leading-none">
-                  {siteMetadata.footerStats?.[2]?.value || '∞'}
+                  {siteMetadata.footerStats?.[2]?.value || '2'}
                 </div>
                 <div className="text-[10px] text-[#A8A096] mt-0.5 whitespace-nowrap">
                   {t.footer.alwaysLearning}

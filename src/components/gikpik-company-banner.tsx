@@ -273,9 +273,9 @@ export const GiKPiKCompanyBanner: React.FC<GiKPiKCompanyBannerProps> = ({
     setActiveTabId(company === 'buildiot' ? BUILDIOT_SOLUTIONS[0].id : GIKPIK_SOLUTIONS[0].id);
   };
 
-  const gikpikBaseUrl = 'https://rakibulx33.github.io/gikpik/bn/';
-  const gikpikContactUrl = 'https://rakibulx33.github.io/gikpik/bn/#contact';
-  const gikpikEnglishUrl = 'https://rakibulx33.github.io/gikpik/';
+  const gikpikBaseUrl = 'https://gikpik.tech/bn/';
+  const gikpikContactUrl = 'https://gikpik.tech/#contact';
+  const gikpikEnglishUrl = 'https://gikpik.tech/';
   const buildIotUrl = 'https://buildiotbd.com/';
 
   const marqueeItems = language === 'bn' ? MARQUEE_ITEMS_BN : MARQUEE_ITEMS_EN;
@@ -346,8 +346,8 @@ export const GiKPiKCompanyBanner: React.FC<GiKPiKCompanyBannerProps> = ({
 
           <p className="text-xs sm:text-[13px] text-[#B8AFA6] leading-relaxed">
             {language === 'bn'
-              ? 'এস.এম. তোহার নেতৃত্বে আমাদের দুটি প্রতিষ্ঠান পরিচালিত হয়—কাস্টম ওয়েব অ্যাপ, অটোমেশন ও ই-কমার্স সফটওয়্যারের জন্য GiKPiK.tech এবং সারা বাংলাদেশে ESP32, Arduino, সেন্সর ও রোবোটিক্স হার্ডওয়্যার সরবরাহের জন্য BuildIoT BD (buildiotbd.com)।'
-              : 'Alongside individual research and engineering, S.M. Toha leads two dedicated ventures: GiKPiK.tech for turnkey web apps, AI workflow automation & custom software, and BuildIoT BD (buildiotbd.com) for ESP32, Arduino, sensors, and IoT hardware across all 64 districts in Bangladesh.'}
+              ? 'এস.এম. তোহা GiKPiK-এর চিফ ফিনান্সিয়াল অফিসার (CFO) এবং BuildIoTBD-এর চিফ টেকনোলজি অফিসার (CTO) হিসেবে দুটি প্রতিষ্ঠানে কাজ করছেন—কাস্টম ওয়েব ও অটোমেশন সফটওয়্যারে GiKPiK.tech এবং ইলেকট্রনিক্স ও আইওটি হার্ডওয়্যারে BuildIoTBD (buildiotbd.com)।'
+              : 'S.M. Toha serves as Chief Financial Officer (CFO) at GiKPiK (software, web & automation studio at gikpik.tech) and Chief Technology Officer (CTO) at BuildIoTBD (electronics, IoT boards & sensors store at buildiotbd.com).'}
           </p>
 
           {/* Side-by-Side Twin Company Cards: GiKPiK.tech | BuildIoT BD */}

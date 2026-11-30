@@ -8,10 +8,13 @@ import {
   INTRO_STAGES,
   INTRO_SEEN_SESSION_KEY,
   INTRO_TOTAL_DURATION_MS,
+  LIVING_ASCII_SCRAMBLE_POOL,
   resolveIntroStageAtTime,
   computeCascadeLetterTransforms,
   generateProceduralPortraitParticles,
   isTohaPortraitForegroundPixel,
+  mapBrightnessToAsciiGlyph,
+  getAsciiShimmerPair,
   PortraitParticlePoint,
 } from '../lib/preloader-choreography';
 
@@ -20,9 +23,9 @@ interface OpeningPreloaderProps {
 }
 
 /**
- * Samples S.M. Toha's actual portrait into a high-definition point-cloud of particles,
- * cleanly stripping away the decorative beige background circle and mapping his hair curls,
- * forehead, eyebrows, eyes, nose, beard, white shirt collar, tie, and suit shoulders into particles.
+ * Samples S.M. Toha's actual portrait into a monochrome "Living ASCII Portrait" character matrix,
+ * stripping away the decorative beige background circle and mapping his curly hair, face features,
+ * beard, white shirt collar, tie, and suit lapels into crisp monospace ASCII glyphs.
  */
 function sampleImageToParticles(
   img: HTMLImageElement,
@@ -30,8 +33,8 @@ function sampleImageToParticles(
   canvasHeight: number
 ): PortraitParticlePoint[] {
   const offscreen = document.createElement('canvas');
-  const sampleW = 290;
-  const sampleH = 336;
+  const sampleW = 264;
+  const sampleH = 304;
   offscreen.width = sampleW;
   offscreen.height = sampleH;
   const ctx = offscreen.getContext('2d');
@@ -64,12 +67,15 @@ function sampleImageToParticles(
   const data = imageData.data;
   const portraitPoints: PortraitParticlePoint[] = [];
 
-  // Position S.M. Toha's particle portrait prominently in the upper-center spotlight
-  // so his face, hair, beard, and collar rise clearly above the PORTFOLIO wordmark.
-  const targetPortraitHeight = Math.min(canvasHeight * 0.84, 650);
+  // Position S.M. Toha's Living ASCII portrait prominently in the upper-center spotlight
+  const targetPortraitHeight = Math.min(canvasHeight * 0.85, 650);
   const targetPortraitWidth = targetPortraitHeight * (sampleW / sampleH);
   const offsetX = (canvasWidth - targetPortraitWidth) * 0.5;
-  const offsetY = Math.max(18, canvasHeight * 0.45 - targetPortraitHeight * 0.52);
+  const offsetY = Math.max(16, canvasHeight * 0.44 - targetPortraitHeight * 0.52);
+
+  const step = 4;
+  const cols = Math.floor(sampleW / step);
+  const cellFontSize = Math.max(7.2, Math.min(10.5, (targetPortraitHeight / (sampleH / step)) * 1.12));
 
   let seed = 17;
   const pseudoRand = () => {
@@ -86,8 +92,8 @@ function sampleImageToParticles(
     return (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
   };
 
-  for (let y = 0; y < sampleH; y += 2) {
-    for (let x = 0; x < sampleW; x += 2) {
+  for (let y = 0; y < sampleH; y += step) {
+    for (let x = 0; x < sampleW; x += step) {
       const idx = (y * sampleW + x) * 4;
       const r = data[idx];
       const g = data[idx + 1];
@@ -102,17 +108,17 @@ function sampleImageToParticles(
       }
 
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      const lumRight = getLum(x + 2, y);
-      const lumLeft = getLum(x - 2, y);
-      const lumDown = getLum(x, y + 2);
-      const lumUp = getLum(x, y - 2);
+      const lumRight = getLum(x + step, y);
+      const lumLeft = getLum(x - step, y);
+      const lumDown = getLum(x, y + step);
+      const lumUp = getLum(x, y - step);
 
       const edgeStrength = Math.min(
         1,
-        (Math.abs(lumRight - lumLeft) + Math.abs(lumDown - lumUp)) * 2.8
+        (Math.abs(lumRight - lumLeft) + Math.abs(lumDown - lumUp)) * 3.0
       );
 
-      // Local unsharp contrast (difference from 4-neighbor average)
+      // Local unsharp contrast (difference from 4-neighbor average) for razor-sharp eyes, nose, lips
       const neighborMean = (lumRight + lumLeft + lumDown + lumUp) * 0.25;
       const localDetail = lum - neighborMean;
 
@@ -126,87 +132,82 @@ function sampleImageToParticles(
         r - b < 38;
 
       let pointAlpha = 0.5;
-      let radius = 1.05;
-      let pr = 242;
-      let pg = 238;
-      let pb = 232;
-      let keepProb = 0.94;
+      let asciiDensity = 0.5;
+      let keepProb = 0.96;
+      const pr = 255;
+      const pg = 255;
+      const pb = 255;
 
       if (inShirtCollar) {
         // Crisp white dress-shirt V-collar framing the tie
-        pointAlpha = Math.min(0.98, 0.80 + lum * 0.20);
-        radius = 1.22;
-        pr = 248;
-        pg = 250;
-        pb = 255;
-        keepProb = 0.98;
-      } else if (inInnerFace && lum > 0.26) {
-        // S.M. Toha's face skin, nose bridge, cheeks, forehead, lips, and eye sclera
+        const collarContrast = Math.min(1, 0.72 + lum * 0.28 + localDetail * 1.2);
+        pointAlpha = Math.min(1, 0.80 + lum * 0.20);
+        asciiDensity = collarContrast;
+        keepProb = 0.99;
+      } else if (inInnerFace && lum > 0.24) {
+        // High-contrast monochrome facial shading (forehead, nose bridge, cheeks, lips, eye sclera)
         const skinContrast = Math.max(
           0,
-          Math.min(1, (lum - 0.24) / 0.58 + localDetail * 2.2)
+          Math.min(1, (lum - 0.22) / 0.58 + localDetail * 2.5)
         );
-        pointAlpha = 0.30 + Math.pow(skinContrast, 1.08) * 0.68;
-        radius = 0.94 + skinContrast * 0.46;
-        pr = Math.round(Math.min(255, r * 0.65 + 252 * 0.35));
-        pg = Math.round(Math.min(255, g * 0.65 + 240 * 0.35));
-        pb = Math.round(Math.min(255, b * 0.65 + 225 * 0.35));
+        pointAlpha = 0.24 + Math.pow(skinContrast, 1.12) * 0.76;
+        asciiDensity = Math.max(0.08, Math.min(1, skinContrast * 1.06));
         keepProb = 1.0;
       } else if (cv < 0.63) {
-        // Unified smooth transition for all dark head features: eyebrows, eyes, mustache, beard, and curly hair
-        // Core facial features (faceDist < 0.72: eyebrows, pupils, nostrils, mustache) stay dark for contrast,
-        // while smoothly blending outward into luminous silver-bronze hair curls & beard silhouette!
+        // Curly hair, eyebrows, eyes, mustache, and beard contour in monochrome silver-white ASCII
         const outerRatio = Math.max(0, Math.min(1, (faceDist - 0.68) / 0.45));
-        const sheen = Math.min(1, lum * 2.5 + edgeStrength * 2.8);
+        const sheen = Math.min(1, lum * 2.65 + edgeStrength * 3.2);
 
-        const innerAlpha = Math.max(0.08, Math.min(0.32, 0.06 + lum * 0.9));
-        const outerAlpha = 0.20 + sheen * 0.56;
+        const innerAlpha = Math.max(0.07, Math.min(0.28, 0.05 + lum * 0.82));
+        const outerAlpha = 0.18 + sheen * 0.70;
 
         pointAlpha = innerAlpha * (1 - outerRatio) + outerAlpha * outerRatio;
-        radius = (0.84 + sheen * 0.12) * (1 - outerRatio) + (0.94 + sheen * 0.36) * outerRatio;
-
-        pr = Math.round(135 * (1 - outerRatio) + 216 * outerRatio);
-        pg = Math.round(126 * (1 - outerRatio) + 208 * outerRatio);
-        pb = Math.round(120 * (1 - outerRatio) + 198 * outerRatio);
-        keepProb = 0.84 + outerRatio * 0.06;
+        asciiDensity = Math.max(0.05, Math.min(0.92, sheen * (0.35 + outerRatio * 0.65)));
+        keepProb = 0.88 + outerRatio * 0.08;
       } else {
-        // Black suit shoulders, lapels, and necktie
+        // Suit shoulders, lapels, and necktie with dissolving lower matrix edge
         const isTie = Math.abs(cu - 0.512) < 0.044 && cv >= 0.58 && cv <= 0.94;
         const isLapelOrShoulderRim =
           edgeStrength > 0.055 ||
           Math.abs(Math.abs(cu - 0.512) - (cv - 0.52) * 0.34) < 0.022;
-        const bottomFade = cv > 0.84 ? Math.max(0.08, 1 - (cv - 0.84) / 0.16) : 1;
+        const bottomFade = cv > 0.82 ? Math.max(0.06, 1 - (cv - 0.82) / 0.18) : 1;
         const suitIntensity = Math.min(
           1,
-          lum * 2.4 + edgeStrength * 3.4 + (isTie ? 0.22 : 0) + (isLapelOrShoulderRim ? 0.26 : 0)
+          lum * 2.5 + edgeStrength * 3.6 + (isTie ? 0.25 : 0) + (isLapelOrShoulderRim ? 0.30 : 0)
         );
 
-        pointAlpha = (0.16 + suitIntensity * 0.54) * bottomFade;
-        radius = (isLapelOrShoulderRim || isTie ? 1.08 : 0.90) * Math.max(0.75, bottomFade);
-        pr = 210;
-        pg = 215;
-        pb = 225;
-        keepProb = isLapelOrShoulderRim || isTie ? 0.90 : 0.68;
+        pointAlpha = (0.14 + suitIntensity * 0.62) * bottomFade;
+        asciiDensity = Math.max(0.05, Math.min(0.85, suitIntensity * bottomFade));
+        keepProb = (isLapelOrShoulderRim || isTie ? 0.94 : 0.72) * Math.max(0.45, bottomFade);
       }
 
       if (pseudoRand() > keepProb) continue;
 
-      const jitterX = (pseudoRand() - 0.5) * 0.75;
-      const jitterY = (pseudoRand() - 0.5) * 0.75;
-      const targetX = offsetX + cu * targetPortraitWidth + jitterX;
-      const targetY = offsetY + cv * targetPortraitHeight + jitterY;
+      // Snap cleanly to the monospace grid (no random jitter so columns & rows align crisply!)
+      const gridCol = Math.round(x / step);
+      const gridRow = Math.round(y / step);
+      const targetX = offsetX + (gridCol / cols) * targetPortraitWidth;
+      const targetY = offsetY + ((gridRow * step) / sampleH) * targetPortraitHeight;
+
+      const scatterX = targetX + (pseudoRand() - 0.5) * 34;
+      const scatterY = targetY + (0.25 + pseudoRand() * 0.75) * canvasHeight * 0.42;
 
       portraitPoints.push({
         targetX,
         targetY,
-        scatterX: pseudoRand() * canvasWidth,
-        scatterY: pseudoRand() * canvasHeight,
-        radius,
+        scatterX,
+        scatterY,
+        radius: 1.1,
         alpha: pointAlpha,
         isPortraitPoint: true,
         r: pr,
         g: pg,
         b: pb,
+        char: mapBrightnessToAsciiGlyph(asciiDensity),
+        altChars: getAsciiShimmerPair(asciiDensity),
+        fontSize: cellFontSize,
+        shimmerSeed: pseudoRand() * Math.PI * 2,
+        revealDelay: (1 - cv) * 0.28 + pseudoRand() * 0.24,
       });
     }
   }
@@ -215,21 +216,36 @@ function sampleImageToParticles(
     return generateProceduralPortraitParticles(canvasWidth, canvasHeight);
   }
 
-  // Add ambient cosmic starfield dots across the entire screen (matching 00:04 - 00:06)
-  for (let i = 0; i < 360; i++) {
-    const sx = pseudoRand() * canvasWidth;
-    const sy = pseudoRand() * canvasHeight;
+  // Add ambient floating ASCII matrix wisps around the portrait and across the dark backdrop
+  for (let i = 0; i < 240; i++) {
+    const nearSilhouette = i < 120;
+    const sx = nearSilhouette
+      ? offsetX - 60 + pseudoRand() * (targetPortraitWidth + 120)
+      : pseudoRand() * canvasWidth;
+    const sy = nearSilhouette
+      ? offsetY - 30 + pseudoRand() * (targetPortraitHeight + 60)
+      : pseudoRand() * canvasHeight;
+    const wispIdx = Math.floor(pseudoRand() * LIVING_ASCII_SCRAMBLE_POOL.length);
+
     portraitPoints.push({
       targetX: sx,
       targetY: sy,
-      scatterX: pseudoRand() * canvasWidth,
-      scatterY: pseudoRand() * canvasHeight,
-      radius: 0.75 + pseudoRand() * 1.15,
-      alpha: 0.22 + pseudoRand() * 0.65,
+      scatterX: sx,
+      scatterY: sy + 50 + pseudoRand() * 90,
+      radius: 0.9,
+      alpha: nearSilhouette ? 0.14 + pseudoRand() * 0.34 : 0.08 + pseudoRand() * 0.24,
       isPortraitPoint: false,
-      r: 242,
-      g: 240,
-      b: 236,
+      r: 232,
+      g: 235,
+      b: 240,
+      char: LIVING_ASCII_SCRAMBLE_POOL[wispIdx],
+      altChars: [
+        LIVING_ASCII_SCRAMBLE_POOL[(wispIdx + 3) % LIVING_ASCII_SCRAMBLE_POOL.length],
+        LIVING_ASCII_SCRAMBLE_POOL[(wispIdx + 7) % LIVING_ASCII_SCRAMBLE_POOL.length],
+      ],
+      fontSize: Math.max(7.5, cellFontSize * 0.92),
+      shimmerSeed: pseudoRand() * Math.PI * 2,
+      revealDelay: pseudoRand() * 0.45,
     });
   }
 
@@ -362,7 +378,7 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
     return () => window.cancelAnimationFrame(rafId);
   }, [isVisible, prefersReducedMotion, onComplete, runNonce, markIntroSeen]);
 
-  // Render the starfield burst & S.M. Toha point-cloud portrait on the HTML5 canvas
+  // Render the Living ASCII Portrait & floating matrix wisps on the HTML5 canvas
   useEffect(() => {
     if (!isVisible) return;
     const canvas = canvasRef.current;
@@ -384,47 +400,73 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
 
     ctx.clearRect(0, 0, width, height);
 
-    // Particles start bursting at 2550ms and converge into S.M. Toha's portrait during particle-portrait
+    // Living ASCII matrix starts streaming at 2550ms and locks/breathes through 5600ms
     if (elapsedMs < 2550) return;
 
-    const burstRatio = Math.max(0, Math.min(1, (elapsedMs - 2550) / 420));
-    const convergeRaw = Math.max(0, Math.min(1, (elapsedMs - 2920) / 980));
-    // Smooth cubic ease-out for particle convergence into portrait
-    const convergeEased = 1 - Math.pow(1 - convergeRaw, 3);
-
-    const cx = width * 0.5;
-    const cy = height * 0.45;
+    const burstRatio = Math.max(0, Math.min(1, (elapsedMs - 2550) / 400));
     const pts = particlesRef.current;
+    const baseFontSize = pts[0]?.fontSize || 9.2;
+    const shimmerStep = Math.floor(elapsedMs / 110);
+
+    ctx.font = `700 ${baseFontSize.toFixed(1)}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
 
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
+      const delay = p.revealDelay ?? 0;
+      const cellRaw = Math.max(0, Math.min(1, (elapsedMs - (2800 + delay * 950)) / 920));
+      const cellEased = 1 - Math.pow(1 - cellRaw, 3);
+
       let drawX: number;
       let drawY: number;
       let alpha: number;
+      let glyph = p.char || '@';
 
       if (p.isPortraitPoint) {
-        // Phase A: Expand from center into scattered starfield, Phase B: Converge into S.M. Toha's portrait
-        const starX = cx + (p.scatterX - cx) * burstRatio;
-        const starY = cy + (p.scatterY - cy) * burstRatio;
-        drawX = starX + (p.targetX - starX) * convergeEased;
-        drawY = starY + (p.targetY - starY) * convergeEased;
-        alpha = p.alpha * Math.min(1, burstRatio * 1.3);
+        // Matrix vertical stream convergence into the crisp monospace portrait grid
+        const startX = p.scatterX;
+        const startY = p.scatterY;
+        drawX = startX + (p.targetX - startX) * cellEased;
+        drawY = startY + (p.targetY - startY) * cellEased;
+
+        const wave = Math.sin(p.targetY * 0.024 - elapsedMs * 0.0045 + (p.shimmerSeed || 0));
+        const livingPulse = cellEased > 0.9 ? 0.88 + 0.12 * wave : 1;
+        alpha = p.alpha * Math.min(1, burstRatio * 1.25) * (0.3 + 0.7 * cellEased) * livingPulse;
+
+        if (cellRaw < 0.92) {
+          // Rapidly decode through ASCII scramble pool while falling/rising into place
+          const scrambleIdx =
+            (i + shimmerStep * 3) % LIVING_ASCII_SCRAMBLE_POOL.length;
+          glyph = LIVING_ASCII_SCRAMBLE_POOL[scrambleIdx];
+        } else if (p.altChars && p.altChars.length > 0) {
+          // Subtle living character flicker (~7% of cells shimmer at each beat)
+          const flickerHash = Math.abs(Math.sin((i + 1) * 19.31 + shimmerStep * 7.13));
+          if (flickerHash > 0.93) {
+            glyph = p.altChars[shimmerStep % p.altChars.length];
+          }
+        }
       } else {
-        // Ambient cosmic starfield particles
-        drawX = cx + (p.scatterX - cx) * Math.min(1, burstRatio * 1.15);
-        drawY = cy + (p.scatterY - cy) * Math.min(1, burstRatio * 1.15);
-        const twinkle = 0.75 + 0.25 * Math.sin(elapsedMs * 0.006 + i);
+        // Ambient floating ASCII matrix wisps around the portrait silhouette
+        const driftY = ((elapsedMs * 0.015 + i * 7) % 36) - 18;
+        drawX = p.targetX + Math.sin(elapsedMs * 0.0018 + i) * 4;
+        drawY = p.targetY - driftY * 0.45;
+        const twinkle = 0.55 + 0.45 * Math.sin(elapsedMs * 0.005 + (p.shimmerSeed || i));
         alpha = p.alpha * burstRatio * twinkle;
+
+        if (p.altChars && p.altChars.length > 0 && (shimmerStep + i) % 11 === 0) {
+          glyph = p.altChars[shimmerStep % p.altChars.length];
+        }
       }
 
-      const pr = p.r ?? 242;
-      const pg = p.g ?? 240;
-      const pb = p.b ?? 236;
+      if (alpha < 0.04) continue;
 
-      ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${alpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(drawX, drawY, p.radius, 0, Math.PI * 2);
-      ctx.fill();
+      const pr = p.r ?? 255;
+      const pg = p.g ?? 255;
+      const pb = p.b ?? 255;
+
+      ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${Math.min(1, alpha).toFixed(3)})`;
+      ctx.fillText(glyph, drawX, drawY);
     }
   }, [isVisible, elapsedMs, portraitSampleReady]);
 
@@ -713,7 +755,9 @@ export const OpeningPreloader: React.FC<OpeningPreloaderProps> = ({ onComplete }
                 >
                   <div className="text-xs sm:text-base md:text-lg tracking-tight">
                     <span className="font-extrabold text-white">
-                      {language === 'bn' ? 'সিএফও, GiKPiK' : 'CFO, GiKPiK'}
+                      {language === 'bn'
+                        ? 'সিএফও, GiKPiK · সিটিও, BuildIoTBD'
+                        : 'CFO, GiKPiK · CTO, BuildIoTBD'}
                     </span>{' '}
                     <span className="font-normal text-[#A3A3A3]">
                       {language === 'bn'
@@ -781,7 +825,7 @@ function INTRO_STAGES_LABEL(stage: IntroStageId, language: 'en' | 'bn'): string 
     case 'morph-portfolio':
       return '03 / PORTFOLIO LOCKUP';
     case 'particle-portrait':
-      return '04 / PARTICLE PORTRAIT';
+      return '04 / LIVING ASCII PORTRAIT';
     case 'revealing':
       return '05 / LAUNCHING';
   }

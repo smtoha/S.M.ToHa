@@ -5,6 +5,8 @@ import {
   computeCascadeLetterTransforms,
   generateProceduralPortraitParticles,
   isTohaPortraitForegroundPixel,
+  mapBrightnessToAsciiGlyph,
+  getAsciiShimmerPair,
   INTRO_TOTAL_DURATION_MS,
 } from './preloader-choreography';
 
@@ -53,4 +55,13 @@ test('isTohaPortraitForegroundPixel keeps S.M. Toha portrait features and remove
   assert.equal(isTohaPortraitForegroundPixel(0.48, 0.15, 22, 20, 21, 255), true);
   // S.M. Toha's white shirt collar (cu=0.46, cv=0.66, rgb=242,243,248)
   assert.equal(isTohaPortraitForegroundPixel(0.46, 0.66, 242, 243, 248, 255), true);
+});
+
+test('mapBrightnessToAsciiGlyph and getAsciiShimmerPair map luminance to living ASCII glyphs', () => {
+  assert.equal(mapBrightnessToAsciiGlyph(0), '.');
+  assert.equal(mapBrightnessToAsciiGlyph(1), '@');
+  const midGlyph = mapBrightnessToAsciiGlyph(0.5);
+  assert.equal(midGlyph.length, 1);
+  const shimmerPair = getAsciiShimmerPair(0.5);
+  assert.equal(shimmerPair.length, 2);
 });

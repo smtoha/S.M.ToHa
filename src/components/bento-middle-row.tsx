@@ -75,7 +75,18 @@ export const BentoMiddleRow: React.FC = () => {
                     </h3>
                     {organization && (
                       <p className="text-[11.5px] font-semibold text-[#5C554E] dark:text-[#C8BEB3] mt-0.5">
-                        {organization}
+                        {item.organizationUrl ? (
+                          <a
+                            href={item.organizationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[#6E452F] dark:text-[#D89D70] hover:underline"
+                          >
+                            {organization}
+                          </a>
+                        ) : (
+                          organization
+                        )}
                       </p>
                     )}
                     <p className="text-[11px] text-[#6B635B] dark:text-[#A89F94] leading-[1.45] mt-0.5">

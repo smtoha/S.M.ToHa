@@ -17,6 +17,7 @@ import {
 import {
   type PortfolioAnalyticsState,
   type TelemetryEventType,
+  DEFAULT_ADMIN_PASSCODE,
   createInitialAnalyticsState,
   recordTelemetryEventToState,
 } from './src/lib/analytics-store.js';
@@ -137,20 +138,64 @@ function resolveGitHubUsername(raw: unknown): string {
   return isValidGitHubUsername(candidate) ? candidate : getDefaultGitHubUsername();
 }
 
+function timingSafeEqualString(aStr: string, bStr: string): boolean {
+  const a = Buffer.from(aStr);
+  const b = Buffer.from(bStr);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 /** Constant-time check of the x-admin-token header against ADMIN_TOKEN. */
 function hasValidAdminToken(req: express.Request): boolean {
   const expected = (process.env.ADMIN_TOKEN || '').trim();
   if (!expected) return false;
   const provided = String(req.headers['x-admin-token'] || '').trim();
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  return timingSafeEqualString(provided, expected);
+}
+
+function sanitizePublicSiteConfig(config: Record<string, unknown> | null): Record<string, unknown> | null {
+  if (!config || typeof config !== 'object') return config;
+  const copy = { ...config };
+  delete copy.adminPasscode;
+  return copy;
+}
+
+function createRateLimiter(maxRequests: number, windowMs: number): express.RequestHandler {
+  const buckets = new Map<string, { count: number; resetAt: number }>();
+  return (req, res, next) => {
+    const ip =
+      String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
+      req.socket.remoteAddress ||
+      'unknown';
+    const now = Date.now();
+    const entry = buckets.get(ip);
+    if (!entry || entry.resetAt <= now) {
+      buckets.set(ip, { count: 1, resetAt: now + windowMs });
+      next();
+      return;
+    }
+    entry.count += 1;
+    if (entry.count > maxRequests) {
+      res.status(429).json({ ok: false, error: 'Too many requests. Please try again shortly.' });
+      return;
+    }
+    next();
+  };
 }
 
 /** Create the Express app with all API routes (reused by both local dev/prod server and Vercel serverless). */
 export function createApiApp(): express.Express {
   const app = express();
   app.use(express.json({ limit: '5mb' }));
+
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
+  const publicWriteLimiter = createRateLimiter(25, 60_000);
+  const authVerifyLimiter = createRateLimiter(12, 60_000);
 
   const uploadsStaticDir = path.resolve(process.cwd(), 'public', 'uploads');
   try {
@@ -313,6 +358,7 @@ export function createApiApp(): express.Express {
   // API: Contact Form Delivery (backed by Supabase when configured, /tmp fallback locally)
   app.post(
     '/api/contact',
+    publicWriteLimiter,
     asyncRoute(async (req, res) => {
       const validation = validateContactInput(req.body || {});
       if (!validation.valid || !validation.sanitized) {
@@ -402,6 +448,7 @@ export function createApiApp(): express.Express {
 
   app.post(
     '/api/testimonials',
+    publicWriteLimiter,
     asyncRoute(async (req, res) => {
       const body = req.body || {};
       const clientName = String(body.clientName || '').trim();
@@ -436,6 +483,32 @@ export function createApiApp(): express.Express {
     })
   );
 
+  // API: Admin Passcode Verification (keeps passcode off public GET /api/site-config)
+  app.post(
+    '/api/admin/verify',
+    authVerifyLimiter,
+    asyncRoute(async (req, res) => {
+      const provided = String(req.body?.passcode || '').trim();
+      if (!provided) {
+        res.status(400).json({ ok: false, error: 'Passcode is required.' });
+        return;
+      }
+      const config = await getSiteConfig();
+      const configuredPasscode =
+        (process.env.ADMIN_PASSCODE || '').trim() ||
+        (typeof config?.adminPasscode === 'string' && config.adminPasscode.trim() !== '2026'
+          ? config.adminPasscode.trim()
+          : '') ||
+        DEFAULT_ADMIN_PASSCODE;
+
+      if (!timingSafeEqualString(provided, configuredPasscode)) {
+        res.status(401).json({ ok: false, error: 'Incorrect passcode.' });
+        return;
+      }
+      res.json({ ok: true });
+    })
+  );
+
   // API: Admin CMS Site Configuration Persistence
   app.get(
     '/api/site-config',
@@ -443,7 +516,7 @@ export function createApiApp(): express.Express {
       const config = await getSiteConfig();
       res.json({
         ok: true,
-        config,
+        config: sanitizePublicSiteConfig(config),
       });
     })
   );
@@ -456,10 +529,17 @@ export function createApiApp(): express.Express {
         res.status(400).json({ ok: false, error: 'Invalid site configuration payload' });
         return;
       }
-      const saved = await saveSiteConfig(incoming as Record<string, unknown>);
+      const payload = { ...(incoming as Record<string, unknown>) };
+      if (typeof payload.adminPasscode !== 'string' || !payload.adminPasscode.trim()) {
+        const existing = await getSiteConfig();
+        if (existing && typeof existing.adminPasscode === 'string' && existing.adminPasscode.trim()) {
+          payload.adminPasscode = existing.adminPasscode;
+        }
+      }
+      const saved = await saveSiteConfig(payload);
       res.json({
         ok: true,
-        config: saved,
+        config: sanitizePublicSiteConfig(saved),
       });
     })
   );
@@ -735,6 +815,7 @@ export function createApiApp(): express.Express {
   // API: Multi-turn AI Assistant (Groq primary -> Gemini fallback -> curated guide)
   app.post(
     '/api/assistant/chat',
+    publicWriteLimiter,
     asyncRoute(async (req, res) => {
       const rawMessage = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
       const mode: AssistantModelMode =

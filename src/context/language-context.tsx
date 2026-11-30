@@ -229,20 +229,20 @@ export const translations: Record<LanguageCode, Translations> = {
       availableMobile: 'Available for opportunities — Get in touch',
     },
     hero: {
-      eyebrow: 'CFO, GIKPIK  ·  FULL-STACK DEVELOPER  ·  RESEARCHER',
+      eyebrow: 'CFO, GIKPIK  ·  CTO, BUILDIOTBD  ·  FULL-STACK, AI & IOT DEVELOPER',
       intro:
-        'I build modern web applications, AI solutions and IoT systems that solve real-world problems.',
+        'Computer Science & Engineering student at Daffodil International University building full-stack web applications, AI workflows, and ESP32 IoT systems.',
       viewWork: 'View My Work',
       downloadCv: 'Download CV',
-      valueEyebrow: 'ENGINEERING  ·  AI  ·  IOT',
-      valueHeadlinePrefix: 'Turning ideas into impactful',
-      valueHeadlineAccent: 'solutions.',
+      valueEyebrow: 'SOFTWARE  ·  AI  ·  IOT  ·  LEADERSHIP',
+      valueHeadlinePrefix: 'Building practical',
+      valueHeadlineAccent: 'systems.',
       valueSupporting:
-        'Focused on web development, automation, IoT and artificial intelligence to solve real-world problems and create meaningful impact.',
+        'Working across full-stack web development, AI automation, embedded IoT hardware, financial operations at GiKPiK, and technical leadership at BuildIoTBD.',
       stats: {
-        projects: 'Projects',
-        technologies: 'Technologies',
-        yearsLearning: 'Years Learning',
+        projects: 'Live Deployments',
+        technologies: 'Core Technologies',
+        yearsLearning: 'Leadership Roles',
       },
     },
     projectsSection: {
@@ -282,30 +282,44 @@ export const translations: Record<LanguageCode, Translations> = {
       aboutHeading: 'About S.M. Toha & Engineering Principles',
       closeBtn: 'Close',
       aboutCopy:
-        'I’m a Computer Science and Engineering student at Daffodil International University, interested in building practical digital products across web development, AI, automation, and IoT. I enjoy turning problems into useful systems and learning through hands-on projects.',
+        'I am S.M. Toha, an undergraduate Computer Science and Engineering student at Daffodil International University (DIU), Bangladesh. Alongside my academic work and applied R&D, I serve as Chief Financial Officer (CFO) at GiKPiK and Chief Technology Officer (CTO) at BuildIoTBD—bridging full-stack software engineering, AI workflows, ESP32 IoT systems, and financial & technical operations.',
       whatIBuildTitle: 'What I Build',
       toolkitTitle: 'Technical Toolkit',
       viewAll: 'View all',
       showCore: 'Show core (12)',
       experienceItems: {
+        'gikpik-cfo': {
+          period: 'Current',
+          role: 'Chief Financial Officer (CFO)',
+          organization: 'GiKPiK',
+          description:
+            'Oversees budgeting, project pricing, and financial planning at GiKPiK, while also contributing to website and UI development.',
+        },
+        'buildiot-cto': {
+          period: 'Current',
+          role: 'Chief Technology Officer (CTO)',
+          organization: 'BuildIoTBD',
+          description:
+            'Leads technical direction and platform strategy for BuildIoTBD, an electronics, IoT boards, and sensor store serving makers and labs in Bangladesh.',
+        },
         'cse-student': {
-          period: '2023 – Present',
-          role: 'CSE Student',
+          period: 'Current',
+          role: 'B.Sc. in Computer Science & Engineering',
           organization: 'Daffodil International University',
           description:
-            'Focused on software engineering, AI, IoT and real-world projects.',
+            'Undergraduate CSE student focusing on software engineering, compiler design, artificial intelligence, and embedded IoT systems.',
         },
         'freelance-dev': {
-          period: '2022 – Present',
-          role: 'Freelance Developer',
+          period: 'Ongoing',
+          role: 'Full-Stack & Automation Developer',
           description:
-            'Building web apps, automation tools and custom solutions for local and international clients.',
+            'Building web applications, workflow automation tools, and custom software solutions.',
         },
         'research-projects': {
-          period: '2021 – Present',
-          role: 'Research & Personal Projects',
+          period: 'Ongoing',
+          role: 'Applied Research & Systems Projects',
           description:
-            'IoT systems, AI tools, compilers and automation projects.',
+            'Exploring Non-Intrusive Load Monitoring (NILM), smart agricultural IoT, computer vision, and ESP32 hardware-software systems.',
         },
       },
       services: {
@@ -412,9 +426,9 @@ export const translations: Record<LanguageCode, Translations> = {
       supporting:
         "I'm always open to discussing new opportunities, interesting ideas or potential collaborations.",
       sendEmailBtn: 'Send an Email',
-      projectsCompleted: 'Projects Completed',
-      technologies: 'Technologies',
-      alwaysLearning: 'Always Learning',
+      projectsCompleted: 'Live Deployments',
+      technologies: 'Core Technologies',
+      alwaysLearning: 'CFO & CTO Roles',
       resumePdf: 'Resume PDF',
       backToTop: 'Back to top',
       floatingContact: 'Contact',
@@ -448,16 +462,16 @@ export const translations: Record<LanguageCode, Translations> = {
         eyebrow: '02  ·  BIOGRAPHY & ENGINEERING PHILOSOPHY',
         title: 'About S.M. Toha',
         subtitle:
-          'Computer Science & Engineering student, full-stack software builder, and applied AI & IoT researcher.',
-        bioHeading: 'Engineering Systems That Bridge Software, AI & Hardware',
+          'CSE undergraduate at Daffodil International University, CFO at GiKPiK, CTO at BuildIoTBD, and full-stack / AI & IoT developer.',
+        bioHeading: 'Software Engineering, Applied AI, IoT & Technical Operations',
         bioExtended:
-          'Beyond building clean web interfaces, my work focuses on end-to-end systems engineering—from architecting multi-vendor e-commerce marketplaces and bilingual document automation engines in TypeScript & Python to soldering ESP32 sensor nodes for real-time power telemetry and non-intrusive load monitoring.',
+          'Alongside undergraduate Computer Science & Engineering studies at Daffodil International University, I balance hands-on software engineering with operational and technical leadership—managing financial planning and web UI work as CFO at GiKPiK, and guiding platform technology as CTO at BuildIoTBD.',
         locationLabel: 'Location',
         locationValue: 'Dhaka, Bangladesh',
-        affiliationLabel: 'University',
-        affiliationValue: 'Daffodil International University (B.Sc. in CSE)',
+        affiliationLabel: 'University & Roles',
+        affiliationValue: 'DIU (B.Sc. in CSE) · CFO, GiKPiK · CTO, BuildIoTBD',
         focusLabel: 'Core Focus',
-        focusValue: 'Full-Stack Web · Applied AI · ESP32 IoT · Compilers',
+        focusValue: 'Full-Stack Web · AI · IoT · Technical & Financial Leadership',
         principlesHeading: 'Core Engineering Principles',
         deliverablesLabel: 'Key Deliverables',
         allSkillsHeading: 'Complete Categorized Technical Toolkit (18 Technologies)',
@@ -482,20 +496,27 @@ export const translations: Record<LanguageCode, Translations> = {
         workflowSubtitle:
           'How I take a project from initial problem statement to tested, production-ready software or hardware.',
         highlights: {
+          'gikpik-cfo': [
+            'Oversees financial planning, project budgeting, and pricing for client work at GiKPiK.',
+            'Contributes to website and UI development alongside the GiKPiK engineering team.',
+          ],
+          'buildiot-cto': [
+            'Guides technical direction and platform strategy for BuildIoTBD (buildiotbd.com).',
+            'Collaborates with the engineering team on IoT hardware storefront operations and developer-focused tooling.',
+          ],
           'cse-student': [
-            'Core coursework in Data Structures & Algorithms, Compiler Design, Operating Systems, Database Management Systems, and Microprocessors.',
-            'Leading undergraduate research on Non-Intrusive Load Monitoring (NILM) and smart agricultural telemetry.',
-            'Building projects such as BongoScript, a Bangla-keyword programming language, and the Synapse study portal.',
+            'Undergraduate coursework in Data Structures & Algorithms, Compiler Design, Operating Systems, Database Systems, and Microprocessors.',
+            'Applied research exploration in Non-Intrusive Load Monitoring (NILM), smart agriculture, and computer vision.',
+            'Built academic projects including BongoScript (Compiler Design team build) and Synapse.',
           ],
           'freelance-dev': [
-            'Architected multi-vendor e-commerce platforms with district-wise courier logistics and role-based merchant dashboards.',
-            'Built automated bilingual (Bengali + English) PDF generation and procurement tender packaging workflows.',
-            'Delivered responsive React, Next.js, Laravel, and Node.js applications with clean REST APIs and database schemas.',
+            'Built web applications and workflow automation tools using React, TypeScript, Node.js, and Python.',
+            'Explored e-commerce storefront architecture, bilingual interfaces, and REST API backends.',
           ],
           'research-projects': [
-            'Designed ESP32 current and voltage sensing hardware nodes streaming real-time MQTT/WebSocket telemetry.',
-            'Contributed to Mira Robo, a voice-controlled ESP32-S3 desk robot built for a university robotics competition.',
-            'Built BongoScript, a Bangla-keyword language that compiles to C through a Flex lexer and Bison parser.',
+            'Working on ESP32-based energy monitoring prototypes and NILM disaggregation concepts.',
+            'Team member on Mira Robo, an ESP32-S3 voice-controlled desktop AI companion robot prototype.',
+            'Collaborated on BongoScript, a Bangla-keyword language compiling to C via Flex and Bison.',
           ],
         },
         workflowSteps: [
@@ -568,20 +589,20 @@ export const translations: Record<LanguageCode, Translations> = {
       availableMobile: 'নতুন কাজের জন্য প্রস্তুত — যোগাযোগ করুন',
     },
     hero: {
-      eyebrow: 'সিএসই শিক্ষার্থী  ·  ডেভেলপার  ·  গবেষক',
+      eyebrow: 'সিএফও, GiKPiK  ·  সিটিও, BuildIoTBD  ·  ফুল-স্ট্যাক, এআই ও আইওটি ডেভেলপার',
       intro:
-        'বাস্তব জীবনের সমস্যা সমাধানে আমি আধুনিক ওয়েব অ্যাপ্লিকেশন, এআই সলিউশন এবং আইওটি সিস্টেম তৈরি করি।',
+        'ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটির সিএসই শিক্ষার্থী; ফুল-স্ট্যাক ওয়েব অ্যাপ্লিকেশন, এআই ওয়ার্কফ্লো এবং ESP32 আইওটি সিস্টেম নিয়ে কাজ করছি।',
       viewWork: 'আমার কাজ দেখুন',
       downloadCv: 'সিভি ডাউনলোড',
-      valueEyebrow: 'ইঞ্জিনিয়ারিং  ·  এআই  ·  আইওটি',
-      valueHeadlinePrefix: 'ধারণাকে রূপ দিই কার্যকর',
-      valueHeadlineAccent: 'সমাধানে।',
+      valueEyebrow: 'সফটওয়্যার  ·  এআই  ·  আইওটি  ·  নেতৃত্ব',
+      valueHeadlinePrefix: 'তৈরি করছি কার্যকর',
+      valueHeadlineAccent: 'সিস্টেম।',
       valueSupporting:
-        'বাস্তব সমস্যার সমাধান ও ইতিবাচক প্রভাব তৈরিতে ওয়েব ডেভেলপমেন্ট, অটোমেশন, আইওটি এবং কৃত্রিম বুদ্ধিমত্তা নিয়ে কাজ করছি।',
+        'ফুল-স্ট্যাক ওয়েব ডেভেলপমেন্ট, এআই অটোমেশন ও আইওটি সিস্টেমের পাশাপাশি GiKPiK-এ CFO এবং BuildIoTBD-তে CTO হিসেবে দায়িত্ব পালন করছি।',
       stats: {
-        projects: 'প্রজেক্ট',
-        technologies: 'প্রযুক্তি',
-        yearsLearning: 'বছরের শেখা',
+        projects: 'লাইভ প্রজেক্ট',
+        technologies: 'মূল প্রযুক্তি',
+        yearsLearning: 'নেতৃত্বের পদ',
       },
     },
     projectsSection: {
@@ -621,7 +642,7 @@ export const translations: Record<LanguageCode, Translations> = {
       aboutHeading: 'এস.এম. তোহা সম্পর্কে ও প্রকৌশল নীতিমালা',
       closeBtn: 'বন্ধ করুন',
       aboutCopy:
-        'আমি ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটির কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং (CSE) বিভাগের একজন শিক্ষার্থী। ওয়েব ডেভেলপমেন্ট, এআই, অটোমেশন এবং আইওটি-র সমন্বয়ে ব্যবহারিক ডিজিটাল পণ্য তৈরি করতে এবং হাতে-কলমে প্রজেক্টের মাধ্যমে নতুন প্রযুক্তি শিখতে ভালোবাসি।',
+        'আমি এস.এম. তোহা, ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটির (DIU) কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং (CSE) বিভাগের একজন শিক্ষার্থী। পড়াশোনা ও গবেষণার পাশাপাশি আমি GiKPiK-এর চিফ ফিনান্সিয়াল অফিসার (CFO) এবং BuildIoTBD-এর চিফ টেকনোলজি অফিসার (CTO) হিসেবে কাজ করছি।',
       whatIBuildTitle: 'আমি যা তৈরি করি',
       toolkitTitle: 'প্রযুক্তিগত দক্ষতা',
       viewAll: 'সব দেখুন',
@@ -632,26 +653,33 @@ export const translations: Record<LanguageCode, Translations> = {
           role: 'চিফ ফিনান্সিয়াল অফিসার (CFO)',
           organization: 'GiKPiK',
           description:
-            'GiKPiK-এ ক্লায়েন্ট প্রজেক্টের বাজেট, প্রাইসিং ও আর্থিক পরিকল্পনার নেতৃত্ব দিচ্ছি, পাশাপাশি ওয়েব ও UI ডেভেলপমেন্টে সরাসরি কাজ করছি।',
+            'GiKPiK-এ বাজেট, প্রজেক্ট প্রাইসিং ও আর্থিক পরিকল্পনা তত্ত্বাবধানের পাশাপাশি ওয়েবসাইট ও UI ডেভেলপমেন্টে কাজ করছি।',
+        },
+        'buildiot-cto': {
+          period: 'বর্তমান',
+          role: 'চিফ টেকনোলজি অফিসার (CTO)',
+          organization: 'BuildIoTBD',
+          description:
+            'বাংলাদেশের মেকার ও ল্যাবগুলোর জন্য ইলেকট্রনিক্স ও আইওটি স্টোর BuildIoTBD-এর প্রযুক্তিগত দিকনির্দেশনা ও প্ল্যাটফর্ম পরিচালনায় নেতৃত্ব দিচ্ছি।',
         },
         'cse-student': {
-          period: '২০২৩ – বর্তমান',
-          role: 'সিএসই শিক্ষার্থী',
+          period: 'বর্তমান',
+          role: 'বি.এসসি. ইন কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং',
           organization: 'ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি',
           description:
-            'সফটওয়্যার ইঞ্জিনিয়ারিং, এআই, আইওটি এবং বাস্তবমুখী প্রজেক্টে মনোনিবেশ।',
+            'সফটওয়্যার ইঞ্জিনিয়ারিং, কম্পাইলার ডিজাইন, কৃত্রিম বুদ্ধিমত্তা ও এমবেডেড আইওটি সিস্টেম নিয়ে অধ্যয়নরত।',
         },
         'freelance-dev': {
-          period: '২০২২ – বর্তমান',
-          role: 'ফ্রিল্যান্স ডেভেলপার',
+          period: 'চলমান',
+          role: 'ফুল-স্ট্যাক ও অটোমেশন ডেভেলপার',
           description:
-            'দেশি ও আন্তর্জাতিক ক্লায়েন্টদের জন্য ওয়েব অ্যাপ, অটোমেশন টুল এবং কাস্টম সলিউশন তৈরি।',
+            'ওয়েব অ্যাপ্লিকেশন, ওয়ার্কফ্লো অটোমেশন টুল এবং কাস্টম সফটওয়্যার সমাধান তৈরি।',
         },
         'research-projects': {
-          period: '২০২১ – বর্তমান',
-          role: 'গবেষণা ও ব্যক্তিগত প্রজেক্ট',
+          period: 'চলমান',
+          role: 'গবেষণা ও সিস্টেম প্রজেক্ট',
           description:
-            'আইওটি সিস্টেম, এআই টুলস, কম্পাইলার এবং অটোমেশন প্রজেক্ট।',
+            'NILM এনার্জি ডিসঅ্যাগ্রিগেশন, স্মার্ট কৃষি আইওটি, কম্পিউটার ভিশন এবং ESP32 সিস্টেম নিয়ে কাজ।',
         },
       },
       services: {
@@ -758,9 +786,9 @@ export const translations: Record<LanguageCode, Translations> = {
       supporting:
         'নতুন কাজের সুযোগ, চমৎকার কোনো আইডিয়া বা সম্ভাব্য সহযোগিতার বিষয়ে আলোচনা করতে আমি সবসময় আগ্রহী।',
       sendEmailBtn: 'ইমেইল পাঠান',
-      projectsCompleted: 'সম্পন্ন প্রজেক্ট',
-      technologies: 'প্রযুক্তি',
-      alwaysLearning: 'সর্বদা শিখছি',
+      projectsCompleted: 'লাইভ প্রজেক্ট',
+      technologies: 'মূল প্রযুক্তি',
+      alwaysLearning: 'CFO ও CTO পদ',
       resumePdf: 'রেজুমে পিডিএফ',
       backToTop: 'উপরে যান',
       floatingContact: 'যোগাযোগ',
@@ -794,16 +822,16 @@ export const translations: Record<LanguageCode, Translations> = {
         eyebrow: '০২  ·  পরিচিতি ও প্রকৌশল দর্শন',
         title: 'এস.এম. তোহা সম্পর্কে বিস্তারিত',
         subtitle:
-          'কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং শিক্ষার্থী, ফুল-স্ট্যাক ডেভেলপার এবং এআই ও আইওটি গবেষক।',
-        bioHeading: 'সফটওয়্যার, এআই এবং হার্ডওয়্যারের সমন্বয়ে কার্যকর সিস্টেম নির্মাণ',
+          'ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটির সিএসই শিক্ষার্থী, GiKPiK-এর CFO, BuildIoTBD-এর CTO এবং ফুল-স্ট্যাক, এআই ও আইওটি ডেভেলপার।',
+        bioHeading: 'সফটওয়্যার ইঞ্জিনিয়ারিং, এআই, আইওটি এবং প্রযুক্তিগত নেতৃত্ব',
         bioExtended:
-          'আধুনিক ওয়েব ইন্টারফেস তৈরির পাশাপাশি আমার কাজের মূল ক্ষেত্র হলো পূর্ণাঙ্গ সিস্টেম ইঞ্জিনিয়ারিং—মাল্টি-ভেন্ডর ই-কমার্স মার্কেটপ্লেস ও দ্বিভাষিক ডকুমেন্ট অটোমেশন ইঞ্জিন থেকে শুরু করে ESP32 মাইক্রোকন্ট্রোলার দিয়ে রিয়েল-টাইম এনার্জি মনিটরিং এবং ডিপ লার্নিং গবেষণা।',
+          'ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটিতে সিএসই-তে পড়াশোনার পাশাপাশি আমি সফটওয়্যার ও হার্ডওয়্যার সিস্টেম ডেভেলপমেন্ট এবং প্রাতিষ্ঠানিক নেতৃত্বের মধ্যে সমন্বয় করছি—GiKPiK-এ CFO হিসেবে আর্থিক পরিকল্পনা ও ওয়েব ডেভেলপমেন্ট এবং BuildIoTBD-তে CTO হিসেবে প্রযুক্তিগত দিকনির্দেশনায় যুক্ত আছি।',
         locationLabel: 'অবস্থান',
         locationValue: 'ঢাকা, বাংলাদেশ',
-        affiliationLabel: 'বিশ্ববিদ্যালয়',
-        affiliationValue: 'ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি (বিএসসি ইন সিএসই)',
+        affiliationLabel: 'বিশ্ববিদ্যালয় ও পদ',
+        affiliationValue: 'DIU (বিএসসি ইন সিএসই) · CFO, GiKPiK · CTO, BuildIoTBD',
         focusLabel: 'মূল ক্ষেত্র',
-        focusValue: 'ফুল-স্ট্যাক ওয়েব · এআই · ESP32 আইওটি · কম্পাইলার',
+        focusValue: 'ফুল-স্ট্যাক ওয়েব · এআই · আইওটি · প্রযুক্তি ও আর্থিক নেতৃত্ব',
         principlesHeading: 'মূল প্রকৌশল নীতিমালা',
         deliverablesLabel: 'প্রধান কাজ ও আউটপুট',
         allSkillsHeading: 'বিভাগ অনুযায়ী সম্পূর্ণ প্রযুক্তিগত দক্ষতা (১৮টি প্রযুক্তি)',
@@ -828,20 +856,27 @@ export const translations: Record<LanguageCode, Translations> = {
         workflowSubtitle:
           'প্রাথমিক সমস্যা চিহ্নিতকরণ থেকে শুরু করে পরীক্ষিত ও প্রোডাকশন-রেডি সফটওয়্যার বা হার্ডওয়্যার তৈরির ধাপসমূহ।',
         highlights: {
+          'gikpik-cfo': [
+            'GiKPiK-এ প্রজেক্ট বাজেট, প্রাইসিং ও আর্থিক পরিকল্পনা তত্ত্বাবধান।',
+            'GiKPiK টিমের সাথে ওয়েবসাইট ও UI ডেভেলপমেন্টে অবদান।',
+          ],
+          'buildiot-cto': [
+            'BuildIoTBD (buildiotbd.com)-এর প্রযুক্তিগত দিকনির্দেশনা ও প্ল্যাটফর্ম পরিচালনা।',
+            'ইঞ্জিনিয়ারিং টিমের সাথে আইওটি হার্ডওয়্যার স্টোর ও টেকনিক্যাল সিস্টেম উন্নয়ন।',
+          ],
           'cse-student': [
-            'ডেটা স্ট্রাকচার ও অ্যালগরিদম, কম্পাইলার ডিজাইন, অপারেটিং সিস্টেম, ডেটাবেস এবং মাইক্রোপ্রসেসর বিষয়ে নিবিড় অধ্যয়ন।',
-            'নন-ইনট্রুসিভ লোড মনিটরিং (NILM) এবং স্মার্ট কৃষি টেলিমেট্রি নিয়ে স্নাতক পর্যায়ের গবেষণা।',
-            'BongoScript বাংলা প্রোগ্রামিং ভাষা এবং Synapse স্টাডি পোর্টালের মতো প্রজেক্ট তৈরি।',
+            'ডেটা স্ট্রাকচার ও অ্যালগরিদম, কম্পাইলার ডিজাইন, অপারেটিং সিস্টেম, ডেটাবেস এবং মাইক্রোপ্রসেসর বিষয়ে অধ্যয়ন।',
+            'নন-ইনট্রুসিভ লোড মনিটরিং (NILM), স্মার্ট কৃষি আইওটি ও কম্পিউটার ভিশন নিয়ে গবেষণা।',
+            'BongoScript (কম্পাইলার ডিজাইন টিম প্রজেক্ট) এবং Synapse স্টাডি পোর্টালের মতো প্রজেক্টে কাজ।',
           ],
           'freelance-dev': [
-            'জেলাভিত্তিক ডেলিভারি লজিস্টিকস এবং মার্চেন্ট ড্যাশবোর্ডসহ মাল্টি-ভেন্ডর ই-কমার্স প্ল্যাটফর্ম তৈরি।',
-            'বাংলা ও ইংরেজি উভয় ভাষায় স্বয়ংক্রিয় পিডিএফ ও টেন্ডার ডকুমেন্ট প্যাকেজিং সিস্টেম নির্মাণ।',
-            'React, Next.js, Laravel এবং Node.js ব্যবহার করে দ্রুতগতির ওয়েব অ্যাপ্লিকেশন ও REST API ডেলিভারি।',
+            'React, TypeScript, Node.js ও Python দিয়ে ওয়েব অ্যাপ ও অটোমেশন টুল তৈরি।',
+            'ই-কমার্স স্টোরফ্রন্ট, দ্বিভাষিক ইন্টারফেস এবং REST API ব্যাকএন্ড নিয়ে কাজ।',
           ],
           'research-projects': [
-            'ESP32 কারেন্ট ও ভোল্টেজ সেন্সর নোড ডিজাইন যা রিয়েল-টাইম MQTT/WebSocket টেলিমেট্রি প্রদান করে।',
-            'Mira Robo-তে অবদান: বিশ্ববিদ্যালয় রোবটিক্স প্রতিযোগিতার জন্য তৈরি ভয়েস-নিয়ন্ত্রিত ESP32-S3 ডেস্ক রোবট।',
-            'BongoScript তৈরি: বাংলা কিওয়ার্ডের প্রোগ্রামিং ভাষা, যা Flex লেক্সার ও Bison পার্সার দিয়ে C-তে কম্পাইল হয়।',
+            'ESP32-ভিত্তিক এনার্জি মনিটরিং প্রোটোটাইপ এবং NILM গবেষণা।',
+            'Mira Robo: ESP32-S3 ভয়েস-নিয়ন্ত্রিত ডেস্কটপ এআই কম্প্যানিয়ন রোবট টিম প্রোটোটাইপ।',
+            'BongoScript: Flex ও Bison দিয়ে বাংলা কিওয়ার্ড থেকে C কোড তৈরির টিম প্রজেক্ট।',
           ],
         },
         workflowSteps: [

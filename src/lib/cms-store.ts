@@ -6,6 +6,7 @@ import {
   skillItems,
   researchItems,
   principles,
+  roadmapItems,
 } from './site-data';
 import {
   Project,
@@ -14,6 +15,7 @@ import {
   SkillItem,
   ResearchItem,
   PrincipleItem,
+  RoadmapItem,
 } from '../types/project';
 import { getProjectCaseStudy } from './case-study-data';
 import type { Translations, LanguageCode } from '../context/language-context';
@@ -31,9 +33,10 @@ export const CMS_STORAGE_KEY = 'sm-toha-admin-cms-v2';
 /**
  * Bump this when the built-in content changes in a way saved snapshots must not override
  * (v2: demo projects replaced by real GitHub-backed projects;
- *  v3: demo testimonials removed and admin passcode updated).
+ *  v3: demo testimonials removed and admin passcode updated;
+ *  v4: verified CFO/CTO dual leadership roles, lifecycle statuses, and roadmap separation).
  */
-export const CMS_DATA_VERSION = 3;
+export const CMS_DATA_VERSION = 4;
 
 export type SiteMetadataModel = typeof siteMetadata;
 
@@ -45,6 +48,7 @@ export interface SiteCmsSnapshot {
   skillItems: SkillItem[];
   researchItems: ResearchItem[];
   principles: PrincipleItem[];
+  roadmapItems?: RoadmapItem[];
   sprintPackages?: SprintPackageItem[];
   testimonials?: ClientTestimonialItem[];
   translations: Record<LanguageCode, Translations>;
@@ -83,6 +87,7 @@ export function captureDefaultCmsSnapshot(
       skillItems: deepClone(skillItems),
       researchItems: deepClone(researchItems),
       principles: deepClone(principles),
+      roadmapItems: deepClone(roadmapItems),
       sprintPackages: deepClone(DEFAULT_SPRINT_PACKAGES),
       testimonials: deepClone(DEFAULT_CLIENT_TESTIMONIALS),
       translations: deepClone(initialTranslations),
@@ -113,8 +118,8 @@ export function normalizeCmsSnapshot(
     ? incomingSnapshot.testimonials.filter((item) => !DEMO_TESTIMONIAL_IDS.has(item.id))
     : undefined;
 
-  const isPreV2 = incomingVersion < 2;
-  const rawSnapshot: Partial<SiteCmsSnapshot> = isPreV2
+  const isPreV4 = incomingVersion < 4;
+  const rawSnapshot: Partial<SiteCmsSnapshot> = isPreV4
     ? {
         adminPasscode: legacyDefaultRemoved ? undefined : incomingSnapshot.adminPasscode,
         testimonials: cleanedIncomingTestimonials,
@@ -167,6 +172,9 @@ export function normalizeCmsSnapshot(
     principles: Array.isArray(rawSnapshot.principles)
       ? deepClone(rawSnapshot.principles)
       : deepClone(fallback.principles),
+    roadmapItems: Array.isArray(rawSnapshot.roadmapItems)
+      ? deepClone(rawSnapshot.roadmapItems)
+      : deepClone(fallback.roadmapItems || roadmapItems),
     sprintPackages:
       Array.isArray(rawSnapshot.sprintPackages) && rawSnapshot.sprintPackages.length > 0
         ? deepClone(rawSnapshot.sprintPackages)
@@ -323,6 +331,9 @@ export function applyCmsSnapshotToRuntime(
   skillItems.splice(0, skillItems.length, ...deepClone(snapshot.skillItems));
   researchItems.splice(0, researchItems.length, ...deepClone(snapshot.researchItems));
   principles.splice(0, principles.length, ...deepClone(snapshot.principles));
+  if (Array.isArray(snapshot.roadmapItems)) {
+    roadmapItems.splice(0, roadmapItems.length, ...deepClone(snapshot.roadmapItems));
+  }
 
   Object.assign(runtimeTranslations.en, deepClone(snapshot.translations.en));
   Object.assign(runtimeTranslations.bn, deepClone(snapshot.translations.bn));

@@ -79,7 +79,18 @@ export const ExperiencePage: React.FC<ExperiencePageProps> = ({ onNavigate }) =>
 
                   {(localized?.organization ?? item.organization) && (
                     <p className="text-xs font-bold text-[#6E452F] dark:text-[#D89D70]">
-                      {localized?.organization ?? item.organization}
+                      {item.organizationUrl ? (
+                        <a
+                          href={item.organizationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:underline"
+                        >
+                          {localized?.organization ?? item.organization}
+                        </a>
+                      ) : (
+                        localized?.organization ?? item.organization
+                      )}
                     </p>
                   )}
 

@@ -16,6 +16,22 @@ export type ProjectBenchmark = {
   delta: string;
 };
 
+export type ProjectLifecycleStatus =
+  | 'Completed'
+  | 'Live'
+  | 'In Progress'
+  | 'Prototype'
+  | 'Research'
+  | 'Planned'
+  | 'Archived';
+
+export type ProjectCollaborationType = 'Individual' | 'Academic' | 'Company' | 'Team';
+
+export type ProjectTeamMember = {
+  name: string;
+  role?: string;
+};
+
 export type Project = {
   id: string;
   name: string;
@@ -35,6 +51,15 @@ export type Project = {
   stars: number;
   language: string;
   status: 'Public Repository' | 'Case Study' | 'Team Project';
+  lifecycleStatus?: ProjectLifecycleStatus;
+  isLive?: boolean;
+  collaborationType?: ProjectCollaborationType;
+  role?: string;
+  contributions?: string[];
+  teamMembers?: ProjectTeamMember[];
+  developmentPeriod?: string;
+  results?: string[];
+  needsConfirmation?: boolean;
   metricValue?: string;
   metricLabel?: string;
   archTag?: string;
@@ -50,8 +75,18 @@ export type ExperienceItem = {
   period: string;
   role: string;
   organization?: string;
+  organizationUrl?: string;
   description: string;
   type: 'education' | 'freelance' | 'research' | 'leadership';
+};
+
+export type RoadmapItem = {
+  id: string;
+  title: string;
+  description: string;
+  category: 'Web' | 'AI' | 'IoT' | 'Systems';
+  status: 'Planned' | 'Research';
+  tags: string[];
 };
 
 export type ServiceItem = {

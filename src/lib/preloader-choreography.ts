@@ -32,10 +32,44 @@ export interface PortraitParticlePoint {
   r?: number;
   g?: number;
   b?: number;
+  char?: string;
+  altChars?: string[];
+  fontSize?: number;
+  shimmerSeed?: number;
+  revealDelay?: number;
+}
+
+export const LIVING_ASCII_RAMP = '.,:-~=+*?x#%8@';
+export const LIVING_ASCII_SCRAMBLE_POOL = ['?', '+', '=', '*', ':', '-', '~', '#', '@', '0', '1', '%'];
+
+/**
+ * Maps a normalized brightness/density value (0..1) to a crisp ASCII glyph.
+ */
+export function mapBrightnessToAsciiGlyph(intensity: number): string {
+  const clamped = Math.max(0, Math.min(1, intensity));
+  const idx = Math.min(
+    LIVING_ASCII_RAMP.length - 1,
+    Math.round(clamped * (LIVING_ASCII_RAMP.length - 1))
+  );
+  return LIVING_ASCII_RAMP[idx];
+}
+
+/**
+ * Returns adjacent glyphs around a ramp position for subtle "living ASCII" character shimmer.
+ */
+export function getAsciiShimmerPair(intensity: number): string[] {
+  const clamped = Math.max(0, Math.min(1, intensity));
+  const idx = Math.min(
+    LIVING_ASCII_RAMP.length - 1,
+    Math.round(clamped * (LIVING_ASCII_RAMP.length - 1))
+  );
+  const prev = LIVING_ASCII_RAMP[Math.max(0, idx - 1)];
+  const next = LIVING_ASCII_RAMP[Math.min(LIVING_ASCII_RAMP.length - 1, idx + 1)];
+  return [prev, next];
 }
 
 /** Total intro length. The last 800ms is the curtain reveal into the site. */
-export const INTRO_TOTAL_DURATION_MS = 5600;
+export const INTRO_TOTAL_DURATION_MS = 6400;
 
 /** Session flag: the full intro plays once per browser session. */
 export const INTRO_SEEN_SESSION_KEY = 'sm-toha-intro-seen';
@@ -61,14 +95,14 @@ export const INTRO_STAGES: IntroStageSpec[] = [
   },
   {
     id: 'particle-portrait',
-    label: 'Particle Portrait Convergence',
+    label: 'Living ASCII Portrait',
     startMs: 2950,
-    endMs: 4800,
+    endMs: 5600,
   },
   {
     id: 'revealing',
     label: 'Workspace Reveal',
-    startMs: 4800,
+    startMs: 5600,
     endMs: INTRO_TOTAL_DURATION_MS,
   },
 ];
@@ -215,36 +249,41 @@ export function generateProceduralPortraitParticles(
         ny > 0.06 && ny < 0.42 && Math.abs(nx) < 0.16 && Math.abs(nx) > 0.035;
 
       let alpha = 0.62 + seededRandom(seed * 7) * 0.34;
-      let r = 242;
-      let g = 232;
-      let b = 220;
+      let r = 246;
+      let g = 248;
+      let b = 250;
+      let asciiDensity = 0.72;
 
       if (inCollar) {
-        alpha = 0.94;
-        r = 250;
-        g = 252;
+        alpha = 0.96;
+        r = 255;
+        g = 255;
         b = 255;
+        asciiDensity = 0.96;
       } else if (inBeard || inBrowsOrEyes) {
-        alpha = 0.22 + seededRandom(seed * 9) * 0.2;
-        r = 195;
+        alpha = 0.24 + seededRandom(seed * 9) * 0.22;
+        r = 185;
         g = 190;
-        b = 185;
+        b = 195;
+        asciiDensity = 0.22;
       } else if (inHair) {
-        alpha = 0.32 + seededRandom(seed * 11) * 0.38;
+        alpha = 0.34 + seededRandom(seed * 11) * 0.38;
         r = 215;
-        g = 208;
-        b = 200;
+        g = 218;
+        b = 222;
+        asciiDensity = 0.38;
       } else if (inShoulders) {
-        alpha = 0.25 + seededRandom(seed * 15) * 0.32;
-        r = 205;
-        g = 210;
-        b = 220;
+        alpha = 0.26 + seededRandom(seed * 15) * 0.32;
+        r = 200;
+        g = 204;
+        b = 210;
+        asciiDensity = 0.3;
       }
 
       const targetX = cx + nx * scale;
       const targetY = cy + ny * scale;
-      const scatterX = seededRandom(seed * 13) * canvasWidth;
-      const scatterY = seededRandom(seed * 17) * canvasHeight;
+      const scatterX = targetX + (seededRandom(seed * 13) - 0.5) * 48;
+      const scatterY = targetY + (seededRandom(seed * 17) - 0.35) * canvasHeight * 0.45;
 
       particles.push({
         targetX,
@@ -257,6 +296,11 @@ export function generateProceduralPortraitParticles(
         r,
         g,
         b,
+        char: mapBrightnessToAsciiGlyph(asciiDensity),
+        altChars: getAsciiShimmerPair(asciiDensity),
+        fontSize: 9,
+        shimmerSeed: seededRandom(seed * 47) * Math.PI * 2,
+        revealDelay: seededRandom(seed * 53) * 0.35,
       });
       generatedPortrait += 1;
     }
@@ -266,17 +310,26 @@ export function generateProceduralPortraitParticles(
     seed += 1;
     const sx = seededRandom(seed * 23) * canvasWidth;
     const sy = seededRandom(seed * 29) * canvasHeight;
+    const wispIdx = Math.floor(seededRandom(seed * 59) * LIVING_ASCII_SCRAMBLE_POOL.length);
     particles.push({
       targetX: sx,
       targetY: sy,
-      scatterX: seededRandom(seed * 31) * canvasWidth,
-      scatterY: seededRandom(seed * 37) * canvasHeight,
+      scatterX: sx,
+      scatterY: sy,
       radius: 0.8 + seededRandom(seed * 41) * 1.1,
-      alpha: 0.25 + seededRandom(seed * 43) * 0.65,
+      alpha: 0.16 + seededRandom(seed * 43) * 0.48,
       isPortraitPoint: false,
-      r: 242,
-      g: 240,
-      b: 236,
+      r: 225,
+      g: 228,
+      b: 232,
+      char: LIVING_ASCII_SCRAMBLE_POOL[wispIdx],
+      altChars: [
+        LIVING_ASCII_SCRAMBLE_POOL[(wispIdx + 3) % LIVING_ASCII_SCRAMBLE_POOL.length],
+        LIVING_ASCII_SCRAMBLE_POOL[(wispIdx + 7) % LIVING_ASCII_SCRAMBLE_POOL.length],
+      ],
+      fontSize: 8.5,
+      shimmerSeed: seededRandom(seed * 61) * Math.PI * 2,
+      revealDelay: seededRandom(seed * 67) * 0.4,
     });
   }
 

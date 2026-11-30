@@ -93,11 +93,33 @@ export const AdminPasscodeGate: React.FC<AdminPasscodeGateProps> = ({
 }) => {
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setVerifying(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode }),
+      });
+      if (res.ok) {
+        onUnlock();
+        return;
+      }
+      if (res.status === 401 || res.status === 400) {
+        setError('Incorrect passcode. Please check your administrator passcode and try again.');
+        return;
+      }
+    } catch {
+      // Offline / static dev fallback
+    } finally {
+      setVerifying(false);
+    }
+
     if (verifyAdminPasscode(passcode, expectedPasscode)) {
-      setError(null);
       onUnlock();
     } else {
       setError('Incorrect passcode. Please check your administrator passcode and try again.');
@@ -167,9 +189,10 @@ export const AdminPasscodeGate: React.FC<AdminPasscodeGateProps> = ({
             </span>
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-[#191614] dark:bg-[#D89D70] text-[#FBF7F0] dark:text-[#171512] text-xs font-extrabold hover:opacity-90 transition-opacity cursor-pointer"
+              disabled={verifying}
+              className="px-5 py-2.5 rounded-xl bg-[#191614] dark:bg-[#D89D70] text-[#FBF7F0] dark:text-[#171512] text-xs font-extrabold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
             >
-              Unlock Control Panel
+              {verifying ? 'Verifying...' : 'Unlock Control Panel'}
             </button>
           </div>
         </form>

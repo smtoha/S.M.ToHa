@@ -70,9 +70,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     return { target: fallbackNum, suffix: '' };
   };
 
-  const stat0 = parseStatValue(siteMetadata.heroStats?.[0]?.value, 20);
-  const stat1 = parseStatValue(siteMetadata.heroStats?.[1]?.value, 5);
-  const stat2 = parseStatValue(siteMetadata.heroStats?.[2]?.value, 3);
+  const stat0 = parseStatValue(siteMetadata.heroStats?.[0]?.value, 4);
+  const stat1 = parseStatValue(siteMetadata.heroStats?.[1]?.value, 18);
+  const stat2 = parseStatValue(siteMetadata.heroStats?.[2]?.value, 2);
 
   const heroStats = [
     {
@@ -592,28 +592,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 {language === 'bn' ? 'আমার কোম্পানি:' : 'VENTURES:'}
               </span>
               <a
-                href="https://rakibulx33.github.io/gikpik/bn/"
+                href={siteMetadata.gikpikUrl || 'https://gikpik.tech/'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EFE7DA]/90 dark:bg-[#221D19] border border-[#D8CBB8] dark:border-[#3A312A] text-[11.5px] font-semibold text-[#171512] dark:text-[#F5EFE6] hover:border-[#6E452F] dark:hover:border-[#D89D70] transition-all group"
               >
                 <Building2 className="w-3 h-3 text-[#6E452F] dark:text-[#A3E635]" />
-                <span>GiKPiK.tech</span>
+                <span>GiKPiK</span>
                 <span className="text-[10px] font-mono text-[#756C63] dark:text-[#9E9287]">
-                  {language === 'bn' ? '· সফটওয়্যার' : '· Software'}
+                  {language === 'bn' ? '· CFO' : '· CFO'}
                 </span>
                 <ExternalLink className="w-2.5 h-2.5 text-[#756C63] dark:text-[#9E9287] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
               <a
-                href="https://buildiotbd.com/"
+                href={siteMetadata.buildiotUrl || 'https://buildiotbd.com/'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EFE7DA]/90 dark:bg-[#221D19] border border-[#D8CBB8] dark:border-[#3A312A] text-[11.5px] font-semibold text-[#171512] dark:text-[#F5EFE6] hover:border-[#BD875D] dark:hover:border-[#D89D70] transition-all group"
               >
                 <Cpu className="w-3 h-3 text-[#BD875D] dark:text-[#D89D70]" />
-                <span>BuildIoT BD</span>
+                <span>BuildIoTBD</span>
                 <span className="text-[10px] font-mono text-[#756C63] dark:text-[#9E9287]">
-                  {language === 'bn' ? '· হার্ডওয়্যার' : '· IoT Store'}
+                  {language === 'bn' ? '· CTO' : '· CTO'}
                 </span>
                 <ExternalLink className="w-2.5 h-2.5 text-[#756C63] dark:text-[#9E9287] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>

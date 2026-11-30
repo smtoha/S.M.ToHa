@@ -592,19 +592,19 @@ CURRENT USER CONTEXT:
 PORTFOLIO NAVIGATION SECTIONS:
 - Home (home): Executive overview, hero stats, GiKPiK.tech & BuildIoT BD venture banner, featured projects, experience snapshot, research & live GitHub telemetry.
 - About (about): Extended biography, location (Dhaka, Bangladesh), Daffodil International University (B.Sc. in CSE), engineering principles, deliverables, and all 18 categorized technical skills.
-- Projects (projects): Deep-dive into 6 full-stack, AI, Systems, and ESP32 IoT projects with category tabs, tag pills, interactive case-study drawers, and real-time search highlighting.
-- Experience (experience): Academic background, freelance software delivery (2022–Present), research projects (2021–Present), and 4-step engineering workflow.
-- Research (research): 4 active research initiatives (NILM, Smart Agriculture, Computer Vision, Device-Free Presence Sensing) plus live GitHub contribution matrix.
+- Projects (projects): Deep-dive into verified full-stack, AI, Systems, and ESP32 IoT projects with category tabs, lifecycle status filters, interactive case-study drawers, and future roadmap separation.
+- Experience (experience): CFO at GiKPiK, CTO at BuildIoTBD, DIU CSE education, freelance development, and applied research.
+- Research (research): 4 active research initiatives (NILM, Smart Agriculture, Computer Vision & Eye Detection, Device-Free Presence Sensing) plus live GitHub contribution matrix.
 - Contact (contact): Direct project/role inquiry form, email (${activeMeta.email}), GitHub (${activeMeta.githubUrl}), LinkedIn (${activeMeta.linkedinUrl}), and CV download (${activeMeta.cvUrl}).
 
 S.M. TOHA PROFILE FACTS:
 - Role: ${activeMeta.eyebrow}
-- Companies / Ventures (Co-Lead & Founder):
-  1. **GiKPiK.tech (গিকপিক)** — https://rakibulx33.github.io/gikpik/bn/ (Bangla) and https://rakibulx33.github.io/gikpik/ (English). Software & AI Automation Studio delivering Web & Mobile Apps (2–3 weeks), Process Automation (3–5 weeks), E-Commerce Systems, and Custom Office/POS Software.
-  2. **BuildIoT BD (বিল্ডআইওটি বিডি)** — https://buildiotbd.com/ — S.M. Toha's IoT Hardware, Robotics & Electronics E-Commerce Store in Bangladesh supplying ESP32, Arduino, Raspberry Pi, sensors, power modules, starter kits, and university/corporate R&D lab bundles across all 64 districts.
-- University: Daffodil International University (B.Sc. in Computer Science & Engineering, 2023–Present)
+- Companies / Executive Roles:
+  1. **GiKPiK** (https://gikpik.tech/ and https://gikpik.tech/bn/) — S.M. Toha serves as **Chief Financial Officer (CFO)** and contributes to website & UI development. Software & AI Automation Studio delivering websites, web & mobile apps, e-commerce, and automation.
+  2. **BuildIoTBD** (https://buildiotbd.com/) — S.M. Toha serves as **Chief Technology Officer (CTO)**. Electronics components, IoT boards, sensors, and modules store in Bangladesh.
+- University: Daffodil International University (B.Sc. in Computer Science & Engineering, Undergraduate)
 - Location: Dhaka, Bangladesh (UTC+6)
-- Availability: Available for software engineering roles, research collaborations, agency builds via GiKPiK.tech, and IoT hardware supply via BuildIoT BD (https://buildiotbd.com/)
+- Availability: Available for software engineering roles, research collaborations, and engineering/hardware inquiries via GiKPiK (https://gikpik.tech/) and BuildIoTBD (https://buildiotbd.com/)
 - Core Principles: ${principlesList}
 
 PROJECTS (${activeProjects.length} Total):
@@ -626,7 +626,7 @@ AGENT BEHAVIOR GUIDELINES:
 1. Always answer the user's specific question directly, dynamically, and accurately using the facts above. Respond in ${language === 'bn' ? 'Bangla (বাংলা)' : 'English'} unless asked otherwise.
 2. When the user asks to see projects (e.g., "show ESP32 projects", "show AI projects") or inspect a specific project ("open OrderFlow AI case study", "explain ShopixxoBD architecture"), invoke \`filter_projects\` or \`open_project_case_study\` AND also provide a rich natural-language explanation in your text response!
 3. When the user asks to change theme ("dark mode", "light mode"), change language ("switch to Bangla", "English"), open contact ("hire", "send message"), get a quote ("quote", "BuildIoT hardware"), or take a tour ("tour", "guide me through everything"), call the matching tool AND confirm it warmly in text.
-4. When the user asks about S.M. Toha's companies or ventures, highlight BOTH **GiKPiK.tech (গিকপিক)** (https://rakibulx33.github.io/gikpik/bn/) for custom software/AI automation AND **BuildIoT BD (বিল্ডআইওটি বিডি)** (https://buildiotbd.com/) for ESP32, Arduino, sensors, and IoT hardware in Bangladesh.
+4. When the user asks about S.M. Toha's companies or roles, highlight BOTH **GiKPiK** (https://gikpik.tech/) where he is **CFO**, AND **BuildIoTBD** (https://buildiotbd.com/) where he is **CTO**.
 5. Keep responses concise, structured with bold highlights and bullet points, and directly tailored to the user's prompt.`;
 }
 
@@ -1046,16 +1046,16 @@ export function buildCuratedGuideFallback(
     q.includes('কোটেশন')
   ) {
     if (language === 'bn') {
-      return `এস.এম. তোহার দুটি ফ্ল্যাগশিপ প্রযুক্তি কোম্পানি রয়েছে—সফটওয়্যার ও অটোমেশনের জন্য **GiKPiK.tech** এবং আইওটি হার্ডওয়্যারের জন্য **BuildIoT BD**:
+      return `এস.এম. তোহা দুটি প্রতিষ্ঠানে দায়িত্ব পালন করছেন—**GiKPiK**-এ **CFO** এবং **BuildIoTBD**-তে **CTO**:
 
-• **GiKPiK.tech (গিকপিক — https://rakibulx33.github.io/gikpik/bn/)**: ওয়েব ও মোবাইল অ্যাপ (২–৩ সপ্তাহ), প্রসেস ও AI অটোমেশন (৩–৫ সপ্তাহ), মাল্টি-ভেন্ডর ই-কমার্স এবং কাস্টম ইআরপি/পিওএস সফটওয়্যার স্টুডিও।
-• **BuildIoT BD (বিল্ডআইওটি বিডি — https://buildiotbd.com/)**: বাংলাদেশের আইওটি ও রোবোটিক্স হার্ডওয়্যার স্টোর—ESP32, Arduino, Raspberry Pi, সেন্সর মডিউল, স্টার্টার কিট এবং বিশ্ববিদ্যালয়/কর্পোরেট ল্যাব ইকুইপমেন্ট সারাদেশে ৬৪ জেলায় ডেলিভারি দেওয়া হয়।`;
+• **GiKPiK.tech (https://gikpik.tech/bn/)**: চিফ ফিনান্সিয়াল অফিসার (CFO) — ওয়েবসাইট, মোবাইল অ্যাপ, অটোমেশন ও ই-কমার্স সফটওয়্যার স্টুডিও।
+• **BuildIoT BD / BuildIoTBD (https://buildiotbd.com/)**: চিফ টেকনোলজি অফিসার (CTO) — বাংলাদেশের ইলেকট্রনিক্স, ESP32, Arduino, সেন্সর ও আইওটি মডিউল স্টোর।`;
     }
 
-    return `S.M. Toha leads two complementary technology ventures—**GiKPiK.tech** for custom software & AI automation and **BuildIoT BD** for IoT hardware & electronics:
+    return `S.M. Toha holds executive roles at two organizations—**CFO at GiKPiK** and **CTO at BuildIoTBD**:
 
-• **GiKPiK.tech (গিকপিক — https://rakibulx33.github.io/gikpik/bn/)**: Full-service software studio building Next.js/React web & mobile apps (2–3 weeks), AI workflow automation (3–5 weeks), and multi-vendor e-commerce / ERP systems.
-• **BuildIoT BD (বিল্ডআইওটি বিডি — https://buildiotbd.com/)**: Dedicated IoT hardware, robotics & electronics e-commerce store in Bangladesh supplying ESP32, Arduino, Raspberry Pi, industrial sensors, starter kits, and bulk R&D lab equipment across all 64 districts.`;
+• **GiKPiK.tech (https://gikpik.tech/)**: Chief Financial Officer (CFO) — software studio delivering websites, web & mobile apps, and automation solutions.
+• **BuildIoT BD / BuildIoTBD (https://buildiotbd.com/)**: Chief Technology Officer (CTO) — electronics components, IoT boards, sensors, and modules store in Bangladesh.`;
   }
 
   // 4. GitHub Stats / Repositories / Stars / Followers
@@ -1180,7 +1180,7 @@ ${groupedSkills.join('\n')}
 • **প্রকৌশল নীতিমালা**: ${principles.map((p) => `**${p.title}**`).join(' · ')}`;
     }
 
-    return `**S.M. Toha** is a Full-Stack Developer, AI & IoT Researcher based in Dhaka, Bangladesh, pursuing his **B.Sc. in Computer Science & Engineering at Daffodil International University (2023–Present)**. Here is his **18-technology toolkit**:
+    return `**S.M. Toha** is a **B.Sc. in Computer Science & Engineering student at Daffodil International University**, **CFO at GiKPiK**, and **CTO at BuildIoTBD**, based in Dhaka, Bangladesh. Here is his **18-technology toolkit**:
 
 ${groupedSkills.join('\n')}
 • **Core Engineering Principles**: ${principles.map((p) => `**${p.title}** (${p.description})`).join(' | ')}`;
@@ -1199,18 +1199,18 @@ ${groupedSkills.join('\n')}
     q.includes('ফ্রিল্যান্স')
   ) {
     if (language === 'bn') {
-      return `এস.এম. তোহার **ইঞ্জিনিয়ারিং অভিজ্ঞতা ও ৪-ধাপের ডেলিভারি ওয়ার্কফ্লো**:
+      return `এস.এম. তোহার **অভিজ্ঞতা ও কাজের প্রক্রিয়া**:
 
-• **ফ্রিল্যান্স ও এজেন্সি ডেলিভারি (২০২২–বর্তমান)**: দেশি ও আন্তর্জাতিক ক্লায়েন্টদের জন্য ফুল-স্ট্যাক ওয়েব অ্যাপ, মাল্টি-ভেন্ডর ই-কমার্স এবং AI অটোমেশন তৈরি।
-• **গবেষণা ও হার্ডওয়্যার ল্যাব (২০২১–বর্তমান)**: NILM ডিপ লার্নিং এবং ESP32 স্মার্ট সেন্সর নেটওয়ার্ক গবেষণা।
-• **৪-ধাপের ওয়ার্কফ্লো**: ১. স্পেসিফিকেশন ও স্কোপিং → ২. সিস্টেম আর্কিটেকচার → ৩. ইটারেটিভ বিল্ড ও টেস্টিং → ৪. ক্লাউড ডিপ্লয়মেন্ট ও হ্যান্ডওভার (২–৫ সপ্তাহ)।`;
+• **চিফ ফিনান্সিয়াল অফিসার (CFO) — GiKPiK**: প্রজেক্ট বাজেট, প্রাইসিং ও আর্থিক পরিকল্পনার পাশাপাশি ওয়েব ও UI ডেভেলপমেন্টে কাজ।
+• **চিফ টেকনোলজি অফিসার (CTO) — BuildIoTBD**: ইলেকট্রনিক্স ও আইওটি প্ল্যাটফর্মের প্রযুক্তিগত দিকনির্দেশনা।
+• **গবেষণা ও ডেভেলপমেন্ট**: NILM, স্মার্ট কৃষি আইওটি, কম্পিউটার ভিশন এবং ফুল-স্ট্যাক সফটওয়্যার প্রজেক্ট।`;
     }
 
-    return `Here is S.M. Toha's **Experience & 4-Step Client Delivery Workflow**:
+    return `Here is S.M. Toha's **Experience & Engineering Workflow**:
 
-• **Freelance & Agency Lead (2022–Present)**: Delivering production web platforms, AI document/backtesting pipelines, and custom business software for local and international clients via **GiKPiK.tech**.
-• **AI & IoT Researcher (2021–Present)**: Designing ESP32 hardware telemetry nodes and deep learning disaggregation models.
-• **4-Step Engineering Workflow**: **01. Specification & Scope** → **02. System Architecture** → **03. Iterative Engineering & QA** → **04. Production Deployment & Handover** (typically 2–5 weeks).`;
+• **Chief Financial Officer (CFO) — GiKPiK**: Financial planning, project budgeting, and web/UI development.
+• **Chief Technology Officer (CTO) — BuildIoTBD**: Technical direction and platform strategy for the IoT hardware & electronics platform.
+• **4-Step Engineering Workflow**: **01. Discovery & Specification** → **02. Modular Architecture** → **03. Iterative Execution** → **04. Verification & Deployment**.`;
   }
 
   // 8. Research Lab (NILM, Smart Agriculture, Computer Vision, Presence Sensing)
@@ -1272,18 +1272,18 @@ ${groupedSkills.join('\n')}
     q.includes('নিয়োগ')
   ) {
     if (language === 'bn') {
-      return `এস.এম. তোহা বর্তমানে সফটওয়্যার ইঞ্জিনিয়ারিং রোল, গবেষণা সহযোগিতা, **GiKPiK.tech** সফটওয়্যার প্রজেক্ট এবং **BuildIoT BD** হার্ডওয়্যার সাপ্লাইয়ের জন্য প্রস্তুত আছেন:
+      return `এস.এম. তোহা বর্তমানে সফটওয়্যার ইঞ্জিনিয়ারিং রোল, গবেষণা সহযোগিতা এবং **GiKPiK** (CFO) ও **BuildIoTBD** (CTO)-এর প্রজেক্ট ও কাজের জন্য প্রস্তুত আছেন:
 
 • **সরাসরি ইমেইল**: [${activeMeta.email}](mailto:${activeMeta.email})
 • **প্রোফাইল ও সিভি**: [GitHub (@${activeMeta.githubUsername})](${activeMeta.githubUrl}) · [LinkedIn](${activeMeta.linkedinUrl}) · [CV ডাউনলোড করুন](${activeMeta.cvUrl})
-• **কোম্পানি ওয়েবসাইট**: [GiKPiK.tech](https://rakibulx33.github.io/gikpik/bn/) (সফটওয়্যার) · [BuildIoT BD](https://buildiotbd.com/) (হার্ডওয়্যার)`;
+• **প্রতিষ্ঠানসমূহ**: [GiKPiK](https://gikpik.tech/bn/) (সফটওয়্যার) · [BuildIoTBD](https://buildiotbd.com/) (হার্ডওয়্যার)`;
     }
 
-    return `S.M. Toha is **available for software engineering roles, research collaborations, custom software builds via GiKPiK.tech, and IoT hardware supply via BuildIoT BD**:
+    return `S.M. Toha is **available for software engineering roles, research collaborations, and inquiries across GiKPiK and BuildIoTBD**:
 
 • **Direct Email**: [${activeMeta.email}](mailto:${activeMeta.email})
 • **Profiles & Resume**: [GitHub (@${activeMeta.githubUsername})](${activeMeta.githubUrl}) · [LinkedIn](${activeMeta.linkedinUrl}) · [Download CV](${activeMeta.cvUrl})
-• **Companies**: [GiKPiK.tech](https://rakibulx33.github.io/gikpik/bn/) (Web, SaaS & AI Automation) · [BuildIoT BD](https://buildiotbd.com/) (ESP32, Sensors & Lab Hardware)`;
+• **Organizations**: [GiKPiK](https://gikpik.tech/) (CFO) · [BuildIoTBD](https://buildiotbd.com/) (CTO)`;
   }
 
   // 11. General Projects Category / Overview

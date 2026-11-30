@@ -71,8 +71,34 @@ test('normalizeCmsSnapshot upgrades legacy v2 snapshots by removing demo testimo
   ];
 
   const upgraded = normalizeCmsSnapshot(legacySnapshot, defaultSnapshot);
-  assert.equal(upgraded.dataVersion, 3);
+  assert.equal(upgraded.dataVersion, 4);
   assert.equal(upgraded.adminPasscode, 'Toha28012@28%');
   assert.equal(upgraded.testimonials?.length, 1);
   assert.equal(upgraded.testimonials?.[0].id, 'real-client-1');
+});
+
+test('portfolio experience preserves both GiKPiK CFO and BuildIoTBD CTO roles across EN and BN and separates roadmapItems', () => {
+  const defaultSnapshot = captureDefaultCmsSnapshot(translations);
+
+  const gikpik = defaultSnapshot.experienceItems.find((e) => e.id === 'gikpik-cfo');
+  const buildiot = defaultSnapshot.experienceItems.find((e) => e.id === 'buildiot-cto');
+  assert.ok(gikpik, 'gikpik-cfo experience must be preserved');
+  assert.ok(buildiot, 'buildiot-cto experience must be present');
+  assert.equal(gikpik.organizationUrl, 'https://gikpik.tech/');
+  assert.equal(buildiot.organizationUrl, 'https://buildiotbd.com/');
+
+  assert.ok(defaultSnapshot.translations.en.middleSection.experienceItems['gikpik-cfo']);
+  assert.ok(defaultSnapshot.translations.en.middleSection.experienceItems['buildiot-cto']);
+  assert.ok(defaultSnapshot.translations.bn.middleSection.experienceItems['gikpik-cfo']);
+  assert.ok(defaultSnapshot.translations.bn.middleSection.experienceItems['buildiot-cto']);
+
+  assert.ok(Array.isArray(defaultSnapshot.roadmapItems) && defaultSnapshot.roadmapItems.length >= 4);
+  for (const item of defaultSnapshot.roadmapItems) {
+    assert.equal(item.status, 'Planned');
+  }
+
+  for (const proj of defaultSnapshot.projects) {
+    assert.ok(!proj.demoUrl?.includes('rakibulx33.github.io/gikpik'), `${proj.id} has broken GiKPiK demoUrl`);
+    assert.ok(!proj.demoUrl?.includes('study-buddy-hub-zeta.vercel.app'), `${proj.id} has 404 Study Buddy URL`);
+  }
 });

@@ -6,38 +6,49 @@ endobj
 << /Type /Pages /Kids [3 0 R] /Count 1 >>
 endobj
 3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
 endobj
 4 0 obj
-<< /Length 2651 >>
+<< /Length 4064 >>
 stream
-BT /F2 22 Tf 50 775 Td (S.M. TOHA) Tj ET
-BT /F1 11 Tf 50 755 Td (CSE Student  |  Full-Stack Developer  |  AI & IoT Researcher) Tj ET
-BT /F1 10 Tf 50 738 Td (Daffodil International University, Dhaka, Bangladesh) Tj ET
-BT /F1 10 Tf 50 722 Td (GitHub: https://github.com/toha129  |  Email: ifthekhartohasm11@gmail.com) Tj ET
-50 710 m 545 710 l S
-BT /F2 12 Tf 50 688 Td (PROFESSIONAL SUMMARY) Tj ET
-BT /F1 10 Tf 50 672 Td (Computer Science and Engineering student at Daffodil International University focused on building) Tj ET
-BT /F1 10 Tf 50 658 Td (modern web applications, AI automation pipelines, and ESP32 IoT systems for real-world impact.) Tj ET
-BT /F2 12 Tf 50 630 Td (SELECTED PROJECTS) Tj ET
-BT /F2 10 Tf 50 612 Td (1. ShopixxoBD - Multi-Vendor E-Commerce Platform [Next.js, Node.js, MongoDB, Stripe]) Tj ET
-BT /F1 9.5 Tf 50 598 Td (Multi-vendor e-commerce platform for Bangladesh with integrated vendor management and delivery system.) Tj ET
-BT /F2 10 Tf 50 578 Td (2. TradingSpark - AI Trading Strategy & Backtesting [Python, FastAPI, AI, Backtesting]) Tj ET
-BT /F1 9.5 Tf 50 564 Td (AI-powered trading strategy generation and historical performance backtesting system.) Tj ET
-BT /F2 10 Tf 50 544 Td (3. Tender Package Builder - Bilingual PDF Automation [Next.js, PDF, AI, OpenAI]) Tj ET
-BT /F1 9.5 Tf 50 530 Td (AI tool to create professional tender PDF packages in Bengali and English.) Tj ET
-BT /F2 10 Tf 50 510 Td (4. IoT Energy Monitor - Smart Power Analytics [ESP32, IoT, Data Visualization, React]) Tj ET
-BT /F1 9.5 Tf 50 496 Td (Smart energy monitoring system using ESP32 microcontrollers and real-time analytics dashboards.) Tj ET
-BT /F2 12 Tf 50 468 Td (EXPERIENCE & EDUCATION) Tj ET
-BT /F2 10 Tf 50 450 Td (2023 - Present  |  CSE Student - Daffodil International University) Tj ET
-BT /F1 9.5 Tf 50 436 Td (Focused on software engineering, AI, IoT and real-world system architecture.) Tj ET
-BT /F2 10 Tf 50 416 Td (2022 - Present  |  Freelance & Independent Developer) Tj ET
-BT /F1 9.5 Tf 50 402 Td (Building web apps, automation tools and custom digital solutions for local and international clients.) Tj ET
-BT /F2 10 Tf 50 382 Td (2021 - Present  |  Research & Personal Projects) Tj ET
-BT /F1 9.5 Tf 50 368 Td (IoT systems, AI tools, Banglish compiler and workflow automation projects.) Tj ET
-BT /F2 12 Tf 50 340 Td (TECHNICAL TOOLKIT & RESEARCH INTERESTS) Tj ET
-BT /F1 9.5 Tf 50 322 Td (Skills: TypeScript, JavaScript, Python, React, Next.js, Node.js, Laravel, PHP, MongoDB, MySQL, ESP32, Git) Tj ET
-BT /F1 9.5 Tf 50 306 Td (Research: NILM for Appliance Monitoring, Smart Agricultural Systems, Computer Vision Applications) Tj ET
+BT /F2 20 Tf 50 755 Td (S.M. TOHA) Tj ET
+BT /F2 10.5 Tf 50 737 Td (CFO at GiKPiK  |  CTO at BuildIoTBD  |  Full-Stack, AI & IoT Developer) Tj ET
+BT /F1 9.5 Tf 50 723 Td (CSE Undergraduate, Daffodil International University \(DIU\), Dhaka, Bangladesh) Tj ET
+BT /F1 9 Tf 50 710 Td (Website: https://www.smtoha.me  |  GitHub: https://github.com/smtoha  |  Email: ifthekhartohasm11@gmail.com) Tj ET
+0.6 w 0.72 0.42 0.21 RG 50 700 m 562 700 l S 0 0 0 RG
+BT /F2 11 Tf 50 684 Td (PROFESSIONAL SUMMARY) Tj ET
+BT /F1 9.5 Tf 50 670 Td (Computer Science & Engineering undergraduate at Daffodil International University serving as CFO at) Tj ET
+BT /F1 9.5 Tf 50 658 Td (GiKPiK and CTO at BuildIoTBD. Focused on full-stack web engineering, AI automation workflows, IoT systems,) Tj ET
+BT /F1 9.5 Tf 50 646 Td (and applied technical leadership across cross-functional engineering teams.) Tj ET
+0.6 w 0.72 0.42 0.21 RG 50 636 m 562 636 l S 0 0 0 RG
+BT /F2 11 Tf 50 620 Td (LEADERSHIP, EXPERIENCE & EDUCATION) Tj ET
+BT /F2 10 Tf 50 605 Td (Current  |  Chief Financial Officer \(CFO\) - GiKPiK \(https://gikpik.tech/\)) Tj ET
+BT /F1 9.5 Tf 50 593 Td (Leading financial strategy, resource allocation, project pricing, and web/UI collaboration.) Tj ET
+BT /F2 10 Tf 50 578 Td (Current  |  Chief Technology Officer \(CTO\) - BuildIoTBD \(https://buildiotbd.com/\)) Tj ET
+BT /F1 9.5 Tf 50 566 Td (Guiding technical architecture, full-stack systems, and hardware-to-cloud IoT platform engineering.) Tj ET
+BT /F2 10 Tf 50 551 Td (Current  |  B.Sc. in Computer Science & Engineering - Daffodil International University) Tj ET
+BT /F1 9.5 Tf 50 539 Td (Coursework and academic R&D spanning compiler design, algorithms, web engineering, AI, and IoT.) Tj ET
+BT /F2 10 Tf 50 524 Td (Ongoing  |  Full-Stack, AI & IoT Software Engineering) Tj ET
+BT /F1 9.5 Tf 50 512 Td (Designing and shipping production full-stack applications, compiler tooling, and embedded prototypes.) Tj ET
+0.6 w 0.72 0.42 0.21 RG 50 502 m 562 502 l S 0 0 0 RG
+BT /F2 11 Tf 50 486 Td (SELECTED VERIFIED PROJECTS) Tj ET
+BT /F2 9.5 Tf 50 471 Td (1. BuildIoTBD Platform & Portal [Live | Company | Laravel, Livewire, Tailwind CSS, IoT]) Tj ET
+BT /F1 9 Tf 58 459 Td (IoT & embedded systems platform and digital storefront \(https://buildiotbd.com/\). Role: CTO.) Tj ET
+BT /F2 9.5 Tf 50 444 Td (2. Synapse [Live | Web/AI | Next.js, TypeScript, Tailwind CSS] - synapse-two-pi.vercel.app) Tj ET
+BT /F1 9 Tf 58 432 Td (Modern workspace & collaborative engineering web application deployed on Vercel.) Tj ET
+BT /F2 9.5 Tf 50 417 Td (3. HomeMeal Manager [Live | Web | React, TypeScript, Full-Stack] - meal-c-hill-beta.vercel.app) Tj ET
+BT /F1 9 Tf 58 405 Td (Interactive meal planning and shared expense management web application deployed on Vercel.) Tj ET
+BT /F2 9.5 Tf 50 390 Td (4. BongoScript [Completed | Team/Academic | C, Flex, Bison, Express, Socket.IO, Docker]) Tj ET
+BT /F1 9 Tf 58 378 Td (Banglish programming language & web compiler. Role: Lexer & Parser Integration \(5-member CSE team\).) Tj ET
+BT /F2 9.5 Tf 50 363 Td (5. Study Buddy Hub [In Progress | Individual | TypeScript, Web] - github.com/smtoha/study-buddy-hub) Tj ET
+BT /F1 9 Tf 58 351 Td (Collaborative academic study workspace and resource sharing platform for university learners.) Tj ET
+BT /F2 9.5 Tf 50 336 Td (6. Mira Robo [Prototype | Team | ESP32-S3, AI Voice, Bangla/English/Banglish, PC Automation]) Tj ET
+BT /F1 9 Tf 58 324 Td (Desktop AI companion robot prototype with voice interaction and robot-to-robot communication.) Tj ET
+0.6 w 0.72 0.42 0.21 RG 50 303 m 562 303 l S 0 0 0 RG
+BT /F2 11 Tf 50 287 Td (TECHNICAL TOOLKIT & RESEARCH INTERESTS) Tj ET
+BT /F1 9.5 Tf 50 273 Td (Languages & Web: TypeScript, JavaScript, Python, C, PHP, React, Next.js, Node.js, Express, Laravel) Tj ET
+BT /F1 9.5 Tf 50 260 Td (Embedded, Data & Infra: ESP32, ESP32-S3, Flex/Bison, MongoDB, MySQL, Supabase, Docker, Git, Vercel) Tj ET
+BT /F1 9.5 Tf 50 247 Td (Research Interests: NILM Energy Intelligence, Smart Agricultural IoT, Computer Vision & Eye Detection) Tj ET
 endstream
 endobj
 5 0 obj
@@ -53,10 +64,10 @@ xref
 0000000058 00000 n 
 0000000115 00000 n 
 0000000251 00000 n 
-0000002954 00000 n 
-0000003024 00000 n 
+0000004367 00000 n 
+0000004437 00000 n 
 trailer
 << /Size 7 /Root 1 0 R >>
 startxref
-3099
+4512
 %%EOF

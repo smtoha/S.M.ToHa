@@ -35,10 +35,13 @@ import { useLanguage, useSiteCms } from '../context/language-context';
 import {
   Project,
   ProjectBadgeType,
+  ProjectLifecycleStatus,
+  ProjectCollaborationType,
   ExperienceItem,
   ServiceItem,
   SkillItem,
   ResearchItem,
+  RoadmapItem,
 } from '../types/project';
 import { ADMIN_UNLOCK_SESSION_KEY, DEFAULT_ADMIN_PASSCODE } from '../lib/analytics-store';
 import {
@@ -1102,7 +1105,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                           </label>
                         </div>
                         <div>
-                          <label className={labelClass}>Value (e.g. 20+)</label>
+                          <label className={labelClass}>Value (e.g. 4, 18)</label>
                           <input
                             type="text"
                             value={stat.value}
@@ -1165,7 +1168,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                           Footer Stat #{idx + 1}
                         </span>
                         <div>
-                          <label className={labelClass}>Value (e.g. 20+, ∞)</label>
+                          <label className={labelClass}>Value (e.g. 4, 18, 2)</label>
                           <input
                             type="text"
                             value={stat.value}
@@ -1211,6 +1214,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   })}
                 </div>
               </div>
+
             </div>
           )}
 
@@ -1231,19 +1235,23 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   if (imported[0]) setSelectedProjectId(imported[0].id);
                 }}
                 onResync={(projectId, fresh) => {
+                  let conflictNote = '';
                   updateCms((draft) => {
                     const target = draft.projects.find((p) => p.id === projectId);
                     if (target) {
-                      // Refresh only the facts GitHub owns; keep any copy edited in the studio
+                      // Preserve manually curated fields (description, highlights, role, lifecycleStatus, teamMembers, contributions, demoUrl)
+                      if (target.demoUrl && fresh.demoUrl && target.demoUrl !== fresh.demoUrl) {
+                        conflictNote = `Kept curated live URL (${target.demoUrl}) instead of GitHub homepage (${fresh.demoUrl}).`;
+                      }
                       target.stars = fresh.stars;
-                      target.language = fresh.language;
+                      if (!target.language && fresh.language) target.language = fresh.language;
                       target.githubRepo = fresh.githubRepo;
-                      target.status = fresh.status;
-                      target.repoUrl = fresh.repoUrl;
+                      if (!target.repoUrl && fresh.repoUrl) target.repoUrl = fresh.repoUrl;
                       if (!target.demoUrl && fresh.demoUrl) target.demoUrl = fresh.demoUrl;
                     }
                     return draft;
                   });
+                  if (conflictNote) showToast(conflictNote);
                 }}
                 onShowToast={showToast}
                 inputClass={inputClass}
@@ -1647,6 +1655,147 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                         <option value="Case Study">Case Study</option>
                         <option value="Team Project">Team Project</option>
                       </select>
+                    </div>
+                  </div>
+
+                  {/* Lifecycle Status, Collaboration Scope, Role & Team Members */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+                    <div>
+                      <label className={labelClass}>Lifecycle Status</label>
+                      <select
+                        value={activeProject.lifecycleStatus || 'Prototype'}
+                        onChange={(e) =>
+                          updateCms((draft) => {
+                            const p = draft.projects.find((x) => x.id === activeProject.id);
+                            if (p) {
+                              p.lifecycleStatus = e.target.value as ProjectLifecycleStatus;
+                              p.isLive = e.target.value === 'Live';
+                            }
+                            return draft;
+                          })
+                        }
+                        className={inputClass}
+                      >
+                        <option value="Live">Live</option>
+                        <option value="Completed">Completed</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Prototype">Prototype</option>
+                        <option value="Research">Research</option>
+                        <option value="Planned">Planned</option>
+                        <option value="Archived">Archived</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className={labelClass}>Project Scope</label>
+                      <select
+                        value={activeProject.collaborationType || 'Individual'}
+                        onChange={(e) =>
+                          updateCms((draft) => {
+                            const p = draft.projects.find((x) => x.id === activeProject.id);
+                            if (p) {
+                              p.collaborationType = e.target.value as ProjectCollaborationType;
+                            }
+                            return draft;
+                          })
+                        }
+                        className={inputClass}
+                      >
+                        <option value="Individual">Individual</option>
+                        <option value="Academic">Academic</option>
+                        <option value="Company">Company</option>
+                        <option value="Team">Team</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className={labelClass}>My Role</label>
+                      <input
+                        type="text"
+                        value={activeProject.role || ''}
+                        onChange={(e) =>
+                          updateCms((draft) => {
+                            const p = draft.projects.find((x) => x.id === activeProject.id);
+                            if (p) p.role = e.target.value;
+                            return draft;
+                          })
+                        }
+                        placeholder="e.g. CTO / Lead Developer"
+                        className={inputClass}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={labelClass}>Development Period</label>
+                      <input
+                        type="text"
+                        value={activeProject.developmentPeriod || ''}
+                        onChange={(e) =>
+                          updateCms((draft) => {
+                            const p = draft.projects.find((x) => x.id === activeProject.id);
+                            if (p) p.developmentPeriod = e.target.value;
+                            return draft;
+                          })
+                        }
+                        placeholder="e.g. Apr 2026"
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                    <div>
+                      <label className={labelClass}>
+                        Individual Contributions (1 per line)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={(activeProject.contributions || []).join('\n')}
+                        onChange={(e) =>
+                          updateCms((draft) => {
+                            const p = draft.projects.find((x) => x.id === activeProject.id);
+                            if (p) {
+                              p.contributions = e.target.value
+                                .split('\n')
+                                .map((line) => line.trim())
+                                .filter(Boolean);
+                            }
+                            return draft;
+                          })
+                        }
+                        placeholder="List only verified individual contributions..."
+                        className={inputClass}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={labelClass}>
+                        Team Members (1 per line: Name | Role)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={(activeProject.teamMembers || [])
+                          .map((m) => (m.role ? `${m.name} | ${m.role}` : m.name))
+                          .join('\n')}
+                        onChange={(e) =>
+                          updateCms((draft) => {
+                            const p = draft.projects.find((x) => x.id === activeProject.id);
+                            if (p) {
+                              p.teamMembers = e.target.value
+                                .split('\n')
+                                .map((line) => line.trim())
+                                .filter(Boolean)
+                                .map((line) => {
+                                  const [name, role] = line.split('|').map((s) => s.trim());
+                                  return role ? { name, role } : { name };
+                                });
+                            }
+                            return draft;
+                          })
+                        }
+                        placeholder="S.M. Toha | Developer"
+                        className={inputClass}
+                      />
                     </div>
                   </div>
 
@@ -2077,6 +2226,22 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                           </div>
                         </div>
 
+                        <div>
+                          <label className={labelClass}>Organization Website URL (Optional)</label>
+                          <input
+                            type="url"
+                            value={exp.organizationUrl || ''}
+                            onChange={(e) =>
+                              updateCms((draft) => {
+                                draft.experienceItems[idx].organizationUrl = e.target.value;
+                                return draft;
+                              })
+                            }
+                            placeholder="https://gikpik.tech/ or https://buildiotbd.com/"
+                            className={inputClass}
+                          />
+                        </div>
+
                         {/* Bangla Role / Period / Org */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           <div>
@@ -2321,6 +2486,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   })}
                 </div>
               </div>
+
             </div>
           )}
 
@@ -3095,6 +3261,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   })}
                 </div>
               </div>
+
             </div>
           )}
 
@@ -3399,6 +3566,149 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                       </div>
                     );
                   })}
+                </div>
+              </div>
+
+              {/* Future Projects & Roadmap Manager */}
+              <div className={cardClass}>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8E0D4] dark:border-[#2C2621] pb-4 mb-5">
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-[#B86B35] dark:text-[#D89D70]">
+                      PLANNED INITIATIVES ({(cmsSnapshot.roadmapItems || []).length} ITEMS)
+                    </span>
+                    <h2 className="text-base sm:text-lg font-extrabold text-[#171512] dark:text-[#F5EFE6]">
+                      Future Projects &amp; Roadmap (Strictly Separated from Completed Work)
+                    </h2>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newRoadmap: RoadmapItem = {
+                        id: `roadmap-${Date.now().toString(36)}`,
+                        title: 'New Planned Initiative',
+                        category: 'AI',
+                        status: 'Planned',
+                        description: 'Concept stage initiative scheduled for future R&D.',
+                        tags: ['R&D', 'Planned'],
+                      };
+                      updateCms((draft) => {
+                        draft.roadmapItems = [...(draft.roadmapItems || []), newRoadmap];
+                        return draft;
+                      });
+                      showToast('Added new Roadmap item.');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6E452F] dark:bg-[#D89D70] text-[#FBF7F0] dark:text-[#171512] text-xs font-bold cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add Roadmap Item</span>
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  {(cmsSnapshot.roadmapItems || []).map((rm, idx) => (
+                    <div
+                      key={rm.id}
+                      className="p-4 rounded-2xl bg-[#F4EEE5]/60 dark:bg-[#221D19] border border-[#E2D8C8] dark:border-[#342C25] space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-[#171512] dark:text-[#F5EFE6]">
+                          #{idx + 1} · {rm.title}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateCms((draft) => {
+                              draft.roadmapItems = (draft.roadmapItems || []).filter(
+                                (item) => item.id !== rm.id
+                              );
+                              return draft;
+                            })
+                          }
+                          className="p-1 rounded bg-[#C93B2B]/15 text-[#C93B2B] dark:text-[#F87171] cursor-pointer"
+                          title="Delete roadmap item"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="sm:col-span-2">
+                          <label className={labelClass}>Title</label>
+                          <input
+                            type="text"
+                            value={rm.title}
+                            onChange={(e) =>
+                              updateCms((draft) => {
+                                if (draft.roadmapItems?.[idx]) {
+                                  draft.roadmapItems[idx].title = e.target.value;
+                                }
+                                return draft;
+                              })
+                            }
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label className={labelClass}>Category</label>
+                          <select
+                            value={rm.category}
+                            onChange={(e) =>
+                              updateCms((draft) => {
+                                if (draft.roadmapItems?.[idx]) {
+                                  draft.roadmapItems[idx].category = e.target
+                                    .value as RoadmapItem['category'];
+                                }
+                                return draft;
+                              })
+                            }
+                            className={inputClass}
+                          >
+                            <option value="Web">Web</option>
+                            <option value="AI">AI</option>
+                            <option value="IoT">IoT</option>
+                            <option value="Systems">Systems</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className={labelClass}>Description</label>
+                          <textarea
+                            rows={2}
+                            value={rm.description}
+                            onChange={(e) =>
+                              updateCms((draft) => {
+                                if (draft.roadmapItems?.[idx]) {
+                                  draft.roadmapItems[idx].description = e.target.value;
+                                }
+                                return draft;
+                              })
+                            }
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label className={labelClass}>Tags (Comma-separated)</label>
+                          <input
+                            type="text"
+                            value={rm.tags.join(', ')}
+                            onChange={(e) =>
+                              updateCms((draft) => {
+                                if (draft.roadmapItems?.[idx]) {
+                                  draft.roadmapItems[idx].tags = e.target.value
+                                    .split(',')
+                                    .map((t) => t.trim())
+                                    .filter(Boolean);
+                                }
+                                return draft;
+                              })
+                            }
+                            className={inputClass}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
