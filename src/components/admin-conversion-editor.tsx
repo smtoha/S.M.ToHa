@@ -274,7 +274,7 @@ export const AdminConversionEditor: React.FC<AdminConversionEditorProps> = ({
                 afterMetric: 'Automated < 45ms cloud pipeline',
                 roiDelta: '5× Faster Delivery',
                 projectTag: 'Custom Engineering Sprint',
-                projectUrl: 'https://github.com/toha129',
+                projectUrl: 'https://github.com/smtoha',
                 verified: true,
                 submittedAt: new Date().toISOString().slice(0, 10),
               };
@@ -323,7 +323,7 @@ export const AdminConversionEditor: React.FC<AdminConversionEditorProps> = ({
                     <span>Verified</span>
                   </label>
                 </div>
-                {testimonials.length > 1 && (
+                {testimonials.length > 0 && (
                   <button
                     type="button"
                     onClick={() =>

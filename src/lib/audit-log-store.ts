@@ -1,4 +1,5 @@
 import type { SiteCmsSnapshot } from './cms-store';
+import { DEFAULT_ADMIN_PASSCODE } from './analytics-store';
 
 export const CMS_AUDIT_STORAGE_KEY = 'sm-toha-cms-audit-log-v1';
 export const CMS_AUDIT_ACTOR_STORAGE_KEY = 'sm-toha-cms-audit-actor-v1';
@@ -63,79 +64,9 @@ function truncateVal(val: unknown, maxLen = 72): string {
 }
 
 export function createInitialAuditLogState(): CmsAuditLogState {
-  const now = Date.now();
   return {
-    entries: [
-      {
-        id: 'audit_seed_1',
-        actor: {
-          name: 'S.M. Toha',
-          email: 'ifthekhartohasm11@gmail.com',
-          role: 'Primary Administrator',
-          session: 'Admin Studio Session',
-        },
-        action: 'UPDATE',
-        section: 'Projects',
-        targetLabel: 'IoT Based Energy Monitoring System',
-        fieldPath: 'projects.iot-energy-monitor.metricValue',
-        summary: 'Verified real-time MQTT telemetry benchmark metric (50 Hz)',
-        previousValue: '40 Hz',
-        nextValue: '50 Hz',
-        timestamp: new Date(now - 1000 * 60 * 14).toISOString(),
-      },
-      {
-        id: 'audit_seed_2',
-        actor: {
-          name: 'S.M. Toha',
-          email: 'ifthekhartohasm11@gmail.com',
-          role: 'Primary Administrator',
-          session: 'Admin Studio Session',
-        },
-        action: 'UPDATE',
-        section: 'Hero & Identity',
-        targetLabel: 'Venture Affiliations (GikPik & BuildIoTBD)',
-        fieldPath: 'siteMetadata.eyebrow',
-        summary: 'Synced dual-venture affiliation metadata & hero eyebrow',
-        previousValue: 'CSE STUDENT · DEVELOPER',
-        nextValue: 'CSE STUDENT  ·  DEVELOPER  ·  RESEARCHER',
-        timestamp: new Date(now - 1000 * 60 * 48).toISOString(),
-      },
-      {
-        id: 'audit_seed_3',
-        actor: {
-          name: 'S.M. Toha',
-          email: 'ifthekhartohasm11@gmail.com',
-          role: 'Primary Administrator',
-          session: 'Admin Studio Session',
-        },
-        action: 'SECURITY',
-        section: 'Security & System',
-        targetLabel: 'Admin Studio Passcode Gate',
-        fieldPath: 'adminPasscode',
-        summary: 'Verified Admin Control Panel passcode protection & session policy',
-        previousValue: '••••',
-        nextValue: 'Active (PIN #2026)',
-        timestamp: new Date(now - 1000 * 60 * 115).toISOString(),
-      },
-      {
-        id: 'audit_seed_4',
-        actor: {
-          name: 'S.M. Toha',
-          email: 'ifthekhartohasm11@gmail.com',
-          role: 'Primary Administrator',
-          session: 'Admin Studio Session',
-        },
-        action: 'CREATE',
-        section: 'Research',
-        targetLabel: 'NILM for Appliance Monitoring',
-        fieldPath: 'researchItems.nilm',
-        summary: 'Published Sequence-to-Point NILM disaggregation research note',
-        previousValue: '—',
-        nextValue: 'In progress · Deep Learning & Smart Grid',
-        timestamp: new Date(now - 1000 * 60 * 210).toISOString(),
-      },
-    ],
-    updatedAt: new Date(now).toISOString(),
+    entries: [],
+    updatedAt: new Date().toISOString(),
   };
 }
 
@@ -160,15 +91,18 @@ export function detectCmsAuditMutations(
   const mutations: DetectedCmsMutation[] = [];
 
   // 1. Check Admin Passcode
-  if ((prev.adminPasscode || '2026') !== (next.adminPasscode || '2026')) {
+  if (
+    (prev.adminPasscode || DEFAULT_ADMIN_PASSCODE) !==
+    (next.adminPasscode || DEFAULT_ADMIN_PASSCODE)
+  ) {
     mutations.push({
       action: 'SECURITY',
       section: 'Security & System',
       targetLabel: 'Admin Access Passcode',
       fieldPath: 'adminPasscode',
       summary: 'Updated Admin Control Panel unlock passcode',
-      previousValue: `PIN (${prev.adminPasscode || '2026'})`,
-      nextValue: `PIN (${next.adminPasscode || '2026'})`,
+      previousValue: '••••',
+      nextValue: '•••• (updated)',
     });
   }
 

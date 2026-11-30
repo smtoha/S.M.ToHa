@@ -70,10 +70,10 @@ test('getTopViewedProjects ranks projects by total engagement descending', () =>
 });
 
 test('verifyAdminPasscode validates passcode cleanly', () => {
-  assert.equal(verifyAdminPasscode('2026', '2026'), true);
-  assert.equal(verifyAdminPasscode(' 2026 ', '2026'), true);
-  assert.equal(verifyAdminPasscode('0000', '2026'), false);
-  assert.equal(verifyAdminPasscode('', '2026'), false);
+  assert.equal(verifyAdminPasscode('Toha28012@28%'), true);
+  assert.equal(verifyAdminPasscode(' Toha28012@28% '), true);
+  assert.equal(verifyAdminPasscode('2026'), false);
+  assert.equal(verifyAdminPasscode(''), false);
 });
 
 test('getProjectCaseStudy provides 4 architecture nodes for every project and never invents benchmarks', () => {
@@ -100,7 +100,7 @@ test('detectCmsAuditMutations detects Hero, Project, and Security passcode chang
   const secMut = mutations.find((m) => m.action === 'SECURITY');
   assert.ok(secMut);
   assert.equal(secMut.section, 'Security & System');
-  assert.equal(secMut.nextValue, 'PIN (7788)');
+  assert.equal(secMut.nextValue, '•••• (updated)');
 
   const heroMut = mutations.find((m) => m.section === 'Hero & Identity');
   assert.ok(heroMut);
@@ -173,7 +173,50 @@ test('appendAuditLogEntryToState records Who, What, When and coalesces rapid key
 });
 
 test('filterAuditLogEntries filters by section, action type, and free-text search', () => {
-  const state = createInitialAuditLogState();
+  let state = createInitialAuditLogState();
+  assert.equal(state.entries.length, 0);
+
+  state = appendAuditLogEntryToState(
+    state,
+    {
+      action: 'UPDATE',
+      section: 'Projects',
+      targetLabel: 'OrderFlow AI',
+      fieldPath: 'projects.orderflow-ai.metricValue',
+      summary: 'Updated project metric',
+      previousValue: 'old',
+      nextValue: 'new',
+    },
+    DEFAULT_AUDIT_ACTOR,
+    { timestamp: '2026-10-29T16:00:00.000Z' }
+  );
+  state = appendAuditLogEntryToState(
+    state,
+    {
+      action: 'SECURITY',
+      section: 'Security & System',
+      targetLabel: 'Admin Access Passcode',
+      fieldPath: 'adminPasscode',
+      summary: 'Updated Admin Control Panel unlock passcode',
+      previousValue: '••••',
+      nextValue: '•••• (updated)',
+    },
+    DEFAULT_AUDIT_ACTOR,
+    { timestamp: '2026-10-29T16:01:00.000Z' }
+  );
+  state = appendAuditLogEntryToState(
+    state,
+    {
+      action: 'CREATE',
+      section: 'Research',
+      targetLabel: 'NILM for Appliance Monitoring',
+      fieldPath: 'researchItems.nilm',
+      summary: 'Published NILM research note',
+    },
+    DEFAULT_AUDIT_ACTOR,
+    { timestamp: '2026-10-29T16:02:00.000Z' }
+  );
+
   const onlyProjects = filterAuditLogEntries(state.entries, {
     section: 'Projects',
     action: 'ALL',

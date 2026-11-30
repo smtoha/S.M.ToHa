@@ -1,5 +1,6 @@
 export const ANALYTICS_STORAGE_KEY = 'sm-toha-portfolio-analytics-v1';
 export const ADMIN_UNLOCK_SESSION_KEY = 'sm-toha-admin-unlocked-v1';
+export const DEFAULT_ADMIN_PASSCODE = 'Toha28012@28%';
 
 export type TelemetryEventType =
   | 'page_view'
@@ -115,9 +116,12 @@ export function getTopViewedProjects(
     .sort((a, b) => b.totalEngagement - a.totalEngagement);
 }
 
-export function verifyAdminPasscode(entered: string, expected = '2026'): boolean {
+export function verifyAdminPasscode(
+  entered: string,
+  expected = DEFAULT_ADMIN_PASSCODE
+): boolean {
   const cleanEntered = entered.trim();
-  const cleanExpected = (expected || '2026').trim();
+  const cleanExpected = (expected || DEFAULT_ADMIN_PASSCODE).trim();
   return cleanEntered.length > 0 && cleanEntered === cleanExpected;
 }
 

@@ -39,6 +39,7 @@ import {
 import {
   PortfolioAnalyticsState,
   ANALYTICS_STORAGE_KEY,
+  DEFAULT_ADMIN_PASSCODE,
   createInitialAnalyticsState,
   getTopViewedProjects,
   loadLocalAnalytics,
@@ -99,7 +100,7 @@ export const AdminPasscodeGate: React.FC<AdminPasscodeGateProps> = ({
       setError(null);
       onUnlock();
     } else {
-      setError('Incorrect passcode. Default passcode is 2026 unless changed in settings.');
+      setError('Incorrect passcode. Please check your administrator passcode and try again.');
     }
   };
 
@@ -148,7 +149,7 @@ export const AdminPasscodeGate: React.FC<AdminPasscodeGateProps> = ({
                   setPasscode(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder="Enter passcode (default: 2026)"
+                placeholder="Enter admin passcode"
                 autoFocus
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F4EEE5] dark:bg-[#231E1A] border border-[#DDD2C2] dark:border-[#362E28] text-sm font-mono text-[#171512] dark:text-[#F5EFE6] focus:outline-none focus:border-[#B86B35] dark:focus:border-[#D89D70]"
               />
@@ -162,7 +163,7 @@ export const AdminPasscodeGate: React.FC<AdminPasscodeGateProps> = ({
 
           <div className="flex items-center justify-between gap-3 pt-1">
             <span className="text-[11px] font-mono text-[#716B64] dark:text-[#9E9488]">
-              Default PIN: <strong className="text-[#171512] dark:text-[#F5EFE6]">2026</strong>
+              Protected admin session
             </span>
             <button
               type="submit"
@@ -1248,7 +1249,7 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
     loadLocalAnalytics()
   );
   const [loading, setLoading] = useState(false);
-  const [passcodeDraft, setPasscodeDraft] = useState(adminPasscode || '2026');
+  const [passcodeDraft, setPasscodeDraft] = useState(adminPasscode || DEFAULT_ADMIN_PASSCODE);
 
   const fetchServerAnalytics = async () => {
     setLoading(true);
@@ -1491,10 +1492,10 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
             <button
               type="button"
               onClick={() => {
-                const cleaned = passcodeDraft.trim() || '2026';
+                const cleaned = passcodeDraft.trim() || DEFAULT_ADMIN_PASSCODE;
                 setPasscodeDraft(cleaned);
                 onUpdatePasscode(cleaned);
-                onShowToast(`Updated Admin passcode to "${cleaned}".`);
+                onShowToast('Updated Admin passcode.');
               }}
               className="w-full py-2.5 rounded-xl bg-[#191614] dark:bg-[#D89D70] text-[#FBF7F0] dark:text-[#171512] text-xs font-extrabold hover:opacity-90 transition-opacity cursor-pointer"
             >

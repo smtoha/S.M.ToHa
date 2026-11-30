@@ -40,7 +40,7 @@ import {
   SkillItem,
   ResearchItem,
 } from '../types/project';
-import { ADMIN_UNLOCK_SESSION_KEY } from '../lib/analytics-store';
+import { ADMIN_UNLOCK_SESSION_KEY, DEFAULT_ADMIN_PASSCODE } from '../lib/analytics-store';
 import {
   CMS_AUDIT_EVENT_NAME,
   loadLocalAuditLog,
@@ -314,7 +314,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   if (!isUnlocked) {
     return (
       <AdminPasscodeGate
-        expectedPasscode={cmsSnapshot.adminPasscode || '2026'}
+        expectedPasscode={cmsSnapshot.adminPasscode || DEFAULT_ADMIN_PASSCODE}
         onUnlock={() => {
           setIsUnlocked(true);
           try {
@@ -3702,7 +3702,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
           {activeTab === 'analytics' && (
             <AdminAnalyticsPanel
               projects={cmsSnapshot.projects}
-              adminPasscode={cmsSnapshot.adminPasscode || '2026'}
+              adminPasscode={cmsSnapshot.adminPasscode || DEFAULT_ADMIN_PASSCODE}
               onUpdatePasscode={(newPin) =>
                 updateCms((draft) => {
                   draft.adminPasscode = newPin;

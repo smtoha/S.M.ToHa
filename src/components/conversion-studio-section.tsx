@@ -1635,16 +1635,6 @@ export const ConversionStudioSection: React.FC<ConversionStudioSectionProps> = (
                     </button>
 
                     <a
-                      href={fastLaneLinks.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1F7A4C]/15 text-[#1F7A4C] dark:text-[#4EA470] border border-[#1F7A4C]/30 text-xs font-extrabold"
-                    >
-                      <MessageSquare className="w-3.5 h-3.5" />
-                      <span>WhatsApp Fast-Lane</span>
-                    </a>
-
-                    <a
                       href={fastLaneLinks.mailtoUrl}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#EFE7DA] dark:bg-[#25201B] text-[#6B4423] dark:text-[#D89D70] text-xs font-bold"
                     >

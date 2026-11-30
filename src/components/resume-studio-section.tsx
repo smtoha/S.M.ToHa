@@ -344,7 +344,7 @@ export const ResumeStudioSection: React.FC<ResumeStudioSectionProps> = ({
                 )}
                 {builderState.contact.links && (
                   <div className="pt-1 space-y-1 text-[11px] text-[#5A534A]">
-                    <div>github.com/{siteMeta.githubUsername || 'toha129'}</div>
+                    <div>github.com/{siteMeta.githubUsername || 'smtoha'}</div>
                     <div>linkedin.com/in/sm-toha</div>
                     <div>gikpik.tech · buildiotbd.com</div>
                   </div>
@@ -618,7 +618,7 @@ export const ResumeStudioSection: React.FC<ResumeStudioSectionProps> = ({
                 {builderState.phone.trim() && <span>· {builderState.phone.trim()}</span>}
                 {builderState.contact.links && (
                   <span>
-                    · github.com/{siteMeta.githubUsername || 'toha129'} · gikpik.tech ·
+                    · github.com/{siteMeta.githubUsername || 'smtoha'} · gikpik.tech ·
                     buildiotbd.com
                   </span>
                 )}

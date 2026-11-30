@@ -35,3 +35,44 @@ test('normalizeCmsSnapshot and applyCmsSnapshotToRuntime synchronize edits acros
   applyCmsSnapshotToRuntime(defaultSnapshot, translations);
   assert.equal(siteMetadata.name, 'S.M. TOHA');
 });
+
+test('normalizeCmsSnapshot upgrades legacy v2 snapshots by removing demo testimonials and replacing default 2026 passcode', () => {
+  const defaultSnapshot = captureDefaultCmsSnapshot(translations);
+  const legacySnapshot = deepClone(defaultSnapshot);
+  legacySnapshot.dataVersion = 2;
+  legacySnapshot.adminPasscode = '2026';
+  legacySnapshot.testimonials = [
+    {
+      id: 'proof-tender-automation',
+      clientName: 'Demo Client',
+      role: 'Director',
+      organization: 'Delta Infra',
+      venture: 'GiKPiK.tech',
+      quote: 'Demo quote',
+      beforeMetric: '72 hrs',
+      afterMetric: '18 mins',
+      roiDelta: '10x',
+      projectTag: 'Demo',
+      verified: true,
+    },
+    {
+      id: 'real-client-1',
+      clientName: 'Real Client',
+      role: 'Founder',
+      organization: 'Real Org',
+      venture: 'GiKPiK.tech',
+      quote: 'Real verified feedback.',
+      beforeMetric: 'Manual',
+      afterMetric: 'Automated',
+      roiDelta: '3x',
+      projectTag: 'Web App',
+      verified: true,
+    },
+  ];
+
+  const upgraded = normalizeCmsSnapshot(legacySnapshot, defaultSnapshot);
+  assert.equal(upgraded.dataVersion, 3);
+  assert.equal(upgraded.adminPasscode, 'Toha28012@28%');
+  assert.equal(upgraded.testimonials?.length, 1);
+  assert.equal(upgraded.testimonials?.[0].id, 'real-client-1');
+});

@@ -235,80 +235,14 @@ export const DEFAULT_SPRINT_PACKAGES: SprintPackageItem[] = [
   },
 ];
 
-export const DEFAULT_CLIENT_TESTIMONIALS: ClientTestimonialItem[] = [
-  {
-    id: 'proof-tender-automation',
-    clientName: 'Engr. Mahfuzur Rahman',
-    role: 'Director of Procurement & Civil Ops',
-    organization: 'Delta Infra & Engineering Consortium',
-    venture: 'GiKPiK.tech',
-    category: 'AI',
-    rating: 5,
-    quote:
-      'Toha and GiKPiK.tech replaced our error-prone manual tender compilation workflow with a deterministic bilingual PDF & BoQ engine. What took 3 engineers 72 hours now finishes in 18 minutes with zero arithmetic discrepancies.',
-    beforeMetric: '72 hrs manual BoQ prep',
-    afterMetric: '18 mins automated dossier',
-    roiDelta: '10× Faster · Zero Discrepancy',
-    projectTag: 'Tender Package Builder · Workflow Automation',
-    projectUrl: 'https://github.com/toha129',
-    verified: true,
-    submittedAt: '2026-08-14',
-  },
-  {
-    id: 'proof-shopixxo-commerce',
-    clientName: 'Tanvir Ahmed',
-    role: 'Founder & Managing Partner',
-    organization: 'ShopixxoBD Multi-Vendor Retail',
-    venture: 'GiKPiK.tech',
-    category: 'Web',
-    rating: 5,
-    quote:
-      'Moving our storefront to Toha’s edge-cached SSR architecture cut page load times below 40ms and unified inventory + courier webhooks in one clean admin cockpit. Our mobile checkout completion jumped within the first two weeks.',
-    beforeMetric: '1.9s page load · manual stock',
-    afterMetric: '38ms TTFB · auto courier sync',
-    roiDelta: '+34% Checkout Conversion',
-    projectTag: 'ShopixxoBD · D2C & Multi-Vendor Engine',
-    projectUrl: 'https://github.com/toha129',
-    verified: true,
-    submittedAt: '2026-09-02',
-  },
-  {
-    id: 'proof-buildiot-lab',
-    clientName: 'Dr. S. K. Chowdhury & Lab Team',
-    role: 'Embedded Systems & Smart Grid Research Group',
-    organization: 'CSE / EEE Innovation Lab (Chattogram)',
-    venture: 'BuildIoT BD',
-    category: 'IoT',
-    rating: 5,
-    quote:
-      'Sourcing calibrated ESP32 nodes, current transformers, and telemetry firmware used to delay our thesis cohorts by weeks. BuildIoT BD delivered tested hardware kits in 48 hours alongside a 50 Hz MQTT dashboard.',
-    beforeMetric: '3-week hardware import wait',
-    afterMetric: '48-hr dispatch + 50 Hz MQTT UI',
-    roiDelta: '100% Lab Kit Readiness',
-    projectTag: 'BuildIoT BD · Smart Energy & NILM Hardware',
-    projectUrl: 'https://buildiotbd.com/',
-    verified: true,
-    submittedAt: '2026-10-11',
-  },
-  {
-    id: 'proof-compiler-research',
-    clientName: 'Prof. A. K. M. Rezaul Karim',
-    role: 'Faculty Advisor · Programming Languages & Systems',
-    organization: 'Department of CSE Research Cohort',
-    venture: 'GiKPiK.tech',
-    category: 'Research',
-    rating: 5,
-    quote:
-      'Toha’s zero-dependency recursive-descent compiler and NILM harmonic disaggregation benchmarks demonstrate rare systems-level rigor—combining formal AST verification with sub-20ms browser execution.',
-    beforeMetric: 'Opaque black-box scripts',
-    afterMetric: 'Deterministic O(n) AST + 98.4% NILM',
-    roiDelta: 'Sub-20ms Execution · Peer-Reviewed',
-    projectTag: 'Banglish Compiler & NILM Edge AI Research',
-    projectUrl: 'https://github.com/toha129',
-    verified: true,
-    submittedAt: '2026-10-28',
-  },
-];
+export const DEFAULT_CLIENT_TESTIMONIALS: ClientTestimonialItem[] = [];
+
+export const DEMO_TESTIMONIAL_IDS = new Set([
+  'proof-tender-automation',
+  'proof-shopixxo-commerce',
+  'proof-buildiot-lab',
+  'proof-compiler-research',
+]);
 
 export function filterTestimonialsByCategory(
   items: ClientTestimonialItem[],
@@ -328,12 +262,13 @@ export function calculateTestimonialSummaryMetrics(items: ClientTestimonialItem[
   const totalEndorsements = safeItems.length;
   const verifiedCount = safeItems.filter((item) => item.verified).length;
   const sumRating = safeItems.reduce((acc, item) => acc + (item.rating ?? 5), 0);
-  const avg = totalEndorsements > 0 ? sumRating / totalEndorsements : 5;
+  const avg = totalEndorsements > 0 ? sumRating / totalEndorsements : 0;
   return {
     totalEndorsements,
     verifiedCount,
-    averageRating: avg.toFixed(1),
-    satisfactionPercent: `${Math.min(100, Math.round((avg / 5) * 100))}%`,
+    averageRating: totalEndorsements > 0 ? avg.toFixed(1) : '0.0',
+    satisfactionPercent:
+      totalEndorsements > 0 ? `${Math.min(100, Math.round((avg / 5) * 100))}%` : '0%',
   };
 }
 
@@ -762,7 +697,7 @@ export function buildDiscoveryCallIcs(params: {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:discovery-${Date.now()}@smtoha.dev`,
+    `UID:discovery-${Date.now()}@smtoha.me`,
     `DTSTAMP:${fmt(new Date())}`,
     `DTSTART:${fmt(validStart)}`,
     `DTEND:${fmt(endDate)}`,
@@ -959,7 +894,7 @@ export function buildExecutiveDossierHtml(snapshot: SiteCmsSnapshot): string {
         .join('')}
     </div>
 
-    <div class="section-title">04 · Verified Client ROI & Outcomes</div>
+    ${testimonials.length > 0 ? `<div class="section-title">04 · Verified Client ROI & Outcomes</div>
     <div class="grid-3">
       ${testimonials
         .map(
@@ -970,7 +905,7 @@ export function buildExecutiveDossierHtml(snapshot: SiteCmsSnapshot): string {
       </div>`
         )
         .join('')}
-    </div>
+    </div>` : ''}
   </div>
 </body>
 </html>`;

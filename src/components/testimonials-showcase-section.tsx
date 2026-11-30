@@ -148,31 +148,35 @@ export const TestimonialsShowcaseSection: React.FC = () => {
 
           {/* Summary Social Proof Metrics Pill Bar */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="px-3.5 py-2 rounded-2xl bg-[#F4EEE5] dark:bg-[#221D19] border border-[#E2D8C8] dark:border-[#342C25] flex items-center gap-2.5">
-              <div className="flex items-center text-[#D97706] dark:text-[#FBBF24]">
-                <Star className="w-4 h-4 fill-current" />
-              </div>
-              <div>
-                <div className="text-xs font-extrabold text-[#171512] dark:text-[#F5EFE6] tabular-nums">
-                  {summary.averageRating} / 5.0 ({summary.satisfactionPercent})
+            {allTestimonials.length > 0 && (
+              <>
+                <div className="px-3.5 py-2 rounded-2xl bg-[#F4EEE5] dark:bg-[#221D19] border border-[#E2D8C8] dark:border-[#342C25] flex items-center gap-2.5">
+                  <div className="flex items-center text-[#D97706] dark:text-[#FBBF24]">
+                    <Star className="w-4 h-4 fill-current" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-extrabold text-[#171512] dark:text-[#F5EFE6] tabular-nums">
+                      {summary.averageRating} / 5.0 ({summary.satisfactionPercent})
+                    </div>
+                    <div className="text-[10px] text-[#6E452F] dark:text-[#D89D70]">
+                      {language === 'bn' ? 'ক্লায়েন্ট সন্তুষ্টি' : 'Verified Client Rating'}
+                    </div>
+                  </div>
                 </div>
-                <div className="text-[10px] text-[#6E452F] dark:text-[#D89D70]">
-                  {language === 'bn' ? 'ক্লায়েন্ট সন্তুষ্টি' : 'Verified Client Rating'}
-                </div>
-              </div>
-            </div>
 
-            <div className="px-3.5 py-2 rounded-2xl bg-[#F4EEE5] dark:bg-[#221D19] border border-[#E2D8C8] dark:border-[#342C25] flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#2E6B47] dark:text-[#4EA470]" />
-              <div>
-                <div className="text-xs font-extrabold text-[#171512] dark:text-[#F5EFE6] tabular-nums">
-                  {summary.verifiedCount} {language === 'bn' ? 'টি কেস প্রুফ' : 'Verified Endorsements'}
+                <div className="px-3.5 py-2 rounded-2xl bg-[#F4EEE5] dark:bg-[#221D19] border border-[#E2D8C8] dark:border-[#342C25] flex items-center gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-[#2E6B47] dark:text-[#4EA470]" />
+                  <div>
+                    <div className="text-xs font-extrabold text-[#171512] dark:text-[#F5EFE6] tabular-nums">
+                      {summary.verifiedCount} {language === 'bn' ? 'টি কেস প্রুফ' : 'Verified Endorsements'}
+                    </div>
+                    <div className="text-[10px] text-[#6E452F] dark:text-[#D89D70]">
+                      GiKPiK.tech &amp; BuildIoT BD
+                    </div>
+                  </div>
                 </div>
-                <div className="text-[10px] text-[#6E452F] dark:text-[#D89D70]">
-                  GiKPiK.tech &amp; BuildIoT BD
-                </div>
-              </div>
-            </div>
+              </>
+            )}
 
             <button
               type="button"
@@ -192,49 +196,70 @@ export const TestimonialsShowcaseSection: React.FC = () => {
         </div>
 
         {/* Partner Organizations & Category Filter Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-b border-[#E8E0D4] dark:border-[#26201B]">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#7A7269] dark:text-[#9E9489] mr-1">
-              {language === 'bn' ? 'ক্যাটাগরি ফিল্টার:' : 'Filter by Domain:'}
-            </span>
-            {CATEGORIES.map((cat) => {
-              const active = selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#6E452F] dark:bg-[#D89D70] text-[#FBF7F0] dark:text-[#171512]'
-                      : 'bg-[#F4EEE5] dark:bg-[#231E1A] text-[#5A534A] dark:text-[#B8AFA4] hover:text-[#171512] dark:hover:text-[#F5EFE6] border border-[#E2D8C8] dark:border-[#342C25]'
-                  }`}
-                >
-                  {cat === 'All'
-                    ? language === 'bn'
-                      ? `সব (${allTestimonials.length})`
-                      : `All (${allTestimonials.length})`
-                    : cat}
-                </button>
-              );
-            })}
-          </div>
+        {allTestimonials.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-b border-[#E8E0D4] dark:border-[#26201B]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#7A7269] dark:text-[#9E9489] mr-1">
+                {language === 'bn' ? 'ক্যাটাগরি ফিল্টার:' : 'Filter by Domain:'}
+              </span>
+              {CATEGORIES.map((cat) => {
+                const active = selectedCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#6E452F] dark:bg-[#D89D70] text-[#FBF7F0] dark:text-[#171512]'
+                        : 'bg-[#F4EEE5] dark:bg-[#231E1A] text-[#5A534A] dark:text-[#B8AFA4] hover:text-[#171512] dark:hover:text-[#F5EFE6] border border-[#E2D8C8] dark:border-[#342C25]'
+                    }`}
+                  >
+                    {cat === 'All'
+                      ? language === 'bn'
+                        ? `সব (${allTestimonials.length})`
+                        : `All (${allTestimonials.length})`
+                      : cat}
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#6E452F] dark:text-[#D89D70] font-semibold">
-            <span className="inline-flex items-center gap-1">
-              <Building2 className="w-3.5 h-3.5" />
-              <span>Delta Infra Consortium</span>
-            </span>
-            <span className="text-[#C8BCA9] dark:text-[#443B34]">•</span>
-            <span>ShopixxoBD Retail</span>
-            <span className="text-[#C8BCA9] dark:text-[#443B34]">•</span>
-            <span>CSE/EEE Smart Grid Lab</span>
-            <span className="text-[#C8BCA9] dark:text-[#443B34]">•</span>
-            <span>BuildIoT BD</span>
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#6E452F] dark:text-[#D89D70] font-semibold">
+              {Array.from(new Set(allTestimonials.map((t) => t.organization).filter(Boolean)))
+                .slice(0, 4)
+                .map((org, idx) => (
+                  <React.Fragment key={org}>
+                    {idx > 0 && <span className="text-[#C8BCA9] dark:text-[#443B34]">•</span>}
+                    <span className="inline-flex items-center gap-1">
+                      {idx === 0 && <Building2 className="w-3.5 h-3.5" />}
+                      <span>{org}</span>
+                    </span>
+                  </React.Fragment>
+                ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Testimonials Grid */}
+        {filteredTestimonials.length === 0 ? (
+          <div className="mt-6 rounded-2xl border border-dashed border-[#D8CBB8] dark:border-[#342C25] bg-[#F4EEE5]/50 dark:bg-[#1E1A16]/60 p-8 text-center space-y-2">
+            <p className="text-sm font-bold text-[#171512] dark:text-[#F5EFE6]">
+              {allTestimonials.length === 0
+                ? language === 'bn'
+                  ? 'এখনো কোনো ক্লায়েন্ট প্রশংসাপত্র যোগ করা হয়নি।'
+                  : 'No client endorsements published yet.'
+                : language === 'bn'
+                  ? 'এই ক্যাটাগরিতে কোনো প্রশংসাপত্র নেই।'
+                  : `No endorsements in ${selectedCategory} yet.`}
+            </p>
+            <p className="text-xs text-[#5A534A] dark:text-[#A89F94] max-w-md mx-auto">
+              {language === 'bn'
+                ? 'একসাথে কাজ করে থাকলে আপনার অভিজ্ঞতা শেয়ার করুন।'
+                : 'Worked together on a web, AI, or IoT project? Share an endorsement above.'}
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
           {filteredTestimonials.map((item) => {
             const stars = Math.max(1, Math.min(5, item.rating ?? 5));
@@ -333,6 +358,7 @@ export const TestimonialsShowcaseSection: React.FC = () => {
             );
           })}
         </div>
+        )}
       </div>
 
       {/* Modal: Submit Client / Partner Endorsement */}

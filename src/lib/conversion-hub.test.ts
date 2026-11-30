@@ -110,16 +110,54 @@ test('buildExecutiveDossierHtml injects live CMS snapshot data into print-ready 
 });
 
 test('filterTestimonialsByCategory and calculateTestimonialSummaryMetrics compute accurate social proof stats', () => {
-  const all = filterTestimonialsByCategory(DEFAULT_CLIENT_TESTIMONIALS, 'All');
-  assert.equal(all.length, 4);
+  assert.equal(DEFAULT_CLIENT_TESTIMONIALS.length, 0);
+  const emptyMetrics = calculateTestimonialSummaryMetrics([]);
+  assert.equal(emptyMetrics.totalEndorsements, 0);
+  assert.equal(emptyMetrics.verifiedCount, 0);
 
-  const iotOnly = filterTestimonialsByCategory(DEFAULT_CLIENT_TESTIMONIALS, 'IoT');
+  const sampleTestimonials = [
+    {
+      id: 't-web',
+      clientName: 'Client A',
+      role: 'CTO',
+      organization: 'Org A',
+      venture: 'GiKPiK.tech' as const,
+      category: 'Web' as const,
+      rating: 5,
+      quote: 'Great web engineering delivery.',
+      beforeMetric: 'Slow',
+      afterMetric: 'Fast',
+      roiDelta: '2x Faster',
+      projectTag: 'Web App',
+      verified: true,
+    },
+    {
+      id: 't-iot',
+      clientName: 'Client B',
+      role: 'Lab Lead',
+      organization: 'Org B',
+      venture: 'BuildIoT BD' as const,
+      category: 'IoT' as const,
+      rating: 5,
+      quote: 'Great IoT kit delivery.',
+      beforeMetric: 'Manual',
+      afterMetric: 'Automated',
+      roiDelta: '100% Ready',
+      projectTag: 'IoT',
+      verified: true,
+    },
+  ];
+
+  const all = filterTestimonialsByCategory(sampleTestimonials, 'All');
+  assert.equal(all.length, 2);
+
+  const iotOnly = filterTestimonialsByCategory(sampleTestimonials, 'IoT');
   assert.equal(iotOnly.length, 1);
   assert.equal(iotOnly[0].venture, 'BuildIoT BD');
 
-  const metrics = calculateTestimonialSummaryMetrics(DEFAULT_CLIENT_TESTIMONIALS);
-  assert.equal(metrics.totalEndorsements, 4);
-  assert.equal(metrics.verifiedCount, 4);
+  const metrics = calculateTestimonialSummaryMetrics(sampleTestimonials);
+  assert.equal(metrics.totalEndorsements, 2);
+  assert.equal(metrics.verifiedCount, 2);
   assert.equal(metrics.averageRating, '5.0');
   assert.equal(metrics.satisfactionPercent, '100%');
 });

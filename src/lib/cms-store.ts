@@ -22,16 +22,18 @@ import {
   ClientTestimonialItem,
   DEFAULT_SPRINT_PACKAGES,
   DEFAULT_CLIENT_TESTIMONIALS,
+  DEMO_TESTIMONIAL_IDS,
 } from './conversion-hub';
+import { DEFAULT_ADMIN_PASSCODE } from './analytics-store';
 
 export const CMS_STORAGE_KEY = 'sm-toha-admin-cms-v2';
 
 /**
  * Bump this when the built-in content changes in a way saved snapshots must not override
- * (v2: demo projects replaced by real GitHub-backed projects). Older saved snapshots keep
- * only their passcode, testimonials and sprint packages.
+ * (v2: demo projects replaced by real GitHub-backed projects;
+ *  v3: demo testimonials removed and admin passcode updated).
  */
-export const CMS_DATA_VERSION = 2;
+export const CMS_DATA_VERSION = 3;
 
 export type SiteMetadataModel = typeof siteMetadata;
 
@@ -84,7 +86,7 @@ export function captureDefaultCmsSnapshot(
       sprintPackages: deepClone(DEFAULT_SPRINT_PACKAGES),
       testimonials: deepClone(DEFAULT_CLIENT_TESTIMONIALS),
       translations: deepClone(initialTranslations),
-      adminPasscode: '2026',
+      adminPasscode: DEFAULT_ADMIN_PASSCODE,
       dataVersion: CMS_DATA_VERSION,
       updatedAt: new Date().toISOString(),
     };
@@ -102,16 +104,27 @@ export function normalizeCmsSnapshot(
   incomingSnapshot: Partial<SiteCmsSnapshot>,
   fallback: SiteCmsSnapshot
 ): SiteCmsSnapshot {
-  // Snapshots saved before the current data version still carry the old demo content.
-  // Keep only the owner's settings from them and take everything else from the defaults.
-  const isStale = (incomingSnapshot.dataVersion || 1) < CMS_DATA_VERSION;
-  const rawSnapshot: Partial<SiteCmsSnapshot> = isStale
+  // Snapshots saved before the current data version may still carry old demo content
+  // or the legacy default passcode ('2026').
+  const incomingVersion = incomingSnapshot.dataVersion || 1;
+  const legacyDefaultRemoved =
+    incomingVersion < 3 && incomingSnapshot.adminPasscode?.trim() === '2026';
+  const cleanedIncomingTestimonials = Array.isArray(incomingSnapshot.testimonials)
+    ? incomingSnapshot.testimonials.filter((item) => !DEMO_TESTIMONIAL_IDS.has(item.id))
+    : undefined;
+
+  const isPreV2 = incomingVersion < 2;
+  const rawSnapshot: Partial<SiteCmsSnapshot> = isPreV2
     ? {
-        adminPasscode: incomingSnapshot.adminPasscode,
-        testimonials: incomingSnapshot.testimonials,
+        adminPasscode: legacyDefaultRemoved ? undefined : incomingSnapshot.adminPasscode,
+        testimonials: cleanedIncomingTestimonials,
         sprintPackages: incomingSnapshot.sprintPackages,
       }
-    : incomingSnapshot;
+    : {
+        ...incomingSnapshot,
+        adminPasscode: legacyDefaultRemoved ? undefined : incomingSnapshot.adminPasscode,
+        testimonials: cleanedIncomingTestimonials,
+      };
 
   const next: SiteCmsSnapshot = {
     siteMetadata: {
@@ -168,7 +181,7 @@ export function normalizeCmsSnapshot(
     adminPasscode:
       typeof rawSnapshot.adminPasscode === 'string' && rawSnapshot.adminPasscode.trim().length > 0
         ? rawSnapshot.adminPasscode.trim()
-        : fallback.adminPasscode || '2026',
+        : fallback.adminPasscode || DEFAULT_ADMIN_PASSCODE,
     dataVersion: CMS_DATA_VERSION,
     updatedAt: rawSnapshot.updatedAt || new Date().toISOString(),
   };

@@ -21,43 +21,88 @@ import {
   recordTelemetryEventToState,
 } from './src/lib/analytics-store.js';
 import {
-  type CmsAuditLogState,
   DEFAULT_AUDIT_ACTOR,
   createInitialAuditLogState,
   appendAuditLogEntryToState,
 } from './src/lib/audit-log-store.js';
+import { DEMO_TESTIMONIAL_IDS } from './src/lib/conversion-hub.js';
 import { GoogleGenAI, type GenerateContentResponse } from '@google/genai';
 import {
   type AssistantModelMode,
   MODEL_BY_MODE,
   type ChatTurn,
   type AgentAction,
-  type SuggestedPageId,
   type DynamicPortfolioRuntimeContext,
-  GIKPIK_PROJECT_BRIEFS,
   PORTFOLIO_AGENT_TOOLS,
-  resolveProjectFromText,
   buildPortfolioSystemInstruction,
   detectDeterministicAgentActions,
   detectSuggestedPages,
   buildCuratedGuideFallback,
 } from './src/lib/assistant-guide.js';
+import {
+  isGroqConfigured,
+  mapToolCallToAgentAction,
+  runGroqAssistantChat,
+} from './src/lib/groq-assistant.js';
+import {
+  type StoredInquiry,
+  type PwaCacheRefreshEntry,
+  type StoredPwaCacheState,
+  type StoredTestimonial,
+  createInquiry,
+  deleteInquiryById,
+  getAnalyticsState,
+  getAuditLogState,
+  getPwaCacheState,
+  getSiteConfig,
+  isSupabaseConfigured,
+  listInquiries,
+  listStoredTestimonials,
+  resetSiteConfig,
+  saveAnalyticsState,
+  saveAuditLogState,
+  savePwaCacheState,
+  saveSiteConfig,
+  saveStoredTestimonial,
+  uploadCmsAsset,
+} from './src/lib/supabase-store.js';
+
+export type { StoredInquiry };
 
 const PORT = Number(process.env.PORT) || 3000;
 
+function isGeminiConfigured(): boolean {
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  return apiKey.length > 0 && apiKey !== 'MY_GEMINI_API_KEY';
+}
+
 function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+  if (!isGeminiConfigured()) {
     return null;
   }
   return new GoogleGenAI({
-    apiKey,
+    apiKey: process.env.GEMINI_API_KEY!,
     httpOptions: {
       headers: {
         'User-Agent': 'aistudio-build',
       },
     },
   });
+}
+
+function asyncRoute(
+  handler: (req: express.Request, res: express.Response, next: express.NextFunction) => Promise<void>
+): express.RequestHandler {
+  return (req, res, next) => {
+    Promise.resolve(handler(req, res, next)).catch((err) => {
+      console.error('Unhandled API error:', err);
+      if (!res.headersSent) {
+        res.status(500).json({ ok: false, error: 'Internal server error' });
+      } else {
+        next(err);
+      }
+    });
+  };
 }
 
 interface CachedEntry<T> {
@@ -102,122 +147,6 @@ function hasValidAdminToken(req: express.Request): boolean {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-export interface StoredInquiry {
-  id: string;
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-  createdAt: string;
-}
-
-const INQUIRIES_FILE = '/tmp/portfolio-inquiries.json';
-const SITE_CONFIG_FILE = '/tmp/portfolio-site-config.json';
-const ANALYTICS_FILE = '/tmp/portfolio-analytics.json';
-const AUDIT_LOG_FILE = '/tmp/portfolio-audit-log.json';
-const PWA_CACHE_FILE = '/tmp/portfolio-pwa-cache.json';
-
-interface PwaCacheRefreshEntry {
-  id: string;
-  cacheVersion: number;
-  versionTag: string;
-  triggeredAt: string;
-  triggeredBy: string;
-  reason: string;
-}
-
-interface StoredPwaCacheState {
-  cacheVersion: number;
-  versionTag: string;
-  lastForcedRefreshAt: string;
-  triggeredBy: string;
-  reason: string;
-  refreshHistory: PwaCacheRefreshEntry[];
-}
-
-const inquiries: StoredInquiry[] = (() => {
-  try {
-    if (fs.existsSync(INQUIRIES_FILE)) {
-      const parsed = JSON.parse(fs.readFileSync(INQUIRIES_FILE, 'utf-8'));
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch {
-    // Ignore read errors
-  }
-  return [];
-})();
-
-let storedSiteConfig: Record<string, unknown> | null = (() => {
-  try {
-    if (fs.existsSync(SITE_CONFIG_FILE)) {
-      const parsed = JSON.parse(fs.readFileSync(SITE_CONFIG_FILE, 'utf-8'));
-      if (parsed && typeof parsed === 'object') return parsed;
-    }
-  } catch {
-    // Ignore read errors
-  }
-  return null;
-})();
-
-let storedAnalytics: PortfolioAnalyticsState = (() => {
-  try {
-    if (fs.existsSync(ANALYTICS_FILE)) {
-      const parsed = JSON.parse(fs.readFileSync(ANALYTICS_FILE, 'utf-8'));
-      if (parsed && typeof parsed.totalPageViews === 'number') {
-        return parsed as PortfolioAnalyticsState;
-      }
-    }
-  } catch {
-    // Ignore read errors
-  }
-  return createInitialAnalyticsState();
-})();
-
-let storedAuditLog: CmsAuditLogState = (() => {
-  try {
-    if (fs.existsSync(AUDIT_LOG_FILE)) {
-      const parsed = JSON.parse(fs.readFileSync(AUDIT_LOG_FILE, 'utf-8'));
-      if (parsed && Array.isArray(parsed.entries)) {
-        return parsed as CmsAuditLogState;
-      }
-    }
-  } catch {
-    // Ignore read errors
-  }
-  return createInitialAuditLogState();
-})();
-
-let storedPwaCacheState: StoredPwaCacheState = (() => {
-  try {
-    if (fs.existsSync(PWA_CACHE_FILE)) {
-      const parsed = JSON.parse(fs.readFileSync(PWA_CACHE_FILE, 'utf-8'));
-      if (parsed && typeof parsed.cacheVersion === 'number') {
-        return parsed as StoredPwaCacheState;
-      }
-    }
-  } catch {
-    // Ignore read errors
-  }
-  const initialTime = new Date().toISOString();
-  return {
-    cacheVersion: 1,
-    versionTag: 'v1.0-initial',
-    lastForcedRefreshAt: initialTime,
-    triggeredBy: 'System Auto-Provision',
-    reason: 'Initial Workbox & offline portfolio snapshot',
-    refreshHistory: [
-      {
-        id: 'refresh-init',
-        cacheVersion: 1,
-        versionTag: 'v1.0-initial',
-        triggeredAt: initialTime,
-        triggeredBy: 'System Auto-Provision',
-        reason: 'Initial Workbox & offline portfolio snapshot',
-      },
-    ],
-  };
-})();
-
 /** Create the Express app with all API routes (reused by both local dev/prod server and Vercel serverless). */
 export function createApiApp(): express.Express {
   const app = express();
@@ -230,6 +159,37 @@ export function createApiApp(): express.Express {
     // Ignore read-only filesystem errors (e.g., Vercel serverless runtime)
   }
   app.use('/uploads', express.static(uploadsStaticDir));
+
+  // API: Service health & integration status (exposes boolean flags only, never secrets)
+  app.get('/api/health', (_req, res) => {
+    const groqConfigured = isGroqConfigured();
+    const geminiConfigured = isGeminiConfigured();
+    const providerPref = (process.env.AI_PROVIDER || 'auto').trim().toLowerCase();
+    const activeProvider =
+      providerPref === 'gemini'
+        ? geminiConfigured
+          ? 'gemini'
+          : groqConfigured
+            ? 'groq'
+            : 'curated-guide'
+        : groqConfigured
+          ? 'groq'
+          : geminiConfigured
+            ? 'gemini'
+            : 'curated-guide';
+
+    res.json({
+      ok: true,
+      ai: {
+        groqConfigured,
+        geminiConfigured,
+        activeProvider,
+      },
+      supabase: {
+        configured: isSupabaseConfigured(),
+      },
+    });
+  });
 
   // API: GitHub profile, repositories and the real contribution calendar
   app.get('/api/github', async (req, res) => {
@@ -350,590 +310,621 @@ export function createApiApp(): express.Express {
     }
   });
 
-  // API: Contact Form Delivery
-  app.post('/api/contact', (req, res) => {
-    const validation = validateContactInput(req.body || {});
-    if (!validation.valid || !validation.sanitized) {
-      res.status(400).json({
-        ok: false,
-        errors: validation.errors,
-      });
-      return;
-    }
-
-    const entry: StoredInquiry = {
-      id: `inq_${Date.now().toString(36)}`,
-      ...validation.sanitized,
-      createdAt: new Date().toISOString(),
-    };
-
-    inquiries.unshift(entry);
-    try {
-      fs.writeFileSync('/tmp/portfolio-inquiries.json', JSON.stringify(inquiries, null, 2));
-    } catch {
-      // Ignore write errors in restricted environments
-    }
-
-    res.status(201).json({
-      ok: true,
-      inquiry: entry,
-      totalInquiries: inquiries.length,
-    });
-  });
-
-  app.get('/api/contact', (_req, res) => {
-    res.json({
-      ok: true,
-      inquiries,
-    });
-  });
-
-  app.delete('/api/contact/:id', (req, res) => {
-    const targetId = String(req.params.id || '').trim();
-    const index = inquiries.findIndex((item) => item.id === targetId);
-    if (index === -1) {
-      res.status(404).json({ ok: false, error: 'Inquiry not found' });
-      return;
-    }
-    inquiries.splice(index, 1);
-    try {
-      fs.writeFileSync(INQUIRIES_FILE, JSON.stringify(inquiries, null, 2));
-    } catch {
-      // Ignore write errors
-    }
-    res.json({ ok: true, inquiries });
-  });
-
-  // API: Client Testimonials & Endorsements
-  app.get('/api/testimonials', (_req, res) => {
-    const cmsTestimonials =
-      storedSiteConfig && Array.isArray((storedSiteConfig as Record<string, unknown>).testimonials)
-        ? ((storedSiteConfig as Record<string, unknown>).testimonials as unknown[])
-        : [];
-    res.json({
-      ok: true,
-      testimonials: cmsTestimonials,
-    });
-  });
-
-  app.post('/api/testimonials', (req, res) => {
-    const body = req.body || {};
-    const clientName = String(body.clientName || '').trim();
-    const organization = String(body.organization || '').trim();
-    const quote = String(body.quote || '').trim();
-    if (!clientName || !organization || quote.length < 10) {
-      res.status(400).json({ ok: false, error: 'Invalid testimonial submission' });
-      return;
-    }
-    const entry = {
-      id: String(body.id || `proof-${Date.now().toString(36)}`),
-      clientName,
-      role: String(body.role || 'Engineering Partner').trim(),
-      organization,
-      venture: body.venture === 'BuildIoT BD' ? 'BuildIoT BD' : 'GiKPiK.tech',
-      category: ['Web', 'AI', 'IoT', 'Research'].includes(body.category) ? body.category : 'Web',
-      rating: Number(body.rating) >= 1 && Number(body.rating) <= 5 ? Number(body.rating) : 5,
-      quote,
-      beforeMetric: String(body.beforeMetric || 'Manual legacy process').trim(),
-      afterMetric: String(body.afterMetric || 'Automated production system').trim(),
-      roiDelta: String(body.roiDelta || 'Verified Production Impact').trim(),
-      projectTag: String(body.projectTag || 'Engineering Sprint').trim(),
-      projectUrl: typeof body.projectUrl === 'string' ? body.projectUrl.trim() : undefined,
-      verified: true,
-      submittedAt: new Date().toISOString().slice(0, 10),
-    };
-    res.status(201).json({
-      ok: true,
-      testimonial: entry,
-    });
-  });
-
-  // API: Admin CMS Site Configuration Persistence
-  app.get('/api/site-config', (_req, res) => {
-    res.json({
-      ok: true,
-      config: storedSiteConfig,
-    });
-  });
-
-  app.put('/api/site-config', (req, res) => {
-    const incoming = req.body?.config;
-    if (!incoming || typeof incoming !== 'object') {
-      res.status(400).json({ ok: false, error: 'Invalid site configuration payload' });
-      return;
-    }
-    storedSiteConfig = {
-      ...(incoming as Record<string, unknown>),
-      updatedAt: new Date().toISOString(),
-    };
-    try {
-      fs.writeFileSync(SITE_CONFIG_FILE, JSON.stringify(storedSiteConfig, null, 2));
-    } catch {
-      // Ignore write errors in restricted environments
-    }
-    res.json({
-      ok: true,
-      config: storedSiteConfig,
-    });
-  });
-
-  app.post('/api/site-config/reset', (_req, res) => {
-    storedSiteConfig = null;
-    try {
-      if (fs.existsSync(SITE_CONFIG_FILE)) {
-        fs.unlinkSync(SITE_CONFIG_FILE);
-      }
-    } catch {
-      // Ignore unlink errors
-    }
-    res.json({
-      ok: true,
-      config: null,
-    });
-  });
-
-  // API: Offline Management & Global Cache Refresh Broadcast for All Users
-  app.get('/api/pwa/cache-status', (_req, res) => {
-    res.json({
-      ok: true,
-      status: storedPwaCacheState,
-    });
-  });
-
-  app.post('/api/pwa/force-refresh', (req, res) => {
-    const nextVersion = (storedPwaCacheState.cacheVersion || 1) + 1;
-    const nowIso = new Date().toISOString();
-    const versionTag = `v${nextVersion}.0-${Date.now().toString(36).slice(-5)}`;
-    const triggeredBy =
-      typeof req.body?.triggeredBy === 'string' && req.body.triggeredBy.trim()
-        ? req.body.triggeredBy.trim()
-        : 'S.M. Toha (Admin)';
-    const reason =
-      typeof req.body?.reason === 'string' && req.body.reason.trim()
-        ? req.body.reason.trim()
-        : 'Forced global offline cache refresh for all users';
-
-    const entry: PwaCacheRefreshEntry = {
-      id: `refresh-${Date.now().toString(36)}`,
-      cacheVersion: nextVersion,
-      versionTag,
-      triggeredAt: nowIso,
-      triggeredBy,
-      reason,
-    };
-
-    storedPwaCacheState = {
-      cacheVersion: nextVersion,
-      versionTag,
-      lastForcedRefreshAt: nowIso,
-      triggeredBy,
-      reason,
-      refreshHistory: [entry, ...(storedPwaCacheState.refreshHistory || [])].slice(0, 20),
-    };
-
-    try {
-      fs.writeFileSync(PWA_CACHE_FILE, JSON.stringify(storedPwaCacheState, null, 2));
-    } catch {
-      // Ignore write errors
-    }
-
-    storedAuditLog = appendAuditLogEntryToState(
-      storedAuditLog,
-      {
-        action: 'UPDATE',
-        section: 'Security & System',
-        targetLabel: 'Global PWA Offline Cache',
-        fieldPath: 'pwa.cacheVersion',
-        summary: `Forced global PWA cache refresh (${versionTag}): ${reason}`,
-        nextValue: versionTag,
-      },
-      DEFAULT_AUDIT_ACTOR
-    );
-
-    res.json({
-      ok: true,
-      status: storedPwaCacheState,
-    });
-  });
-
-  // API: Portfolio Analytics & Telemetry
-  app.get('/api/analytics', (_req, res) => {
-    res.json({
-      ok: true,
-      analytics: storedAnalytics,
-    });
-  });
-
-  app.post('/api/analytics/event', (req, res) => {
-    const rawType = String(req.body?.type || '').trim() as TelemetryEventType;
-    const validTypes: TelemetryEventType[] = [
-      'page_view',
-      'case_study_open',
-      'arch_node_inspect',
-      'repo_click',
-    ];
-    if (!validTypes.includes(rawType)) {
-      res.status(400).json({ ok: false, error: 'Invalid telemetry event type' });
-      return;
-    }
-    const targetId = String(req.body?.targetId || 'unknown').trim();
-    const label = String(req.body?.label || targetId).trim();
-    const detail = typeof req.body?.detail === 'string' ? req.body.detail.trim() : undefined;
-
-    storedAnalytics = recordTelemetryEventToState(storedAnalytics, {
-      type: rawType,
-      targetId,
-      label,
-      detail,
-    });
-
-    try {
-      fs.writeFileSync(ANALYTICS_FILE, JSON.stringify(storedAnalytics, null, 2));
-    } catch {
-      // Ignore write errors
-    }
-
-    res.json({
-      ok: true,
-      analytics: storedAnalytics,
-    });
-  });
-
-  app.post('/api/analytics/reset', (_req, res) => {
-    storedAnalytics = createInitialAnalyticsState();
-    try {
-      fs.writeFileSync(ANALYTICS_FILE, JSON.stringify(storedAnalytics, null, 2));
-    } catch {
-      // Ignore write errors
-    }
-    res.json({
-      ok: true,
-      analytics: storedAnalytics,
-    });
-  });
-
-  // API: CMS Security & Change Audit Log
-  app.get('/api/cms/audit', (_req, res) => {
-    res.json({
-      ok: true,
-      auditLog: storedAuditLog,
-    });
-  });
-
-  app.post('/api/cms/audit', (req, res) => {
-    const mutation = req.body?.mutation;
-    const actor = req.body?.actor || DEFAULT_AUDIT_ACTOR;
-    if (!mutation || typeof mutation.summary !== 'string') {
-      res.status(400).json({ ok: false, error: 'Invalid audit mutation payload' });
-      return;
-    }
-    storedAuditLog = appendAuditLogEntryToState(storedAuditLog, mutation, actor);
-    try {
-      fs.writeFileSync(AUDIT_LOG_FILE, JSON.stringify(storedAuditLog, null, 2));
-    } catch {
-      // Ignore write errors
-    }
-    res.json({
-      ok: true,
-      auditLog: storedAuditLog,
-    });
-  });
-
-  app.post('/api/cms/audit/reset', (_req, res) => {
-    storedAuditLog = createInitialAuditLogState();
-    try {
-      fs.writeFileSync(AUDIT_LOG_FILE, JSON.stringify(storedAuditLog, null, 2));
-    } catch {
-      // Ignore write errors
-    }
-    res.json({
-      ok: true,
-      auditLog: storedAuditLog,
-    });
-  });
-
-  // API: Admin Image Upload Handler
-  app.post('/api/cms/upload', (req, res) => {
-    const dataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl.trim() : '';
-    const filename = typeof req.body?.filename === 'string' ? req.body.filename.trim() : 'upload.webp';
-    if (!dataUrl.startsWith('data:image/')) {
-      res.status(400).json({ ok: false, error: 'Invalid image data URL' });
-      return;
-    }
-    try {
-      const matches = dataUrl.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
-      if (matches && matches[2]) {
-        const ext = matches[1] === 'jpeg' ? 'jpg' : matches[1].replace(/[^a-z0-9]/gi, '') || 'png';
-        const safeBase = filename
-          .replace(/\.[^/.]+$/, '')
-          .replace(/[^a-zA-Z0-9_-]/g, '-')
-          .slice(0, 40) || 'asset';
-        const finalName = `${safeBase}-${Date.now().toString(36)}.${ext}`;
-        const uploadsDir = path.resolve(process.cwd(), 'public', 'uploads');
-        fs.mkdirSync(uploadsDir, { recursive: true });
-        const filePath = path.join(uploadsDir, finalName);
-        fs.writeFileSync(filePath, Buffer.from(matches[2], 'base64'));
-        res.json({
-          ok: true,
-          url: `/uploads/${finalName}`,
+  // API: Contact Form Delivery (backed by Supabase when configured, /tmp fallback locally)
+  app.post(
+    '/api/contact',
+    asyncRoute(async (req, res) => {
+      const validation = validateContactInput(req.body || {});
+      if (!validation.valid || !validation.sanitized) {
+        res.status(400).json({
+          ok: false,
+          errors: validation.errors,
         });
         return;
       }
-    } catch {
-      // Fallback to returning the optimized data URL directly
-    }
-    res.json({
-      ok: true,
-      url: dataUrl,
-    });
-  });
 
-  app.get('/api/socials', (_req, res) => {
-    const meta = {
-      ...siteMetadata,
-      ...((storedSiteConfig as Record<string, any> | null)?.siteMetadata || {}),
-    };
-    const cachedGithub = githubCache.get(String(meta.githubUsername || '').toLowerCase());
-    // Only GitHub exposes a follower count we can verify; other platforms show no number.
-    const ghFollowers =
-      cachedGithub?.payload?.source === 'live' ? cachedGithub.payload.profile.followers : null;
+      const entry: StoredInquiry = {
+        id: `inq_${Date.now().toString(36)}`,
+        ...validation.sanitized,
+        createdAt: new Date().toISOString(),
+      };
 
-    res.json({
-      ok: true,
-      socials: [
-        {
-          id: 'github',
-          label: 'GitHub',
-          url: meta.githubUrl,
-          followers: ghFollowers ?? 0,
-          formattedFollowers: ghFollowers === null ? '' : String(ghFollowers),
-        },
-        {
-          id: 'linkedin',
-          label: 'LinkedIn',
-          url: meta.linkedinUrl,
-          followers: 0,
-          formattedFollowers: '',
-        },
-        {
-          id: 'twitter',
-          label: 'Twitter',
-          url: meta.twitterUrl,
-          followers: 0,
-          formattedFollowers: '',
-        },
-      ],
-    });
-  });
-
-  // API: Multi-turn Gemini AI Assistant for Newcomers & Interactive Agent
-  app.post('/api/assistant/chat', async (req, res) => {
-    const rawMessage = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
-    const mode: AssistantModelMode =
-      req.body?.mode === 'fast' || req.body?.mode === 'complex' ? req.body.mode : 'general';
-    const language: 'en' | 'bn' = req.body?.language === 'bn' ? 'bn' : 'en';
-    const currentPage = typeof req.body?.currentPage === 'string' ? req.body.currentPage : 'home';
-    const currentTheme = typeof req.body?.currentTheme === 'string' ? req.body.currentTheme : 'light';
-    const rawHistory: ChatTurn[] = Array.isArray(req.body?.history) ? req.body.history : [];
-
-    if (!rawMessage) {
-      res.status(400).json({
-        ok: false,
-        error: 'Message is required.',
+      const allInquiries = await createInquiry(entry);
+      res.status(201).json({
+        ok: true,
+        inquiry: entry,
+        totalInquiries: allInquiries.length,
       });
-      return;
-    }
+    })
+  );
 
-    const cmsObj = (storedSiteConfig || {}) as Record<string, any>;
-    const ghPayload = Array.from(githubCache.values())[0]?.payload;
-    const runtimeContext: DynamicPortfolioRuntimeContext = {
-      currentPage,
-      currentTheme,
-      history: rawHistory,
-      liveProjects: Array.isArray(cmsObj.projects) ? cmsObj.projects : undefined,
-      liveMetadata: cmsObj.siteMetadata && typeof cmsObj.siteMetadata === 'object' ? cmsObj.siteMetadata : undefined,
-      githubStats: ghPayload
-        ? {
-            publicRepos: ghPayload.profile?.public_repos,
-            followers: ghPayload.profile?.followers,
-            totalStars: ghPayload.totalStars,
-            topRepos: (ghPayload.topRepositories || []).slice(0, 5).map((r) => ({
-              name: r.name,
-              stars: r.stargazers_count,
-              language: r.language,
-              description: r.description,
-            })),
-          }
-        : undefined,
-    };
+  app.get(
+    '/api/contact',
+    asyncRoute(async (_req, res) => {
+      const allInquiries = await listInquiries();
+      res.json({
+        ok: true,
+        inquiries: allInquiries,
+      });
+    })
+  );
 
-    const requestedModel = MODEL_BY_MODE[mode] || 'gemini-3.8-flash';
-    const systemInstruction = buildPortfolioSystemInstruction(
-      language,
-      currentPage,
-      currentTheme,
-      runtimeContext
-    );
-    const deterministicActions = detectDeterministicAgentActions(rawMessage);
+  app.delete(
+    '/api/contact/:id',
+    asyncRoute(async (req, res) => {
+      const targetId = String(req.params.id || '').trim();
+      const result = await deleteInquiryById(targetId);
+      if (!result.deleted) {
+        res.status(404).json({ ok: false, error: 'Inquiry not found' });
+        return;
+      }
+      res.json({ ok: true, inquiries: result.inquiries });
+    })
+  );
 
-    const formattedHistory = rawHistory
-      .filter(
-        (turn) =>
-          turn &&
-          (turn.role === 'user' || turn.role === 'model') &&
-          typeof turn.text === 'string' &&
-          turn.text.trim().length > 0
-      )
-      .slice(-16)
-      .map((turn) => ({
-        role: turn.role,
-        parts: [{ text: turn.text.trim() }],
-      }));
-
-    const ai = getGeminiClient();
-
-    if (ai) {
-      const modelsToTry = Array.from(
-        new Set([requestedModel, 'gemini-3.8-flash', 'gemini-flash-latest'])
+  // API: Client Testimonials & Endorsements
+  app.get(
+    '/api/testimonials',
+    asyncRoute(async (_req, res) => {
+      const [config, storedRows] = await Promise.all([
+        getSiteConfig(),
+        listStoredTestimonials(),
+      ]);
+      const cmsTestimonials =
+        config && Array.isArray(config.testimonials)
+          ? (config.testimonials as unknown[]).filter(
+              (item) =>
+                !item ||
+                typeof item !== 'object' ||
+                typeof (item as { id?: unknown }).id !== 'string' ||
+                !DEMO_TESTIMONIAL_IDS.has((item as { id: string }).id)
+            )
+          : [];
+      const seenIds = new Set(
+        storedRows.map((item) => item.id).filter((id): id is string => typeof id === 'string')
       );
+      const merged = [
+        ...storedRows,
+        ...cmsTestimonials.filter(
+          (item) =>
+            !item ||
+            typeof item !== 'object' ||
+            typeof (item as { id?: unknown }).id !== 'string' ||
+            !seenIds.has((item as { id: string }).id)
+        ),
+      ];
+      res.json({
+        ok: true,
+        testimonials: merged,
+      });
+    })
+  );
 
-      for (const candidateModel of modelsToTry) {
-        try {
-          const chat = ai.chats.create({
-            model: candidateModel,
-            history: formattedHistory,
-            config: {
-              systemInstruction,
-              tools: [{ functionDeclarations: PORTFOLIO_AGENT_TOOLS }],
-            },
-          });
+  app.post(
+    '/api/testimonials',
+    asyncRoute(async (req, res) => {
+      const body = req.body || {};
+      const clientName = String(body.clientName || '').trim();
+      const organization = String(body.organization || '').trim();
+      const quote = String(body.quote || '').trim();
+      if (!clientName || !organization || quote.length < 10) {
+        res.status(400).json({ ok: false, error: 'Invalid testimonial submission' });
+        return;
+      }
+      const entry: StoredTestimonial = {
+        id: String(body.id || `proof-${Date.now().toString(36)}`),
+        clientName,
+        role: String(body.role || 'Engineering Partner').trim(),
+        organization,
+        venture: body.venture === 'BuildIoT BD' ? 'BuildIoT BD' : 'GiKPiK.tech',
+        category: ['Web', 'AI', 'IoT', 'Research'].includes(body.category) ? body.category : 'Web',
+        rating: Number(body.rating) >= 1 && Number(body.rating) <= 5 ? Number(body.rating) : 5,
+        quote,
+        beforeMetric: String(body.beforeMetric || 'Manual legacy process').trim(),
+        afterMetric: String(body.afterMetric || 'Automated production system').trim(),
+        roiDelta: String(body.roiDelta || 'Verified Production Impact').trim(),
+        projectTag: String(body.projectTag || 'Engineering Sprint').trim(),
+        projectUrl: typeof body.projectUrl === 'string' ? body.projectUrl.trim() : undefined,
+        verified: true,
+        submittedAt: new Date().toISOString().slice(0, 10),
+      };
+      await saveStoredTestimonial(entry);
+      res.status(201).json({
+        ok: true,
+        testimonial: entry,
+      });
+    })
+  );
 
-          const response: GenerateContentResponse = await Promise.race([
-            chat.sendMessage({
-              message: rawMessage,
-            }),
-            new Promise<never>((_, reject) =>
-              setTimeout(() => reject(new Error('Gemini request timeout')), 6500)
-            ),
-          ]);
+  // API: Admin CMS Site Configuration Persistence
+  app.get(
+    '/api/site-config',
+    asyncRoute(async (_req, res) => {
+      const config = await getSiteConfig();
+      res.json({
+        ok: true,
+        config,
+      });
+    })
+  );
 
-          const toolActions: AgentAction[] = [];
-          const functionCalls = response.functionCalls;
-          if (Array.isArray(functionCalls)) {
-            for (const fc of functionCalls) {
-              const args = (fc.args || {}) as Record<string, unknown>;
-              if (fc.name === 'navigate_portfolio' && typeof args.page === 'string') {
-                const page = args.page.toLowerCase() as SuggestedPageId;
-                toolActions.push({
-                  type: 'navigate',
-                  page,
-                  label: `Navigated to ${page.charAt(0).toUpperCase() + page.slice(1)} Page`,
-                });
-              } else if (fc.name === 'filter_projects') {
-                const category = typeof args.category === 'string' ? args.category : 'All';
-                const tag = typeof args.tag === 'string' ? args.tag : null;
-                const searchQuery = typeof args.searchQuery === 'string' ? args.searchQuery : '';
-                toolActions.push({
-                  type: 'filter_projects',
-                  category,
-                  tag,
-                  searchQuery,
-                  label: tag
-                    ? `Filtered Projects by Tag "${tag}"`
-                    : searchQuery
-                      ? `Searched Projects for "${searchQuery}"`
-                      : `Filtered Projects (${category})`,
-                });
-              } else if (fc.name === 'open_project_case_study' && typeof args.projectId === 'string') {
-                const matched = resolveProjectFromText(args.projectId, runtimeContext.liveProjects);
-                const projId = matched?.id || args.projectId.toLowerCase();
-                const projName = matched?.name || args.projectId;
-                toolActions.push({
-                  type: 'open_case_study',
-                  projectId: projId,
-                  projectName: projName,
-                  label: `Opened "${projName}" Case Study & Architecture`,
-                });
-              } else if (fc.name === 'set_theme_mode' && typeof args.theme === 'string') {
-                const themeVal =
-                  args.theme === 'dark' || args.theme === 'light' ? args.theme : 'toggle';
-                toolActions.push({
-                  type: 'set_theme',
-                  theme: themeVal,
-                  label: `Switched Theme (${themeVal})`,
-                });
-              } else if (fc.name === 'set_language_mode' && typeof args.language === 'string') {
-                const langVal = args.language === 'bn' ? 'bn' : 'en';
-                toolActions.push({
-                  type: 'set_language',
-                  language: langVal,
-                  label:
-                    langVal === 'bn'
-                      ? 'Switched Language to Bangla (বাংলা)'
-                      : 'Switched Language to English',
-                });
-              } else if (fc.name === 'open_contact_modal') {
-                toolActions.push({
-                  type: 'open_contact',
-                  label: 'Opened Direct Contact Modal',
-                });
-              } else if (fc.name === 'prefill_project_quote' && typeof args.packageId === 'string') {
-                const pkgId = GIKPIK_PROJECT_BRIEFS[args.packageId] ? args.packageId : 'web-app';
-                const brief = GIKPIK_PROJECT_BRIEFS[pkgId];
-                toolActions.push({
-                  type: 'prefill_gikpik_brief',
-                  packageId: pkgId,
-                  subject: brief.subject[language],
-                  message: brief.message[language],
-                  label: `Pre-filled ${brief.label[language]}`,
-                });
-              } else if (fc.name === 'start_interactive_tour') {
-                toolActions.push({
-                  type: 'start_tour',
-                  label: 'Started 6-Step Interactive Portfolio Tour',
-                });
+  app.put(
+    '/api/site-config',
+    asyncRoute(async (req, res) => {
+      const incoming = req.body?.config;
+      if (!incoming || typeof incoming !== 'object') {
+        res.status(400).json({ ok: false, error: 'Invalid site configuration payload' });
+        return;
+      }
+      const saved = await saveSiteConfig(incoming as Record<string, unknown>);
+      res.json({
+        ok: true,
+        config: saved,
+      });
+    })
+  );
+
+  app.post(
+    '/api/site-config/reset',
+    asyncRoute(async (_req, res) => {
+      await resetSiteConfig();
+      res.json({
+        ok: true,
+        config: null,
+      });
+    })
+  );
+
+  // API: Offline Management & Global Cache Refresh Broadcast for All Users
+  app.get(
+    '/api/pwa/cache-status',
+    asyncRoute(async (_req, res) => {
+      const status = await getPwaCacheState();
+      res.json({
+        ok: true,
+        status,
+      });
+    })
+  );
+
+  app.post(
+    '/api/pwa/force-refresh',
+    asyncRoute(async (req, res) => {
+      const current = await getPwaCacheState();
+      const nextVersion = (current.cacheVersion || 1) + 1;
+      const nowIso = new Date().toISOString();
+      const versionTag = `v${nextVersion}.0-${Date.now().toString(36).slice(-5)}`;
+      const triggeredBy =
+        typeof req.body?.triggeredBy === 'string' && req.body.triggeredBy.trim()
+          ? req.body.triggeredBy.trim()
+          : 'S.M. Toha (Admin)';
+      const reason =
+        typeof req.body?.reason === 'string' && req.body.reason.trim()
+          ? req.body.reason.trim()
+          : 'Forced global offline cache refresh for all users';
+
+      const entry: PwaCacheRefreshEntry = {
+        id: `refresh-${Date.now().toString(36)}`,
+        cacheVersion: nextVersion,
+        versionTag,
+        triggeredAt: nowIso,
+        triggeredBy,
+        reason,
+      };
+
+      const nextPwaState: StoredPwaCacheState = {
+        cacheVersion: nextVersion,
+        versionTag,
+        lastForcedRefreshAt: nowIso,
+        triggeredBy,
+        reason,
+        refreshHistory: [entry, ...(current.refreshHistory || [])].slice(0, 20),
+      };
+
+      await savePwaCacheState(nextPwaState);
+
+      const currentAudit = await getAuditLogState();
+      const nextAudit = appendAuditLogEntryToState(
+        currentAudit,
+        {
+          action: 'UPDATE',
+          section: 'Security & System',
+          targetLabel: 'Global PWA Offline Cache',
+          fieldPath: 'pwa.cacheVersion',
+          summary: `Forced global PWA cache refresh (${versionTag}): ${reason}`,
+          nextValue: versionTag,
+        },
+        DEFAULT_AUDIT_ACTOR
+      );
+      await saveAuditLogState(nextAudit);
+
+      res.json({
+        ok: true,
+        status: nextPwaState,
+      });
+    })
+  );
+
+  // API: Portfolio Analytics & Telemetry
+  app.get(
+    '/api/analytics',
+    asyncRoute(async (_req, res) => {
+      const analytics = await getAnalyticsState();
+      res.json({
+        ok: true,
+        analytics,
+      });
+    })
+  );
+
+  app.post(
+    '/api/analytics/event',
+    asyncRoute(async (req, res) => {
+      const rawType = String(req.body?.type || '').trim() as TelemetryEventType;
+      const validTypes: TelemetryEventType[] = [
+        'page_view',
+        'case_study_open',
+        'arch_node_inspect',
+        'repo_click',
+      ];
+      if (!validTypes.includes(rawType)) {
+        res.status(400).json({ ok: false, error: 'Invalid telemetry event type' });
+        return;
+      }
+      const targetId = String(req.body?.targetId || 'unknown').trim();
+      const label = String(req.body?.label || targetId).trim();
+      const detail = typeof req.body?.detail === 'string' ? req.body.detail.trim() : undefined;
+
+      const currentAnalytics: PortfolioAnalyticsState = await getAnalyticsState();
+      const updated = recordTelemetryEventToState(currentAnalytics, {
+        type: rawType,
+        targetId,
+        label,
+        detail,
+      });
+      await saveAnalyticsState(updated);
+
+      res.json({
+        ok: true,
+        analytics: updated,
+      });
+    })
+  );
+
+  app.post(
+    '/api/analytics/reset',
+    asyncRoute(async (_req, res) => {
+      const resetState = createInitialAnalyticsState();
+      await saveAnalyticsState(resetState);
+      res.json({
+        ok: true,
+        analytics: resetState,
+      });
+    })
+  );
+
+  // API: CMS Security & Change Audit Log
+  app.get(
+    '/api/cms/audit',
+    asyncRoute(async (_req, res) => {
+      const auditLog = await getAuditLogState();
+      res.json({
+        ok: true,
+        auditLog,
+      });
+    })
+  );
+
+  app.post(
+    '/api/cms/audit',
+    asyncRoute(async (req, res) => {
+      const mutation = req.body?.mutation;
+      const actor = req.body?.actor || DEFAULT_AUDIT_ACTOR;
+      if (!mutation || typeof mutation.summary !== 'string') {
+        res.status(400).json({ ok: false, error: 'Invalid audit mutation payload' });
+        return;
+      }
+      const currentAudit = await getAuditLogState();
+      const updated = appendAuditLogEntryToState(currentAudit, mutation, actor);
+      await saveAuditLogState(updated);
+      res.json({
+        ok: true,
+        auditLog: updated,
+      });
+    })
+  );
+
+  app.post(
+    '/api/cms/audit/reset',
+    asyncRoute(async (_req, res) => {
+      const resetAudit = createInitialAuditLogState();
+      await saveAuditLogState(resetAudit);
+      res.json({
+        ok: true,
+        auditLog: resetAudit,
+      });
+    })
+  );
+
+  // API: Admin Image Upload Handler (Supabase Storage -> Local Disk -> Data URL fallback)
+  app.post(
+    '/api/cms/upload',
+    asyncRoute(async (req, res) => {
+      const dataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl.trim() : '';
+      const filename =
+        typeof req.body?.filename === 'string' ? req.body.filename.trim() : 'upload.webp';
+      if (!dataUrl.startsWith('data:image/')) {
+        res.status(400).json({ ok: false, error: 'Invalid image data URL' });
+        return;
+      }
+      const matches = dataUrl.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
+      if (matches && matches[2]) {
+        const rawSubtype = matches[1].toLowerCase();
+        const ext =
+          rawSubtype === 'jpeg' ? 'jpg' : rawSubtype.replace(/[^a-z0-9]/gi, '') || 'png';
+        const mimeType = `image/${rawSubtype}`;
+        const safeBase =
+          filename
+            .replace(/\.[^/.]+$/, '')
+            .replace(/[^a-zA-Z0-9_-]/g, '-')
+            .slice(0, 40) || 'asset';
+        const finalName = `${safeBase}-${Date.now().toString(36)}.${ext}`;
+        const result = await uploadCmsAsset({
+          dataUrl,
+          finalName,
+          mimeType,
+          buffer: Buffer.from(matches[2], 'base64'),
+        });
+        res.json({
+          ok: true,
+          url: result.url,
+          storage: result.storage,
+        });
+        return;
+      }
+      res.json({
+        ok: true,
+        url: dataUrl,
+        storage: 'inline',
+      });
+    })
+  );
+
+  app.get(
+    '/api/socials',
+    asyncRoute(async (_req, res) => {
+      const config = await getSiteConfig();
+      const meta = {
+        ...siteMetadata,
+        ...((config as Record<string, any> | null)?.siteMetadata || {}),
+      };
+      const cachedGithub = githubCache.get(String(meta.githubUsername || '').toLowerCase());
+      // Only GitHub exposes a follower count we can verify; other platforms show no number.
+      const ghFollowers =
+        cachedGithub?.payload?.source === 'live' ? cachedGithub.payload.profile.followers : null;
+
+      res.json({
+        ok: true,
+        socials: [
+          {
+            id: 'github',
+            label: 'GitHub',
+            url: meta.githubUrl,
+            followers: ghFollowers ?? 0,
+            formattedFollowers: ghFollowers === null ? '' : String(ghFollowers),
+          },
+          {
+            id: 'linkedin',
+            label: 'LinkedIn',
+            url: meta.linkedinUrl,
+            followers: 0,
+            formattedFollowers: '',
+          },
+          {
+            id: 'twitter',
+            label: 'Twitter',
+            url: meta.twitterUrl,
+            followers: 0,
+            formattedFollowers: '',
+          },
+        ],
+      });
+    })
+  );
+
+  // API: Multi-turn AI Assistant (Groq primary -> Gemini fallback -> curated guide)
+  app.post(
+    '/api/assistant/chat',
+    asyncRoute(async (req, res) => {
+      const rawMessage = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+      const mode: AssistantModelMode =
+        req.body?.mode === 'fast' || req.body?.mode === 'complex' ? req.body.mode : 'general';
+      const language: 'en' | 'bn' = req.body?.language === 'bn' ? 'bn' : 'en';
+      const currentPage = typeof req.body?.currentPage === 'string' ? req.body.currentPage : 'home';
+      const currentTheme = typeof req.body?.currentTheme === 'string' ? req.body.currentTheme : 'light';
+      const rawHistory: ChatTurn[] = Array.isArray(req.body?.history) ? req.body.history : [];
+
+      if (!rawMessage) {
+        res.status(400).json({
+          ok: false,
+          error: 'Message is required.',
+        });
+        return;
+      }
+
+      const cmsObj = ((await getSiteConfig()) || {}) as Record<string, any>;
+      const ghPayload = Array.from(githubCache.values())[0]?.payload;
+      const runtimeContext: DynamicPortfolioRuntimeContext = {
+        currentPage,
+        currentTheme,
+        history: rawHistory,
+        liveProjects: Array.isArray(cmsObj.projects) ? cmsObj.projects : undefined,
+        liveMetadata:
+          cmsObj.siteMetadata && typeof cmsObj.siteMetadata === 'object'
+            ? cmsObj.siteMetadata
+            : undefined,
+        githubStats: ghPayload
+          ? {
+              publicRepos: ghPayload.profile?.public_repos,
+              followers: ghPayload.profile?.followers,
+              totalStars: ghPayload.totalStars,
+              topRepos: (ghPayload.topRepositories || []).slice(0, 5).map((r) => ({
+                name: r.name,
+                stars: r.stargazers_count,
+                language: r.language,
+                description: r.description,
+              })),
+            }
+          : undefined,
+      };
+
+      const requestedModel = MODEL_BY_MODE[mode] || 'gemini-3.8-flash';
+      const systemInstruction = buildPortfolioSystemInstruction(
+        language,
+        currentPage,
+        currentTheme,
+        runtimeContext
+      );
+      const deterministicActions = detectDeterministicAgentActions(rawMessage);
+
+      const tryGroq = async (): Promise<boolean> => {
+        const groqResult = await runGroqAssistantChat({
+          mode,
+          language,
+          systemInstruction,
+          history: rawHistory,
+          message: rawMessage,
+          liveProjects: runtimeContext.liveProjects,
+        });
+        if (!groqResult) return false;
+
+        const mergedActions =
+          groqResult.toolActions.length > 0 ? groqResult.toolActions : deterministicActions;
+        runtimeContext.executedActions = mergedActions;
+
+        const replyText =
+          groqResult.replyText ||
+          buildCuratedGuideFallback(rawMessage, language, runtimeContext);
+
+        res.json({
+          ok: true,
+          reply: replyText,
+          model: groqResult.modelUsed,
+          modelUsed: groqResult.modelUsed,
+          actions: mergedActions,
+          agentActions: mergedActions,
+          suggestedPages: detectSuggestedPages(rawMessage, replyText),
+          source: 'groq',
+        });
+        return true;
+      };
+
+      const tryGemini = async (): Promise<boolean> => {
+        const ai = getGeminiClient();
+        if (!ai) return false;
+
+        const formattedHistory = rawHistory
+          .filter(
+            (turn) =>
+              turn &&
+              (turn.role === 'user' || turn.role === 'model') &&
+              typeof turn.text === 'string' &&
+              turn.text.trim().length > 0
+          )
+          .slice(-16)
+          .map((turn) => ({
+            role: turn.role,
+            parts: [{ text: turn.text.trim() }],
+          }));
+
+        const modelsToTry = Array.from(
+          new Set([requestedModel, 'gemini-3.8-flash', 'gemini-flash-latest'])
+        );
+
+        for (const candidateModel of modelsToTry) {
+          try {
+            const chat = ai.chats.create({
+              model: candidateModel,
+              history: formattedHistory,
+              config: {
+                systemInstruction,
+                tools: [{ functionDeclarations: PORTFOLIO_AGENT_TOOLS }],
+              },
+            });
+
+            const response: GenerateContentResponse = await Promise.race([
+              chat.sendMessage({
+                message: rawMessage,
+              }),
+              new Promise<never>((_, reject) =>
+                setTimeout(() => reject(new Error('Gemini request timeout')), 6500)
+              ),
+            ]);
+
+            const toolActions: AgentAction[] = [];
+            const functionCalls = response.functionCalls;
+            if (Array.isArray(functionCalls)) {
+              for (const fc of functionCalls) {
+                const action = mapToolCallToAgentAction(
+                  fc.name || '',
+                  (fc.args || {}) as Record<string, unknown>,
+                  language,
+                  runtimeContext.liveProjects
+                );
+                if (action) {
+                  toolActions.push(action);
+                }
               }
             }
+
+            const mergedActions = toolActions.length > 0 ? toolActions : deterministicActions;
+            runtimeContext.executedActions = mergedActions;
+
+            const replyText =
+              response.text?.trim() ||
+              buildCuratedGuideFallback(rawMessage, language, runtimeContext);
+
+            res.json({
+              ok: true,
+              reply: replyText,
+              model: candidateModel,
+              modelUsed: candidateModel,
+              actions: mergedActions,
+              agentActions: mergedActions,
+              suggestedPages: detectSuggestedPages(rawMessage, replyText),
+              source: 'gemini',
+            });
+            return true;
+          } catch (err) {
+            console.warn(`Gemini model ${candidateModel} call warning:`, err);
           }
+        }
+        return false;
+      };
 
-          const mergedActions = toolActions.length > 0 ? toolActions : deterministicActions;
-          runtimeContext.executedActions = mergedActions;
-
-          const replyText =
-            response.text?.trim() ||
-            buildCuratedGuideFallback(rawMessage, language, runtimeContext);
-
-          res.json({
-            ok: true,
-            reply: replyText,
-            model: candidateModel,
-            modelUsed: candidateModel,
-            actions: mergedActions,
-            agentActions: mergedActions,
-            suggestedPages: detectSuggestedPages(rawMessage, replyText),
-            source: 'gemini',
-          });
+      const preferred = (process.env.AI_PROVIDER || 'auto').trim().toLowerCase();
+      const providers = preferred === 'gemini' ? [tryGemini, tryGroq] : [tryGroq, tryGemini];
+      for (const invokeProvider of providers) {
+        if (await invokeProvider()) {
           return;
-        } catch (err) {
-          console.warn(`Gemini model ${candidateModel} call warning:`, err);
         }
       }
-    }
 
-    // Dynamic portfolio guide fallback if API key is not configured or quota is reached
-    runtimeContext.executedActions = deterministicActions;
-    const fallbackReply = buildCuratedGuideFallback(rawMessage, language, runtimeContext);
-    res.json({
-      ok: true,
-      reply: fallbackReply,
-      model: requestedModel === 'gemini-4-argon' ? 'gemini-3.8-flash' : requestedModel,
-      modelUsed: requestedModel === 'gemini-4-argon' ? 'gemini-3.8-flash' : requestedModel,
-      actions: deterministicActions,
-      agentActions: deterministicActions,
-      suggestedPages: detectSuggestedPages(rawMessage, fallbackReply),
-      source: 'curated-guide',
-    });
-  });
+      // Dynamic portfolio guide fallback if no AI key is configured or quota is reached
+      runtimeContext.executedActions = deterministicActions;
+      const fallbackReply = buildCuratedGuideFallback(rawMessage, language, runtimeContext);
+      res.json({
+        ok: true,
+        reply: fallbackReply,
+        model: requestedModel === 'gemini-4-argon' ? 'gemini-3.8-flash' : requestedModel,
+        modelUsed: requestedModel === 'gemini-4-argon' ? 'gemini-3.8-flash' : requestedModel,
+        actions: deterministicActions,
+        agentActions: deterministicActions,
+        suggestedPages: detectSuggestedPages(rawMessage, fallbackReply),
+        source: 'curated-guide',
+      });
+    })
+  );
 
   return app;
 }
