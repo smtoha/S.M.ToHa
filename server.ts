@@ -5,36 +5,35 @@ dotenv.config();
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
-import { createServer as createViteServer } from 'vite';
 import crypto from 'crypto';
-import { siteMetadata } from './src/lib/site-data';
-import { validateContactInput } from './src/lib/validators';
-import { GitHubActivityPayload, GitHubCommitsPayload } from './src/types/github';
+import { siteMetadata } from './src/lib/site-data.js';
+import { validateContactInput } from './src/lib/validators.js';
+import type { GitHubActivityPayload, GitHubCommitsPayload } from './src/types/github.js';
 import {
   createGitHubService,
   buildUnavailableActivityPayload,
   isValidGitHubUsername,
-} from './src/lib/github-service';
+} from './src/lib/github-service.js';
 import {
-  PortfolioAnalyticsState,
-  TelemetryEventType,
+  type PortfolioAnalyticsState,
+  type TelemetryEventType,
   createInitialAnalyticsState,
   recordTelemetryEventToState,
-} from './src/lib/analytics-store';
+} from './src/lib/analytics-store.js';
 import {
-  CmsAuditLogState,
+  type CmsAuditLogState,
   DEFAULT_AUDIT_ACTOR,
   createInitialAuditLogState,
   appendAuditLogEntryToState,
-} from './src/lib/audit-log-store';
-import { GoogleGenAI, GenerateContentResponse } from '@google/genai';
+} from './src/lib/audit-log-store.js';
+import { GoogleGenAI, type GenerateContentResponse } from '@google/genai';
 import {
-  AssistantModelMode,
+  type AssistantModelMode,
   MODEL_BY_MODE,
-  ChatTurn,
-  AgentAction,
-  SuggestedPageId,
-  DynamicPortfolioRuntimeContext,
+  type ChatTurn,
+  type AgentAction,
+  type SuggestedPageId,
+  type DynamicPortfolioRuntimeContext,
   GIKPIK_PROJECT_BRIEFS,
   PORTFOLIO_AGENT_TOOLS,
   resolveProjectFromText,
@@ -42,9 +41,9 @@ import {
   detectDeterministicAgentActions,
   detectSuggestedPages,
   buildCuratedGuideFallback,
-} from './src/lib/assistant-guide';
+} from './src/lib/assistant-guide.js';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -219,12 +218,17 @@ let storedPwaCacheState: StoredPwaCacheState = (() => {
   };
 })();
 
-async function startServer() {
+/** Create the Express app with all API routes (reused by both local dev/prod server and Vercel serverless). */
+export function createApiApp(): express.Express {
   const app = express();
   app.use(express.json({ limit: '5mb' }));
 
   const uploadsStaticDir = path.resolve(process.cwd(), 'public', 'uploads');
-  fs.mkdirSync(uploadsStaticDir, { recursive: true });
+  try {
+    fs.mkdirSync(uploadsStaticDir, { recursive: true });
+  } catch {
+    // Ignore read-only filesystem errors (e.g., Vercel serverless runtime)
+  }
   app.use('/uploads', express.static(uploadsStaticDir));
 
   // API: GitHub profile, repositories and the real contribution calendar
@@ -931,7 +935,14 @@ async function startServer() {
     });
   });
 
+  return app;
+}
+
+async function startServer() {
+  const app = createApiApp();
+
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -950,4 +961,6 @@ async function startServer() {
   });
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}

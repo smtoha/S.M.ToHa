@@ -6,15 +6,15 @@
  * the browser. Without a token the public REST API is used (60 requests/hour per server IP),
  * so responses are cached for longer.
  */
-import {
+import type {
   GitHubActivityPayload,
   GitHubCommitItem,
   GitHubCommitsPayload,
   GitHubProfile,
   GitHubRepo,
   GitHubRepoListPayload,
-} from '../types/github';
-import { Project } from '../types/project';
+} from '../types/github.js';
+import type { Project } from '../types/project.js';
 import {
   buildContributionCalendar,
   buildProjectFromRepo,
@@ -23,8 +23,8 @@ import {
   monthlyCountsFromDaily,
   normalizeCommit,
   parseRepoRef,
-} from './github-live';
-import { calculateTotalStars, rankRepositories, sortRecentRepositories } from './project-ranking';
+} from './github-live.js';
+import { calculateTotalStars, rankRepositories, sortRecentRepositories } from './project-ranking.js';
 
 export type FetchLike = (
   url: string,

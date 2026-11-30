@@ -7,7 +7,7 @@ import {
   skillItems,
   researchItems,
   principles,
-} from './site-data';
+} from './site-data.js';
 
 export type AssistantModelMode = 'fast' | 'general' | 'complex';
 
