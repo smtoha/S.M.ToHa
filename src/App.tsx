@@ -29,6 +29,7 @@ import { AdminPage } from './pages/admin-page';
 import { OpeningPreloader } from './components/opening-preloader';
 import { NetworkSkeletonView, useNetworkSkeleton } from './components/network-skeleton-view';
 import { trackPortfolioEvent } from './lib/analytics-store';
+import { Theme2Site } from './theme2/Theme2Site';
 
 export type PageId =
   | 'home'
@@ -53,6 +54,24 @@ const THEME_STORAGE_KEY = 'sm-toha-portfolio-theme';
 
 export type ThemeMode = 'light' | 'dark';
 
+/** Which overall design is shown: the original one or the black and violet Theme 2. */
+export type SiteStyle = 'theme1' | 'theme2';
+const SITE_STYLE_STORAGE_KEY = 'sm-toha-portfolio-style';
+
+function readInitialSiteStyle(): SiteStyle {
+  if (typeof window === 'undefined') return 'theme1';
+  const fromUrl = new URLSearchParams(window.location.search).get('theme');
+  if (fromUrl === '2') return 'theme2';
+  if (fromUrl === '1') return 'theme1';
+  try {
+    const saved = window.localStorage.getItem(SITE_STYLE_STORAGE_KEY);
+    if (saved === 'theme1' || saved === 'theme2') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'theme1';
+}
+
 function parsePageFromLocation(): PageId {
   if (typeof window === 'undefined') return 'home';
   const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
@@ -74,10 +93,25 @@ export default function App() {
     }
     return 'light';
   });
+  const [siteStyle, setSiteStyle] = useState<SiteStyle>(() => readInitialSiteStyle());
   const prefersReducedMotion = useReducedMotion();
   const networkStatus = useNetworkSkeleton(activePage);
 
   useEffect(() => {
+    try {
+      window.localStorage.setItem(SITE_STYLE_STORAGE_KEY, siteStyle);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [siteStyle]);
+
+  const switchSiteStyle = useCallback((next: SiteStyle) => {
+    setSiteStyle(next);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  useEffect(() => {
+    if (siteStyle === 'theme2' && activePage !== 'admin') return;
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
@@ -91,7 +125,7 @@ export default function App() {
     } catch {
       // Ignore storage errors
     }
-  }, [theme]);
+  }, [theme, siteStyle, activePage]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -204,6 +238,17 @@ export default function App() {
     },
   };
 
+  if (siteStyle === 'theme2' && activePage !== 'admin') {
+    return (
+      <LanguageProvider>
+        <Theme2Site
+          onSwitchToClassic={() => switchSiteStyle('theme1')}
+          onOpenAdmin={() => navigateToPage('admin')}
+        />
+      </LanguageProvider>
+    );
+  }
+
   return (
     <LanguageProvider>
       <OpeningPreloader />
@@ -217,6 +262,7 @@ export default function App() {
           onOpenContact={handleOpenContact}
           theme={theme}
           onToggleTheme={toggleTheme}
+          onSwitchToTheme2={() => switchSiteStyle('theme2')}
         />
 
         {networkStatus.showSkeleton ? (

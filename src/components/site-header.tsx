@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Sun, Moon, Languages, SlidersHorizontal } from 'lucide-react';
+import { Menu, X, Sun, Moon, Languages, SlidersHorizontal, Palette } from 'lucide-react';
 import { siteMetadata } from '../lib/site-data';
 import { ThemeMode } from '../App';
 import { useLanguage } from '../context/language-context';
@@ -12,6 +12,8 @@ interface SiteHeaderProps {
   onOpenContact: () => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
+  /** Switches the whole site to the black and violet Theme 2. */
+  onSwitchToTheme2?: () => void;
 }
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({
@@ -20,6 +22,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   onOpenContact,
   theme,
   onToggleTheme,
+  onSwitchToTheme2,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -294,6 +297,19 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
               {language === 'bn' ? 'অ্যাডমিন' : 'Admin'}
             </span>
           </button>
+
+          {onSwitchToTheme2 && (
+            <button
+              type="button"
+              onClick={onSwitchToTheme2}
+              aria-label="Switch to Theme 2"
+              title="Switch to Theme 2"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[11px] font-bold transition-colors cursor-pointer shrink-0 bg-[#08080A] border-[#7C4DFF] text-white hover:bg-[#7C4DFF]"
+            >
+              <Palette className="w-3.5 h-3.5 shrink-0 text-[#A99FF0]" />
+              <span>{language === 'bn' ? 'থিম ২' : 'Theme 2'}</span>
+            </button>
+          )}
 
           <button
             type="button"
