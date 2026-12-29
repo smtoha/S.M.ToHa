@@ -1369,7 +1369,8 @@
   }
 
   .t2-hero-name {
-    font-size: 19vw;
+    font-size: 16.5vw;
+    padding: 0 4px 0 12px;
   }
 
   .t2-hero-photo {
@@ -1419,7 +1420,61 @@
   }
 
   .t2-counter-head {
-    text-shadow: 0 0 12px var(--t2-black), 0 0 4px var(--t2-black);
+    text-shadow: none;
+    margin-left: 16px;
+  }
+
+  /* On phones the line and the white area squeeze into the text, so show the
+     heading, the number and the strip below it on a plain background. */
+  .t2-counter > svg {
+    display: none;
+  }
+
+  .t2-counter-number {
+    margin-top: 48px;
+    padding-left: 16px;
+    font-size: 34vw;
+    mix-blend-mode: normal;
+    color: var(--t2-violet);
+  }
+
+  .t2-counter-foot {
+    margin-top: 28px;
+  }
+
+  .t2-counter-axis {
+    padding: 0;
+    font-size: 12px;
+  }
+
+  .t2-highlights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+    row-gap: 64px;
+    margin-top: 64px;
+    padding: 0 4px;
+  }
+
+  .t2-hl-card {
+    width: auto;
+    min-height: 150px;
+    padding: 54px 14px 16px;
+  }
+
+  .t2-hl-card .t2-hl-value {
+    top: -34px;
+    left: 12px;
+    font-size: 64px;
+    -webkit-text-stroke-width: 4px;
+  }
+
+  .t2-hl-card strong {
+    font-size: 18px;
+  }
+
+  .t2-hl-card .t2-hl-note {
+    font-size: 13px;
   }
 }
 

@@ -38,7 +38,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       ? 'text-2xl sm:text-3xl'
       : size === 'sm'
       ? 'text-xs'
-      : 'text-[15px] sm:text-base';
+      : 'text-[13px] min-[400px]:text-[15px] sm:text-base';
 
   return (
     <span

@@ -344,7 +344,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
           </div>
 
           {/* Right Zone: 3 Summary Metrics */}
-          <div className="lg:col-span-4 grid grid-cols-3 gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#2A241E]">
+          <div className="lg:col-span-4 grid grid-cols-3 gap-2 sm:gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#2A241E]">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full border border-[#BD875D]/50 text-[#BD875D] flex items-center justify-center shrink-0">
                 <UserCheck className="w-4 h-4" />
@@ -353,7 +353,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
                 <div className="text-base sm:text-lg font-extrabold text-white leading-none tabular-nums">
                   {siteMetadata.footerStats?.[0]?.value || '4'}
                 </div>
-                <div className="text-[10px] text-[#A8A096] mt-0.5 whitespace-nowrap">
+                <div className="text-[10px] text-[#A8A096] mt-0.5 leading-tight sm:whitespace-nowrap">
                   {t.footer.projectsCompleted}
                 </div>
               </div>
@@ -367,7 +367,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
                 <div className="text-base sm:text-lg font-extrabold text-white leading-none tabular-nums">
                   {siteMetadata.footerStats?.[1]?.value || '18'}
                 </div>
-                <div className="text-[10px] text-[#A8A096] mt-0.5 whitespace-nowrap">
+                <div className="text-[10px] text-[#A8A096] mt-0.5 leading-tight sm:whitespace-nowrap">
                   {t.footer.technologies}
                 </div>
               </div>
@@ -381,7 +381,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
                 <div className="text-base sm:text-lg font-extrabold text-white leading-none">
                   {siteMetadata.footerStats?.[2]?.value || '2'}
                 </div>
-                <div className="text-[10px] text-[#A8A096] mt-0.5 whitespace-nowrap">
+                <div className="text-[10px] text-[#A8A096] mt-0.5 leading-tight sm:whitespace-nowrap">
                   {t.footer.alwaysLearning}
                 </div>
               </div>

@@ -66,7 +66,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
               ? 'অফলাইনে ব্যবহারের জন্য অ্যাপ হিসেবে ইনস্টল করুন'
               : 'Install S.M. Toha Portfolio as an offline-ready app'
           }
-          className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#F4EEE5] dark:bg-[#26211D] border border-[#E0D6C7] dark:border-[#383029] text-[11px] font-bold text-[#171512] dark:text-[#F5EFE6] hover:border-[#BD875D] dark:hover:border-[#D89D70] transition-colors cursor-pointer shrink-0"
+          className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#F4EEE5] dark:bg-[#26211D] border border-[#E0D6C7] dark:border-[#383029] text-[11px] font-bold text-[#171512] dark:text-[#F5EFE6] hover:border-[#BD875D] dark:hover:border-[#D89D70] transition-colors cursor-pointer shrink-0"
         >
           <Download className="w-3.5 h-3.5 text-[#6E452F] dark:text-[#D89D70] shrink-0" />
           <span className="hidden xl:inline">

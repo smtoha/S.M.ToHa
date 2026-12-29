@@ -183,7 +183,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
         <div className="absolute bottom-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D89D70]/45 to-transparent dark:via-[#D89D70]/35" />
       </div>
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-6">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-3 min-[400px]:px-4 sm:px-8 h-14 flex items-center justify-between gap-2 min-[400px]:gap-3 sm:gap-6">
         {/* Zone 1: Professional Geometric Brand Logo & Wordmark */}
         <a
           href="#home"
@@ -197,7 +197,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
         {/* Zone 2: Primary Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-7 text-[13px] font-medium text-[#4A443E] dark:text-[#B8AFA4]"
+          className="hidden lg:flex items-center gap-5 xl:gap-7 text-[13px] font-medium text-[#4A443E] dark:text-[#B8AFA4]"
         >
           {navItems.map((item) => {
             const isActive = activeSection === item.id;
@@ -222,12 +222,12 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
         </nav>
 
         {/* Zone 3: Availability Action, Language Switcher & Theme Toggle */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1 min-[400px]:gap-1.5 sm:gap-2 shrink-0">
           {siteMetadata.availableForOpportunities && (
             <button
               type="button"
               onClick={onOpenContact}
-              className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FBF7F0] dark:bg-[#25201C] border border-[#E2D9C8] dark:border-[#362E28] text-[11.5px] font-medium text-[#2B2621] dark:text-[#EDE4D8] hover:border-[#BD875D] dark:hover:border-[#D89D70] transition-colors whitespace-nowrap shrink-0 shadow-2xs cursor-pointer"
+              className="hidden 2xl:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FBF7F0] dark:bg-[#25201C] border border-[#E2D9C8] dark:border-[#362E28] text-[11.5px] font-medium text-[#2B2621] dark:text-[#EDE4D8] hover:border-[#BD875D] dark:hover:border-[#D89D70] transition-colors whitespace-nowrap shrink-0 shadow-2xs cursor-pointer"
             >
               <span className="w-2 h-2 rounded-full bg-[#438A60]" aria-hidden="true" />
               <span>{t.nav.available}</span>
@@ -253,19 +253,19 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
               className={
                 language === 'en'
                   ? 'text-[#171512] dark:text-[#F5EFE6]'
-                  : 'text-[#8C8277] dark:text-[#7D746B] font-medium'
+                  : 'hidden sm:inline text-[#8C8277] dark:text-[#7D746B] font-medium'
               }
             >
               EN
             </span>
-            <span className="text-[#C8BCA9] dark:text-[#443B34]" aria-hidden="true">
+            <span className="hidden sm:inline text-[#C8BCA9] dark:text-[#443B34]" aria-hidden="true">
               /
             </span>
             <span
               className={
                 language === 'bn'
                   ? 'text-[#6E452F] dark:text-[#D89D70]'
-                  : 'text-[#8C8277] dark:text-[#7D746B] font-medium'
+                  : 'hidden sm:inline text-[#8C8277] dark:text-[#7D746B] font-medium'
               }
             >
               বাংলা
@@ -280,7 +280,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             }}
             aria-label="Open Admin Panel"
             title="Admin Panel — Edit any portfolio item"
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[11px] font-bold transition-colors cursor-pointer shrink-0 ${
+            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[11px] font-bold transition-colors cursor-pointer shrink-0 ${
               activeSection === 'admin'
                 ? 'bg-[#6E452F] dark:bg-[#D89D70] border-[#6E452F] dark:border-[#D89D70] text-[#FBF7F0] dark:text-[#171512]'
                 : 'bg-[#F4EEE5] dark:bg-[#26211D] border-[#E0D6C7] dark:border-[#383029] text-[#171512] dark:text-[#F5EFE6] hover:border-[#BD875D] dark:hover:border-[#D89D70]'
@@ -293,7 +293,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                   : 'text-[#6E452F] dark:text-[#D89D70]'
               }`}
             />
-            <span className="hidden lg:inline">
+            <span className="hidden xl:inline">
               {language === 'bn' ? 'অ্যাডমিন' : 'Admin'}
             </span>
           </button>
@@ -307,7 +307,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[11px] font-bold transition-colors cursor-pointer shrink-0 bg-[#08080A] border-[#7C4DFF] text-white hover:bg-[#7C4DFF]"
             >
               <Palette className="w-3.5 h-3.5 shrink-0 text-[#A99FF0]" />
-              <span>{language === 'bn' ? 'থিম ২' : 'Theme 2'}</span>
+              <span className="hidden xl:inline">{language === 'bn' ? 'থিম ২' : 'Theme 2'}</span>
             </button>
           )}
 
@@ -330,7 +330,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
-            className="md:hidden p-2 rounded-lg text-[#171512] dark:text-[#F5EFE6] hover:bg-[#EAE2D6] dark:hover:bg-[#28231E] transition-colors"
+            className="lg:hidden p-2 rounded-lg text-[#171512] dark:text-[#F5EFE6] hover:bg-[#EAE2D6] dark:hover:bg-[#28231E] transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -339,7 +339,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
 
       {/* Collapsible Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#FBF7F0] dark:bg-[#1B1815] border-b border-[#E5DDD0] dark:border-[#2C2621] px-6 py-4 space-y-2 shadow-lg">
+        <div className="lg:hidden bg-[#FBF7F0] dark:bg-[#1B1815] border-b border-[#E5DDD0] dark:border-[#2C2621] px-6 py-4 space-y-2 shadow-lg">
           <div className="grid grid-cols-2 gap-2">
             {navItems.map((item) => (
               <a
