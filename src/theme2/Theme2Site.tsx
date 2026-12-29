@@ -114,7 +114,7 @@ type RibbonProps = {
   shadow?: string;
 };
 
-function Ribbon({ d, viewBox, progress, width = 28, endDot = true, className, shadow = '#2a2633' }: RibbonProps) {
+function Ribbon({ d, viewBox, progress, width = 28, endDot = false, className, shadow = '#2a2633' }: RibbonProps) {
   const pathRef = useRef<SVGPathElement | null>(null);
   const [dot, setDot] = useState<{ x: number; y: number } | null>(null);
   const clamped = Math.min(1, Math.max(0, progress));
