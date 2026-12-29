@@ -23,6 +23,7 @@ Other scripts: `npm run build`, `npm start` (production), `npm run lint` (type-c
 | `GEMINI_API_KEY` | for the AI assistant | Gemini API key used by the server. |
 | `GITHUB_USERNAME` | optional | GitHub account shown on the site. Defaults to `smtoha`. |
 | `GITHUB_TOKEN` | recommended | Server-only token. Enables the real contribution calendar, a 60-second commit feed, and private/collaboration repositories in the admin import panel. |
+| `ADMIN_PASSCODE` | for the admin studio | Passcode that unlocks `/admin`. Kept on the server only. Without it, admin stays locked. |
 | `ADMIN_TOKEN` | for private imports | Secret the admin panel must send before private repositories are listed or imported. |
 
 Without `GITHUB_TOKEN` the site still works from the public GitHub API, but that API allows
@@ -46,8 +47,10 @@ Endpoints: `GET /api/github`, `GET /api/github/commits`, `GET /api/github/repos`
 
 ## Admin studio
 
-Open `/admin` (or press Ctrl/Cmd + Shift + A). Change the default passcode in
-Admin → Settings before deploying.
+Open `/admin` (or press Ctrl/Cmd + Shift + A) and enter the passcode you set in
+`ADMIN_PASSCODE`. A correct passcode gives a sign-in that lasts 12 hours. Every private
+API route (contact inquiries, site content, uploads, analytics, audit log, cache refresh)
+refuses requests without it.
 
 Saved content is stored in the browser and in a JSON file on the server
 (`/tmp/portfolio-site-config.json`). On hosts with an ephemeral file system that file is

@@ -1,5 +1,6 @@
 import type { SiteCmsSnapshot } from './cms-store';
 import { DEFAULT_ADMIN_PASSCODE } from './analytics-store';
+import { adminFetch } from './admin-session';
 
 export const CMS_AUDIT_STORAGE_KEY = 'sm-toha-cms-audit-log-v1';
 export const CMS_AUDIT_ACTOR_STORAGE_KEY = 'sm-toha-cms-audit-actor-v1';
@@ -541,7 +542,7 @@ export function recordCmsAuditMutation(
     } catch {
       // Ignore storage write errors
     }
-    fetch('/api/cms/audit', {
+    adminFetch('/api/cms/audit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mutation, actor }),
@@ -575,7 +576,7 @@ export function recordCmsSnapshotDiff(
       // Ignore storage write errors
     }
     for (const mutation of mutations) {
-      fetch('/api/cms/audit', {
+      adminFetch('/api/cms/audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mutation, actor }),

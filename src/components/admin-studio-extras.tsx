@@ -45,6 +45,7 @@ import {
   loadLocalAnalytics,
   verifyAdminPasscode,
 } from '../lib/analytics-store';
+import { adminFetch, setAdminSessionToken } from '../lib/admin-session';
 import {
   AuditActionType,
   AuditActorIdentity,
@@ -105,24 +106,25 @@ export const AdminPasscodeGate: React.FC<AdminPasscodeGateProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode }),
       });
-      if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok && typeof data.token === 'string') {
+        setAdminSessionToken(data.token);
         onUnlock();
         return;
       }
-      if (res.status === 401 || res.status === 400) {
-        setError('Incorrect passcode. Please check your administrator passcode and try again.');
+      if (res.status === 503) {
+        setError('The admin passcode is not set on the server yet. Add ADMIN_PASSCODE in your hosting settings, then try again.');
         return;
       }
+      if (res.status === 429) {
+        setError('Too many tries. Please wait a minute and try again.');
+        return;
+      }
+      setError('Incorrect passcode. Please check your administrator passcode and try again.');
     } catch {
-      // Offline / static dev fallback
+      setError('Could not reach the server. Admin needs a connection to sign in.');
     } finally {
       setVerifying(false);
-    }
-
-    if (verifyAdminPasscode(passcode, expectedPasscode)) {
-      onUnlock();
-    } else {
-      setError('Incorrect passcode. Please check your administrator passcode and try again.');
     }
   };
 
@@ -444,7 +446,7 @@ export const AdminImageDropzone: React.FC<AdminImageDropzoneProps> = ({
         transformToApply,
         1200
       );
-      const res = await fetch('/api/cms/upload', {
+      const res = await adminFetch('/api/cms/upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1277,7 +1279,7 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
   const fetchServerAnalytics = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/analytics');
+      const res = await adminFetch('/api/analytics');
       const data = await res.json();
       if (data?.ok && data.analytics) {
         setAnalytics(data.analytics);
@@ -1300,7 +1302,7 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
     setAnalytics(fresh);
     try {
       window.localStorage.setItem(ANALYTICS_STORAGE_KEY, JSON.stringify(fresh));
-      await fetch('/api/analytics/reset', { method: 'POST' });
+      await adminFetch('/api/analytics/reset', { method: 'POST' });
     } catch {
       // Ignore errors
     }
@@ -1496,35 +1498,11 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
           </div>
 
           <p className="text-xs text-[#5C554E] dark:text-[#B5ABA0] leading-relaxed">
-            Configure the passcode required to unlock <code className="font-mono">/admin</code>. Changes are persisted to your CMS snapshot immediately.
+            The passcode that unlocks <code className="font-mono">/admin</code> is kept on the server only,
+            in the <code className="font-mono">ADMIN_PASSCODE</code> environment variable. To change it, edit that
+            variable in your hosting settings (Vercel → Settings → Environment Variables) and redeploy.
+            Sign-ins last 12 hours, and changing the passcode signs everyone out.
           </p>
-
-          <div className="space-y-3">
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C5349] dark:text-[#B8AFA4] mb-1.5">
-                Active Admin Passcode
-              </label>
-              <input
-                type="text"
-                value={passcodeDraft}
-                onChange={(e) => setPasscodeDraft(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl bg-[#F4EEE5] dark:bg-[#231E1A] border border-[#DDD2C2] dark:border-[#362E28] text-xs font-mono text-[#171512] dark:text-[#F5EFE6]"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                const cleaned = passcodeDraft.trim() || DEFAULT_ADMIN_PASSCODE;
-                setPasscodeDraft(cleaned);
-                onUpdatePasscode(cleaned);
-                onShowToast('Updated Admin passcode.');
-              }}
-              className="w-full py-2.5 rounded-xl bg-[#191614] dark:bg-[#D89D70] text-[#FBF7F0] dark:text-[#171512] text-xs font-extrabold hover:opacity-90 transition-opacity cursor-pointer"
-            >
-              Save New Passcode
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -1594,7 +1572,7 @@ export const AdminAuditLogPanel: React.FC<AdminAuditLogPanelProps> = ({
     setLoading(true);
     try {
       const local = loadLocalAuditLog();
-      const res = await fetch('/api/cms/audit');
+      const res = await adminFetch('/api/cms/audit');
       const data = await res.json();
       if (data?.ok && data.auditLog && Array.isArray(data.auditLog.entries)) {
         // Merge unique entries by ID or prefer whichever has the latest additions
@@ -1653,7 +1631,7 @@ export const AdminAuditLogPanel: React.FC<AdminAuditLogPanelProps> = ({
     try {
       window.localStorage.setItem(CMS_AUDIT_STORAGE_KEY, JSON.stringify(fresh));
       window.dispatchEvent(new CustomEvent(CMS_AUDIT_EVENT_NAME, { detail: fresh }));
-      await fetch('/api/cms/audit/reset', { method: 'POST' });
+      await adminFetch('/api/cms/audit/reset', { method: 'POST' });
     } catch {
       // Ignore errors
     }

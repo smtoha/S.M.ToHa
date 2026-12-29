@@ -1,6 +1,10 @@
 export const ANALYTICS_STORAGE_KEY = 'sm-toha-portfolio-analytics-v1';
 export const ADMIN_UNLOCK_SESSION_KEY = 'sm-toha-admin-unlocked-v1';
-export const DEFAULT_ADMIN_PASSCODE = 'Toha28012@28%';
+/**
+ * Kept empty on purpose. The real passcode is the ADMIN_PASSCODE environment
+ * variable on the server, and only the server checks it.
+ */
+export const DEFAULT_ADMIN_PASSCODE = '';
 
 export type TelemetryEventType =
   | 'page_view'

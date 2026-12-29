@@ -44,6 +44,7 @@ import {
   RoadmapItem,
 } from '../types/project';
 import { ADMIN_UNLOCK_SESSION_KEY, DEFAULT_ADMIN_PASSCODE } from '../lib/analytics-store';
+import { adminFetch, clearAdminSessionToken, getAdminSessionToken } from '../lib/admin-session';
 import {
   CMS_AUDIT_EVENT_NAME,
   loadLocalAuditLog,
@@ -110,7 +111,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
     try {
-      return window.sessionStorage.getItem(ADMIN_UNLOCK_SESSION_KEY) === '1';
+      return (
+        window.sessionStorage.getItem(ADMIN_UNLOCK_SESSION_KEY) === '1' && Boolean(getAdminSessionToken())
+      );
     } catch {
       return false;
     }
@@ -127,7 +130,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   const fetchInquiries = async () => {
     setLoadingInquiries(true);
     try {
-      const res = await fetch('/api/contact');
+      const res = await adminFetch('/api/contact');
       const data = await res.json();
       if (data?.ok && Array.isArray(data.inquiries)) {
         setInquiries(data.inquiries);
@@ -152,7 +155,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
   const handleDeleteInquiry = async (id: string) => {
     try {
-      const res = await fetch(`/api/contact/${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`/api/contact/${encodeURIComponent(id)}`, {
         method: 'DELETE',
       });
       const data = await res.json();
@@ -405,6 +408,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
               type="button"
               onClick={() => {
                 setIsUnlocked(false);
+                clearAdminSessionToken();
                 try {
                   window.sessionStorage.removeItem(ADMIN_UNLOCK_SESSION_KEY);
                 } catch {

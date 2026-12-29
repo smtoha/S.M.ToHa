@@ -72,7 +72,8 @@ test('normalizeCmsSnapshot upgrades legacy v2 snapshots by removing demo testimo
 
   const upgraded = normalizeCmsSnapshot(legacySnapshot, defaultSnapshot);
   assert.equal(upgraded.dataVersion, 4);
-  assert.equal(upgraded.adminPasscode, 'Toha28012@28%');
+  // The passcode is no longer kept in site content; it lives in ADMIN_PASSCODE on the server.
+  assert.equal(upgraded.adminPasscode || '', '');
   assert.equal(upgraded.testimonials?.length, 1);
   assert.equal(upgraded.testimonials?.[0].id, 'real-client-1');
 });

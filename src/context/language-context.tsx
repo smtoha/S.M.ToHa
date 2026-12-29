@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { adminFetch } from '../lib/admin-session';
 import {
   CMS_STORAGE_KEY,
   SiteCmsSnapshot,
@@ -1031,7 +1032,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
       // Ignore storage errors
     }
     setSyncStatus('saving');
-    fetch('/api/site-config', {
+    adminFetch('/api/site-config', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ config: nextNormalized }),
@@ -1100,7 +1101,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
       // Ignore storage errors
     }
     try {
-      await fetch('/api/site-config/reset', { method: 'POST' });
+      await adminFetch('/api/site-config/reset', { method: 'POST' });
     } catch {
       // Ignore network errors
     }
