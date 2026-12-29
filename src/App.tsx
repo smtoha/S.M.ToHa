@@ -26,7 +26,7 @@ import { ExperiencePage } from './pages/experience-page';
 import { ResearchPage } from './pages/research-page';
 import { ContactPage } from './pages/contact-page';
 import { AdminPage } from './pages/admin-page';
-import { OpeningPreloader } from './components/opening-preloader';
+import { StickIntro } from './components/stick-intro';
 import { NetworkSkeletonView, useNetworkSkeleton } from './components/network-skeleton-view';
 import { trackPortfolioEvent } from './lib/analytics-store';
 import { Theme2Site } from './theme2/Theme2Site';
@@ -241,6 +241,7 @@ export default function App() {
   if (siteStyle === 'theme2' && activePage !== 'admin') {
     return (
       <LanguageProvider>
+        <StickIntro accent="#7C4DFF" />
         <Theme2Site
           onSwitchToClassic={() => switchSiteStyle('theme1')}
           onOpenAdmin={() => navigateToPage('admin')}
@@ -251,7 +252,7 @@ export default function App() {
 
   return (
     <LanguageProvider>
-      <OpeningPreloader />
+      <StickIntro accent="#D89D70" />
       <div className="min-h-screen flex flex-col bg-[#F5EFE6] dark:bg-[#12100E] text-[#171512] dark:text-[#F5EFE6] transition-colors duration-200">
         <OfflineIndicator />
         <CursorGlow />
