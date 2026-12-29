@@ -17,7 +17,6 @@ import {
 import {
   type PortfolioAnalyticsState,
   type TelemetryEventType,
-  DEFAULT_ADMIN_PASSCODE,
   createInitialAnalyticsState,
   recordTelemetryEventToState,
 } from './src/lib/analytics-store.js';
@@ -150,6 +149,50 @@ function hasValidAdminToken(req: express.Request): boolean {
   if (!expected) return false;
   const provided = String(req.headers['x-admin-token'] || '').trim();
   return timingSafeEqualString(provided, expected);
+}
+
+/* ---------------- Admin sessions ----------------
+ * The admin passcode lives only in the ADMIN_PASSCODE environment variable.
+ * A correct passcode returns a signed session token (valid 12 hours). Every
+ * private route below checks that token, so nobody can read inquiries or
+ * change the site without the passcode.
+ */
+const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+
+function getAdminPasscode(): string {
+  return (process.env.ADMIN_PASSCODE || '').trim();
+}
+
+function adminSessionKey(passcode: string): Buffer {
+  return crypto.createHash('sha256').update(`admin-session:${passcode}`).digest();
+}
+
+function signAdminSession(expiresAt: number, passcode: string): string {
+  return crypto.createHmac('sha256', adminSessionKey(passcode)).update(String(expiresAt)).digest('hex');
+}
+
+function createAdminSessionToken(passcode: string): { token: string; expiresAt: number } {
+  const expiresAt = Date.now() + ADMIN_SESSION_TTL_MS;
+  return { token: `${expiresAt}.${signAdminSession(expiresAt, passcode)}`, expiresAt };
+}
+
+function hasValidAdminSession(req: express.Request): boolean {
+  const passcode = getAdminPasscode();
+  if (!passcode) return false;
+  const header = String(req.headers.authorization || '');
+  const token = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : '';
+  const [expRaw, signature] = token.split('.');
+  const expiresAt = Number(expRaw);
+  if (!signature || !Number.isFinite(expiresAt) || expiresAt < Date.now()) return false;
+  return timingSafeEqualString(signature, signAdminSession(expiresAt, passcode));
+}
+
+function requireAdmin(req: express.Request, res: express.Response, next: express.NextFunction): void {
+  if (hasValidAdminSession(req)) {
+    next();
+    return;
+  }
+  res.status(401).json({ ok: false, error: 'Admin sign-in required.' });
 }
 
 function sanitizePublicSiteConfig(config: Record<string, unknown> | null): Record<string, unknown> | null {
@@ -386,6 +429,7 @@ export function createApiApp(): express.Express {
 
   app.get(
     '/api/contact',
+    requireAdmin,
     asyncRoute(async (_req, res) => {
       const allInquiries = await listInquiries();
       res.json({
@@ -397,6 +441,7 @@ export function createApiApp(): express.Express {
 
   app.delete(
     '/api/contact/:id',
+    requireAdmin,
     asyncRoute(async (req, res) => {
       const targetId = String(req.params.id || '').trim();
       const result = await deleteInquiryById(targetId);
@@ -493,19 +538,21 @@ export function createApiApp(): express.Express {
         res.status(400).json({ ok: false, error: 'Passcode is required.' });
         return;
       }
-      const config = await getSiteConfig();
-      const configuredPasscode =
-        (process.env.ADMIN_PASSCODE || '').trim() ||
-        (typeof config?.adminPasscode === 'string' && config.adminPasscode.trim() !== '2026'
-          ? config.adminPasscode.trim()
-          : '') ||
-        DEFAULT_ADMIN_PASSCODE;
+      const configuredPasscode = getAdminPasscode();
+      if (!configuredPasscode) {
+        res.status(503).json({
+          ok: false,
+          error: 'The admin passcode is not set on the server. Add ADMIN_PASSCODE to the hosting settings.',
+        });
+        return;
+      }
 
       if (!timingSafeEqualString(provided, configuredPasscode)) {
         res.status(401).json({ ok: false, error: 'Incorrect passcode.' });
         return;
       }
-      res.json({ ok: true });
+      const session = createAdminSessionToken(configuredPasscode);
+      res.json({ ok: true, token: session.token, expiresAt: session.expiresAt });
     })
   );
 
@@ -523,6 +570,7 @@ export function createApiApp(): express.Express {
 
   app.put(
     '/api/site-config',
+    requireAdmin,
     asyncRoute(async (req, res) => {
       const incoming = req.body?.config;
       if (!incoming || typeof incoming !== 'object') {
@@ -530,12 +578,8 @@ export function createApiApp(): express.Express {
         return;
       }
       const payload = { ...(incoming as Record<string, unknown>) };
-      if (typeof payload.adminPasscode !== 'string' || !payload.adminPasscode.trim()) {
-        const existing = await getSiteConfig();
-        if (existing && typeof existing.adminPasscode === 'string' && existing.adminPasscode.trim()) {
-          payload.adminPasscode = existing.adminPasscode;
-        }
-      }
+      // The passcode lives in ADMIN_PASSCODE only, never in saved site content.
+      delete payload.adminPasscode;
       const saved = await saveSiteConfig(payload);
       res.json({
         ok: true,
@@ -546,6 +590,7 @@ export function createApiApp(): express.Express {
 
   app.post(
     '/api/site-config/reset',
+    requireAdmin,
     asyncRoute(async (_req, res) => {
       await resetSiteConfig();
       res.json({
@@ -569,6 +614,7 @@ export function createApiApp(): express.Express {
 
   app.post(
     '/api/pwa/force-refresh',
+    requireAdmin,
     asyncRoute(async (req, res) => {
       const current = await getPwaCacheState();
       const nextVersion = (current.cacheVersion || 1) + 1;
@@ -628,6 +674,7 @@ export function createApiApp(): express.Express {
   // API: Portfolio Analytics & Telemetry
   app.get(
     '/api/analytics',
+    requireAdmin,
     asyncRoute(async (_req, res) => {
       const analytics = await getAnalyticsState();
       res.json({
@@ -673,6 +720,7 @@ export function createApiApp(): express.Express {
 
   app.post(
     '/api/analytics/reset',
+    requireAdmin,
     asyncRoute(async (_req, res) => {
       const resetState = createInitialAnalyticsState();
       await saveAnalyticsState(resetState);
@@ -686,6 +734,7 @@ export function createApiApp(): express.Express {
   // API: CMS Security & Change Audit Log
   app.get(
     '/api/cms/audit',
+    requireAdmin,
     asyncRoute(async (_req, res) => {
       const auditLog = await getAuditLogState();
       res.json({
@@ -697,6 +746,7 @@ export function createApiApp(): express.Express {
 
   app.post(
     '/api/cms/audit',
+    requireAdmin,
     asyncRoute(async (req, res) => {
       const mutation = req.body?.mutation;
       const actor = req.body?.actor || DEFAULT_AUDIT_ACTOR;
@@ -716,6 +766,7 @@ export function createApiApp(): express.Express {
 
   app.post(
     '/api/cms/audit/reset',
+    requireAdmin,
     asyncRoute(async (_req, res) => {
       const resetAudit = createInitialAuditLogState();
       await saveAuditLogState(resetAudit);
@@ -729,6 +780,7 @@ export function createApiApp(): express.Express {
   // API: Admin Image Upload Handler (Supabase Storage -> Local Disk -> Data URL fallback)
   app.post(
     '/api/cms/upload',
+    requireAdmin,
     asyncRoute(async (req, res) => {
       const dataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl.trim() : '';
       const filename =

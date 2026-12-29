@@ -69,11 +69,12 @@ test('getTopViewedProjects ranks projects by total engagement descending', () =>
   assert.ok(ranked[0].totalEngagement >= ranked[ranked.length - 1].totalEngagement);
 });
 
-test('verifyAdminPasscode validates passcode cleanly', () => {
-  assert.equal(verifyAdminPasscode('Toha28012@28%'), true);
-  assert.equal(verifyAdminPasscode(' Toha28012@28% '), true);
-  assert.equal(verifyAdminPasscode('2026'), false);
+test('verifyAdminPasscode never unlocks without a configured passcode', () => {
+  assert.equal(verifyAdminPasscode('anything'), false);
   assert.equal(verifyAdminPasscode(''), false);
+  assert.equal(verifyAdminPasscode('secret-pass', 'secret-pass'), true);
+  assert.equal(verifyAdminPasscode(' secret-pass ', 'secret-pass'), true);
+  assert.equal(verifyAdminPasscode('wrong', 'secret-pass'), false);
 });
 
 test('getProjectCaseStudy provides 4 architecture nodes for every project and never invents benchmarks', () => {

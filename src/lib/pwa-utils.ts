@@ -1,3 +1,4 @@
+import { adminFetch } from './admin-session';
 import { useState, useEffect, useCallback } from 'react';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -458,7 +459,7 @@ export async function forceGlobalCacheRefreshForAllUsers(params?: {
 }> {
   let nextStatus = createDefaultServerPwaCacheStatus();
   try {
-    const res = await fetch('/api/pwa/force-refresh', {
+    const res = await adminFetch('/api/pwa/force-refresh', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
