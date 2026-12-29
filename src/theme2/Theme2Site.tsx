@@ -382,6 +382,19 @@ function Theme2Journey() {
     return Array.from(map.entries());
   }, []);
 
+  const typeLabel = (type: string): string => {
+    switch (type) {
+      case 'leadership':
+        return 'Leadership';
+      case 'education':
+        return 'Education';
+      case 'research':
+        return 'Research';
+      default:
+        return 'Freelance';
+    }
+  };
+
   const skillsFor = (type: string): string => {
     switch (type) {
       case 'leadership':
@@ -426,15 +439,15 @@ function Theme2Journey() {
                 <div className="t2-role-stack">
                   {items.map((item) => (
                     <div key={item.id} className="t2-role-card">
-                      <strong>{item.role}</strong>
-                      <span>{item.period}</span>
+                      <strong>{first.organization ? item.role : item.period}</strong>
+                      <span>{first.organization ? item.period : typeLabel(item.type)}</span>
                     </div>
                   ))}
                 </div>
               </div>
               <div className="t2-journey-side">
-                <h3>{first.role}</h3>
-                <p>{first.description}</p>
+                {first.organization && <h3>{first.role}</h3>}
+                <p style={first.organization ? undefined : { marginTop: 0 }}>{first.description}</p>
                 <p className="t2-skill-list">{skillsFor(first.type)}</p>
                 {first.organizationUrl && (
                   <a
@@ -511,30 +524,36 @@ function Theme2Counter() {
 
   const draw = reduced ? 1 : Math.min(1, Math.max(0, (progress - 0.12) * 1.9));
   const shown = Math.round(timeline.total * draw);
-  const wipe = Math.min(1, draw);
+  // White area under the line, revealed left to right as the line draws.
+  const area = `${d.replace(/^M [^L]+L/, `M ${left} ${bottom} L`)} L ${right + 60} ${pts[pts.length - 1].y} L ${right + 60} 1000 L 0 1000 L 0 ${bottom} Z`;
 
   return (
     <section ref={ref} className="t2-counter" aria-labelledby="t2-counter-title">
-      <div className="t2-counter-wipe" style={{ width: `${wipe * 100}%` }} aria-hidden="true" />
+      <svg className="t2-ribbon-layer" viewBox="0 0 1200 1000" preserveAspectRatio="none" aria-hidden="true" style={{ zIndex: 0 }}>
+        <defs>
+          <clipPath id="t2-counter-clip">
+            <rect x="0" y="0" width={1200 * draw} height="1000" />
+          </clipPath>
+        </defs>
+        <path d={area} fill="#ffffff" clipPath="url(#t2-counter-clip)" />
+      </svg>
       <Ribbon viewBox="0 0 1200 1000" d={d} progress={draw} width={30} shadow="#9b9aa3" />
       <h2 id="t2-counter-title" className="t2-counter-head">
         0 to {timeline.total} projects in a year, across web, AI and IoT.
       </h2>
-      <p
-        className="t2-counter-number"
-        aria-label={`${timeline.total} projects`}
-        style={{ color: wipe > 0.55 ? '#121216' : undefined }}
-      >
+      <p className="t2-counter-number" aria-label={`${timeline.total} projects`}>
         {shown}
       </p>
-      <div className="t2-counter-axis" aria-hidden="true">
-        <span>{timeline.first}</span>
-        <span>{timeline.mid}</span>
-        <span>{timeline.last}</span>
+      <div className="t2-counter-foot">
+        <div className="t2-counter-axis" aria-hidden="true">
+          <span>{timeline.first}</span>
+          <span>{timeline.mid}</span>
+          <span>{timeline.last}</span>
+        </div>
+        <p className="t2-counter-caption">
+          Running total of projects, by the month each one started. {timeline.first} to {timeline.last}.
+        </p>
       </div>
-      <p className="t2-counter-caption" style={{ color: wipe > 0.05 ? '#121216' : '#ffffff' }}>
-        Running total of projects, by the month each one started. {timeline.first} to {timeline.last}.
-      </p>
     </section>
   );
 }
@@ -569,7 +588,7 @@ function Theme2Highlights() {
             <div key={card.title} className="t2-hl-card t2-reveal">
               <span className="t2-hl-value">{card.value}</span>
               <strong>{card.title}</strong>
-              <span>{card.note}</span>
+              <span className="t2-hl-note">{card.note}</span>
             </div>
           ))}
         </div>
@@ -1033,8 +1052,14 @@ export function Theme2Site({ onSwitchToClassic, onOpenAdmin }: Theme2SiteProps) 
     const meta = document.querySelector('meta[name="theme-color"]');
     const previous = meta?.getAttribute('content') ?? null;
     meta?.setAttribute('content', '#08080A');
+    const previousBodyBg = document.body.style.backgroundColor;
+    const previousHtmlBg = document.documentElement.style.backgroundColor;
+    document.body.style.backgroundColor = '#08080A';
+    document.documentElement.style.backgroundColor = '#08080A';
     return () => {
       if (meta && previous) meta.setAttribute('content', previous);
+      document.body.style.backgroundColor = previousBodyBg;
+      document.documentElement.style.backgroundColor = previousHtmlBg;
     };
   }, []);
 
